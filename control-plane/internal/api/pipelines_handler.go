@@ -139,7 +139,7 @@ func (h *PipelinesHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 // Run handles POST /api/projects/{p}/pipelines/{name}/run. An optional
 // {"params": {...}} replaces the first step's saved params for this run
-// (the taxi pipeline's month range).
+// (e.g. a date range a pipeline should process this time).
 //
 // shortcut: only the first step takes run-time params; give every step a
 // slot ({"steps": [{params}...]}) when a pipeline needs more than one.

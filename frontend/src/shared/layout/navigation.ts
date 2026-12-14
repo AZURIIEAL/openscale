@@ -68,7 +68,7 @@ export const NAV_ENTRIES: NavEntry[] = [
     path: 'streaming',
     label: 'Streaming',
     icon: StreamingIcon,
-    subtitle: 'Kafka replay of real rows, streamed live over WebSocket.',
+    subtitle: 'Stream a dataset through Kafka and watch it arrive live.',
     scope: 'project',
   },
   {

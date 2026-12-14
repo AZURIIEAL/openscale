@@ -2,8 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { httpQueryGateway } from '../infrastructure/httpQueryGateway';
 import { useQueryTarget } from './useQueryTarget';
 
-/** The one place a gateway implementation gets selected. Swap to
- * mockQueryGateway here if the control-plane isn't running locally. */
+/** The one place a gateway implementation gets selected. */
 const gateway = httpQueryGateway;
 
 export function useRunQuery() {

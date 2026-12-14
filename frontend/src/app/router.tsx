@@ -6,8 +6,8 @@ import { SqlEditorScreen } from '@/domains/sql-editor/ui/SqlEditorScreen';
 import { DataCatalogScreen } from '@/domains/data-catalog/ui/DataCatalogScreen';
 import { NotebooksScreen } from '@/domains/notebooks/ui/NotebooksScreen';
 import { MlWorkbenchScreen } from '@/domains/ml-workbench/ui/MlWorkbenchScreen';
-import { StreamingRoute } from '@/domains/streaming/ui/StreamingRoute';
-import { DashboardsRoute } from '@/domains/dashboards/ui/DashboardsRoute';
+import { ProjectStreamingScreen } from '@/domains/streaming/ui/ProjectStreamingScreen';
+import { SavedQueriesDashboard } from '@/domains/dashboards/ui/SavedQueriesDashboard';
 import { InfrastructureScreen } from '@/domains/system-health/ui/InfrastructureScreen';
 import { ConnectionsScreen } from '@/domains/connections/ui/ConnectionsScreen';
 import { ProjectLayout } from '@/shared/project/ProjectLayout';
@@ -22,10 +22,6 @@ import { NewProjectScreen } from '@/shared/project/NewProjectScreen';
  * refresh, a deep link and the ⌘K palette; `/` redirects to the last-used
  * project. System screens (Infrastructure, Settings) sit outside any
  * project.
- *
- * Dashboards and Streaming pick their screen per project: the legacy
- * `nyc-taxi` project (flagged `legacy_taxi`) keeps its taxi screens until
- * 4e-2 deletes them.
  */
 export const router = createBrowserRouter([
   {
@@ -43,14 +39,8 @@ export const router = createBrowserRouter([
           { path: 'data-catalog', element: <DataCatalogScreen /> },
           { path: 'notebooks', element: <NotebooksScreen /> },
           { path: 'ml-workbench', element: <MlWorkbenchScreen /> },
-          {
-            path: 'streaming',
-            element: <StreamingRoute />,
-          },
-          {
-            path: 'dashboards',
-            element: <DashboardsRoute />,
-          },
+          { path: 'streaming', element: <ProjectStreamingScreen /> },
+          { path: 'dashboards', element: <SavedQueriesDashboard /> },
         ],
       },
       { path: '/infrastructure', element: <InfrastructureScreen /> },

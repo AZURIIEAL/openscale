@@ -9,6 +9,13 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+const (
+	// windowPeriod is how often a tail sends its rate summary frame.
+	windowPeriod = 2 * time.Second
+	// readErrBackoff spaces out retries while the broker is unreachable.
+	readErrBackoff = 2 * time.Second
+)
+
 // ProjectTopicPrefix is how a project's topics are named: `{slug}.{dataset}`
 // (the worker's stream_dataset job writes them). A project may only list
 // and tail topics with its own prefix.

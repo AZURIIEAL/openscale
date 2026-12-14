@@ -82,7 +82,7 @@ func (c *Client) PublishJobEvent(ctx context.Context, event JobEvent) error {
 }
 
 // controlKey is the per-job HASH a running job's send loop polls for live
-// commands (pause/resume/cancel/speed) -- see worker/jobs/replay.py.
+// commands (pause/resume/cancel/speed) -- see worker/live_control.py.
 func controlKey(jobID string) string {
 	return fmt.Sprintf("openscale:jobs:%s:control", jobID)
 }

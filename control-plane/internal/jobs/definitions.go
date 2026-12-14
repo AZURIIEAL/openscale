@@ -17,7 +17,7 @@ import (
 var ErrInvalidParams = errors.New("invalid job params")
 
 // ErrUnavailable: the job needs a project feature flag the project lacks
-// (the taxi stages need legacy_taxi).
+// (Definition.RequiresFeature).
 var ErrUnavailable = errors.New("job not available in this project")
 
 // ParamSpec is one field of a job's params schema, exactly as the worker
@@ -48,7 +48,7 @@ type Definition struct {
 	Description  string      `json:"description"`
 	Stage        string      `json:"stage,omitempty"`
 	ParamsSchema []ParamSpec `json:"paramsSchema"`
-	// Listed is false for jobs another screen or API queues (replay, reset,
+	// Listed is false for jobs another screen or API queues (stream_dataset,
 	// dataset jobs); they're kept out of the Pipelines run list.
 	Listed bool `json:"listed"`
 	// RequiresFeature, when set, is a project feature flag the job needs.

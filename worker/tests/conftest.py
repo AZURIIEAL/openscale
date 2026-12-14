@@ -1,7 +1,6 @@
-"""Shared fixtures. Tests here import only pure modules (the taxi Silver
-rules, jobs/outcome.py, ingestion/downloader's month_range, the schema
-validator), so they run with pandas and a local DuckDB -- no MinIO,
-Postgres, Spark or network."""
+"""Shared fixtures. Tests here import only pure modules (jobs/outcome.py,
+the registry, the rule engine on the NYC Taxi sample's rules), so they run
+with pandas and a local DuckDB -- no MinIO, Postgres, Spark or network."""
 
 import pandas as pd
 import pytest

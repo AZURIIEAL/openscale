@@ -31,16 +31,31 @@ export interface PipelineRunSummary {
   rowsProcessed?: number;
 }
 
-export interface RevenueTrend {
-  /** Chronological, oldest first. */
+/** Job runs per day over the trend window, oldest first. */
+export interface ActivityTrend {
   values: number[];
+  failed: number[];
+  labels: string[];
   totalLabel: string;
+  /** "▲ 12.5%" / "▼ 3.0%", or '' when there is nothing to compare with. */
   changeLabel: string;
+}
+
+/** Wire shape of GET /api/projects/{p}/home/stats (control-plane
+ * internal/db.HomeStats). */
+export interface ProjectHomeStats {
+  datasets: number;
+  totalRows: number;
+  storageBytes: number;
+  pipelines: number;
+  savedQueries: number;
+  runsByDay: { date: string; runs: number; failed: number }[];
+  lastRunAt: string | null;
 }
 
 export interface HomeOverview {
   gauges: ResourceGauge[];
-  revenueTrend: RevenueTrend;
+  activityTrend: ActivityTrend;
   stats: HomeStat[];
   recentRuns: PipelineRunSummary[];
 }

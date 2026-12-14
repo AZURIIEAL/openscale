@@ -29,15 +29,6 @@ type Project struct {
 	ArchivedAt  *time.Time      `json:"archivedAt,omitempty"`
 }
 
-// SampleSlug is the slug of the sample project the first migration creates
-// for the pre-existing taxi pipeline, so old job history has a home.
-const SampleSlug = "nyc-taxi"
-
-// FeatureLegacyTaxi marks the one project whose Pipelines, Dashboards and
-// Streaming screens still show the hardcoded taxi stages. It goes away once
-// those stages become ordinary pipeline rows.
-const FeatureLegacyTaxi = "legacy_taxi"
-
 const (
 	maxSlugLen = 48
 	maxNameLen = 80

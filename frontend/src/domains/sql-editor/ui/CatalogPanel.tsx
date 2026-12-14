@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Panel } from '@/shared/design-system/Panel';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { useCatalog } from '../application/useCatalog';
-import { useQueryTarget } from '../application/useQueryTarget';
 import { qualifiedTableName } from '../domain/rules';
 import type { CatalogTable } from '../domain/entities';
 
@@ -50,12 +49,11 @@ function TableRow({ table, onInsert }: { table: CatalogTable; onInsert: (text: s
 }
 
 /** Schema browser -- lists every real, live queryable table (see
- * control-plane's GET /api/query/catalog), grouped implicitly by whatever
+ * control-plane's GET /api/projects/{p}/query/catalog), grouped implicitly by whatever
  * order the backend returns (schema, then table). Clicking a table name
  * inserts it into the editor at the cursor. */
 export function CatalogPanel({ onInsertTable }: { onInsertTable: (text: string) => void }) {
   const { data, isLoading, isError } = useCatalog();
-  const { legacy } = useQueryTarget();
 
   return (
     <Panel className="flex flex-col gap-3 p-4">
@@ -64,9 +62,7 @@ export function CatalogPanel({ onInsertTable }: { onInsertTable: (text: string) 
           Schema
         </h3>
         <p className="m-0 mt-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-          {legacy
-            ? 'This sample project queries Postgres: Gold aggregates, features and job history.'
-            : 'Your datasets, each a DuckDB view named after it. Uploads appear here once ingested.'}
+          Your datasets, each a DuckDB view named after it. Uploads appear here once ingested.
         </p>
       </div>
       {isLoading ? (
@@ -79,7 +75,7 @@ export function CatalogPanel({ onInsertTable }: { onInsertTable: (text: string) 
         </div>
       ) : !data || data.length === 0 ? (
         <div className="text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-          No tables yet -- run jobs from Pipelines to populate Gold and feature tables.
+          No datasets yet -- upload or fetch one in the Data Catalog.
         </div>
       ) : (
         <div className="flex flex-col gap-2 overflow-y-auto pr-1" style={{ maxHeight: 420 }}>

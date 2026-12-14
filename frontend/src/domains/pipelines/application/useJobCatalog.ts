@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { httpJobsGateway } from '../infrastructure/httpJobsGateway';
 
-/** Swap to mockJobsGateway here if the control-plane isn't running locally. */
 const gateway = httpJobsGateway;
 
 /** The catalog only changes when the worker restarts with different jobs,

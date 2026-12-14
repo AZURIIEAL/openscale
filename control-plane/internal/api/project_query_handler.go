@@ -12,10 +12,28 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/sqlcheck"
 )
 
+// maxQueryRows caps a SQL editor result; queries ending past it come back
+// with truncated: true.
+const maxQueryRows = 500
+
+type queryRequest struct {
+	SQL string `json:"sql"`
+}
+
+// queryResponse always travels in a 200: a SQL error is a normal result of
+// running a query, so it is reported in Error rather than as a status.
+type queryResponse struct {
+	Columns    []string `json:"columns,omitempty"`
+	Rows       [][]any  `json:"rows,omitempty"`
+	RowCount   int      `json:"rowCount"`
+	DurationMs int64    `json:"durationMs"`
+	Truncated  bool     `json:"truncated"`
+	Error      string   `json:"error,omitempty"`
+}
+
 // ProjectQueryHandler is the SQL editor's backend for a project's own
 // datasets: SQL goes to the DuckDB query engine with the project's ready
-// datasets attached as views. The legacy /api/query (Postgres) stays for
-// the taxi sample project until its Gold tables become datasets too.
+// datasets attached as views.
 type ProjectQueryHandler struct {
 	db      *db.DB
 	engine  *queryengine.Client

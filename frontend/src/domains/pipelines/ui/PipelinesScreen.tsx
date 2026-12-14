@@ -4,7 +4,7 @@ import { Panel } from '@/shared/design-system/Panel';
 import { Well } from '@/shared/design-system/Well';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Spinner } from '@/shared/design-system/Spinner';
-import { FEATURE_LEGACY_TAXI, hasFeature, useCurrentProject } from '@/shared/project';
+import { hasFeature, useCurrentProject } from '@/shared/project';
 import { listedJobs } from '../domain/rules';
 import { useCancelAllRuns, useClearRuns, useJobRunsPage } from '../application/useJobRuns';
 import { useJobCatalog } from '../application/useJobCatalog';
@@ -13,7 +13,6 @@ import { RunJobForm } from './RunJobForm';
 import { PipelinesPanel } from './PipelinesPanel';
 import { JobRunsTable } from './JobRunsTable';
 import { JobRunLogPanel } from './JobRunLogPanel';
-import { ClearDataButton } from './ClearDataButton';
 
 /**
  * Every listed job in the catalog the worker publishes triggers the real
@@ -34,8 +33,6 @@ export function PipelinesScreen() {
   const { project } = useCurrentProject();
   const catalogQuery = useJobCatalog();
   const jobs = listedJobs(catalogQuery.data ?? [], (feature) => hasFeature(project, feature));
-  // Clear data wipes the taxi lake; Phase 4e removes it with the taxi code.
-  const taxi = hasFeature(project, FEATURE_LEGACY_TAXI);
   const [historyPage, setHistoryPage] = useState(0);
   // Always-page-0 query for "is any job currently running" (catalog
   // spinners, reselect-on-refresh) -- independent of whichever history page
@@ -198,12 +195,6 @@ export function PipelinesScreen() {
             );
           })}
         </div>
-
-        {taxi && (
-          <div className="mt-4 flex items-center justify-end">
-            <ClearDataButton onRunStarted={setSelectedRunId} />
-          </div>
-        )}
       </Panel>
 
       {selectedRunId && <JobRunLogPanel jobId={selectedRunId} />}

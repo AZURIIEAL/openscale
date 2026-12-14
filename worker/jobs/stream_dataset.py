@@ -2,7 +2,7 @@
 The `stream_dataset` job: sends a dataset's rows, one JSON message each, to
 the project's Kafka topic `{project_slug}.{dataset}` at a set rate. The
 Streaming screen tails that topic live. Pause, resume, speed and cancel work
-as for replay (see live_control).
+as for any rate-limited job (see live_control).
 """
 
 import json

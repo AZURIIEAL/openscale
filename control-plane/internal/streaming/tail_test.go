@@ -4,12 +4,12 @@ import "testing"
 
 func TestTopicAllowed(t *testing.T) {
 	cases := map[string]bool{
-		"demo.trips":         true,
-		"demo.":              false,
-		"demo-2.trips":       false,
-		"yellow-taxi-trips":  false,
-		"demox.trips":        false,
-		"demo.trips.archive": true,
+		"demo.trips":          true,
+		"demo.":               false,
+		"demo-2.trips":        false,
+		"other-project.trips": false,
+		"demox.trips":         false,
+		"demo.trips.archive":  true,
 	}
 	for topic, want := range cases {
 		if got := TopicAllowed("demo", topic); got != want {

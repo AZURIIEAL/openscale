@@ -1,20 +1,17 @@
-import { Database, Calendar, Layers, FileText } from 'lucide-react';
+import { Database, HardDrive, Rows3, Workflow } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { StatCard } from '@/shared/design-system/StatCard';
 import type { HomeStat } from '../domain/entities';
 
 const STAT_ICON: Record<string, LucideIcon> = {
-  'silver-rows': Database,
-  months: Calendar,
-  'gold-tables': Layers,
-  'fare-mae': FileText,
+  datasets: Database,
+  rows: Rows3,
+  storage: HardDrive,
+  pipelines: Workflow,
 };
 
-/** The mockup's headline card (Silver Rows Processed) gets the solid-brand
- * treatment -- pure visual emphasis for the row's primary metric, not a
- * claim about the data, so it stays even though the delta pill next to it
- * doesn't (see below). */
-const BRAND_STAT_ID = 'silver-rows';
+/** The first card gets the solid-brand treatment -- visual emphasis only. */
+const BRAND_STAT_ID = 'datasets';
 
 /** The real HomeStat entity carries a label/value pair only -- no delta,
  * since the control-plane doesn't compute a period-over-period comparison

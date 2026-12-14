@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiGet } from '@/shared/api/httpClient';
 import { projectApiPath } from '@/shared/project/rules';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
-import { openLiveSocket } from '../infrastructure/httpStreamingGateway';
+import { openLiveSocket } from '../infrastructure/liveSocket';
 import type { ConnectionStatus, KafkaTopic, TailFrame } from '../domain/entities';
 
 const MAX_MESSAGES = 20;

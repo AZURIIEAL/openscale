@@ -217,8 +217,8 @@ var validSpeedMultipliers = map[float64]bool{1: true, 2: true, 3: true, 5: true,
 // Control handles POST /api/projects/{projectId}/jobs/{id}/control -- a live command into a
 // running job's Redis control hash (openscale:jobs:{id}:control). `cancel`
 // works for every job (the worker's runner stops the job's process);
-// pause, resume and setSpeed are only read by the `replay` job's send loop
-// (worker/jobs/replay.py).
+// pause, resume and setSpeed are only read by rate-limited send loops
+// (worker/jobs/stream_dataset.py).
 // This deliberately doesn't check the run's current DB status first: the
 // same "fire and let the worker notice, or no-op if nobody's listening"
 // tolerance for staleness this feature already has elsewhere (a command

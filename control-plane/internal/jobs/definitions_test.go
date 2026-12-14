@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// The schemas the worker publishes for ingest and replay (worker/jobs/),
-// decoded the way internal/db decodes params_schema.
+// Example schemas exercising the month and integer param types (shaped like
+// the ones the worker publishes), decoded the way internal/db decodes them.
 const ingestSchema = `[
   {"name": "start", "type": "month", "label": "Start", "required": true, "min": "2009-01"},
   {"name": "end", "type": "month", "label": "End", "required": true, "min": "2009-01", "gte": "start"}
@@ -145,7 +145,7 @@ func TestParseParams(t *testing.T) {
 }
 
 func TestCheckAvailable(t *testing.T) {
-	taxiOnly := Definition{Type: "ingest", RequiresFeature: "legacy_taxi"}
+	betaOnly := Definition{Type: "forecast", RequiresFeature: "beta_ml"}
 	generic := Definition{Type: "validate"}
 	has := func(features ...string) func(string) bool {
 		return func(key string) bool {
@@ -158,11 +158,11 @@ func TestCheckAvailable(t *testing.T) {
 		}
 	}
 
-	if err := taxiOnly.CheckAvailable(has("legacy_taxi")); err != nil {
+	if err := betaOnly.CheckAvailable(has("beta_ml")); err != nil {
 		t.Fatalf("taxi job in the taxi project: %v", err)
 	}
-	err := taxiOnly.CheckAvailable(has())
-	if !errors.Is(err, ErrUnavailable) || !strings.Contains(err.Error(), `"legacy_taxi"`) {
+	err := betaOnly.CheckAvailable(has())
+	if !errors.Is(err, ErrUnavailable) || !strings.Contains(err.Error(), `"beta_ml"`) {
 		t.Fatalf("taxi job elsewhere: want ErrUnavailable naming the feature, got %v", err)
 	}
 	if err := generic.CheckAvailable(has()); err != nil {

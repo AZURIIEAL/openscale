@@ -26,7 +26,6 @@ func NewRouter(
 	redisClient *redis.Client,
 	wsHandler *ws.Handler,
 	streamingClient *streaming.Client,
-	streamHub *streaming.StreamHub,
 	lakeClient *lake.Client,
 	engine *queryengine.Client,
 	orchestrator *Orchestrator,
@@ -58,11 +57,9 @@ func NewRouter(
 	actionHandler := NewContainerActionHandler(watcher)
 	statsHandler := NewStatsHandler(watcher)
 	jobsHandler := NewJobsHandler(database, redisClient)
-	dashboardsHandler := NewDashboardsHandler(database)
+	homeHandler := NewHomeHandler(database)
 	appearanceHandler := NewAppearanceHandler(database)
-	queryHandler := NewQueryHandler(database)
-	streamingHandler := NewStreamingHandler(streamingClient, streamHub, frontendOrigin)
-	lakeHandler := NewLakeHandler(lakeClient)
+	streamingHandler := NewStreamingHandler(streamingClient, frontendOrigin)
 	dispatcher := NewDispatcher(database, redisClient)
 	projectsHandler := NewProjectsHandler(database, dispatcher)
 	savedQueriesHandler := NewSavedQueriesHandler(database)
@@ -82,15 +79,6 @@ func NewRouter(
 
 		// The job catalog the worker publishes; the same for every project.
 		r.Get("/jobs/catalog", jobsHandler.Catalog)
-
-		// Not yet project-scoped: the Postgres SQL editor (kept for the taxi
-		// sample's Gold tables), the fixed-prefix lake browser and the single
-		// streaming topic. They retire when the taxi stages become datasets.
-		r.Post("/query", queryHandler.Run)
-		r.Get("/query/catalog", queryHandler.Catalog)
-		r.Get("/streaming/topics", streamingHandler.Topics)
-		r.Get("/streaming/ws", streamingHandler.WS)
-		r.Get("/catalog/lake", lakeHandler.List)
 
 		// Run ids are globally unique, so the live-log socket stays unscoped.
 		r.Get("/ws/jobs/{id}", wsHandler.HandleJobWS)
@@ -129,8 +117,7 @@ func NewRouter(
 			r.Put("/saved-queries/{name}", savedQueriesHandler.Put)
 			r.Delete("/saved-queries/{name}", savedQueriesHandler.Delete)
 
-			r.Get("/dashboards/overview", dashboardsHandler.Overview)
-			r.Get("/home/stats", dashboardsHandler.HomeStats)
+			r.Get("/home/stats", homeHandler.Stats)
 
 			r.Get("/datasets", datasetsHandler.List)
 			r.Post("/datasets", datasetsHandler.Create)

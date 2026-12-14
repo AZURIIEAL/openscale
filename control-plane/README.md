@@ -38,14 +38,14 @@ cmd/server/          main: wires config, clients, hubs and the router; graceful 
 internal/
   api/               HTTP handlers + router.go (every route lives here). Thin: decode, call, encode
   config/            Env-var config (caarlos0/env)
-  db/                The only pgx user: job_runs, Gold reads, read-only query engine, appearance settings, migrations
+  db/                The only pgx user: projects, datasets, job_runs, pipelines, saved queries, home stats, settings, migrations
   docker/            The only Docker SDK user: container inspect/stats/start/stop/restart
   health/            Pure domain types for service health (no I/O)
   jobs/              Pure domain types + rules for job runs and the job catalog (no I/O)
-  lake/              The only minio-go user: lists lake objects for the Data Catalog
+  lake/              The only minio-go user: dataset uploads and deletes
   metrics/           The only Prometheus client user: /metrics, HTTP middleware, job-run collector
   redis/             The only go-redis user: job request stream, live event pub/sub, control hashes
-  streaming/         The only kafka-go user: topic listing, trip consumer, windowed aggregates, WS hub
+  streaming/         The only kafka-go user: topic listing and live topic tails
   datasets/          Dataset domain: name/URL rules, lake layout (pure, tested)
   bundle/            Project file format: parse/validate an import, build an export (pure, tested)
   queries/           Saved queries and their chart spec (pure, tested)
@@ -77,15 +77,14 @@ Every route is registered in
 | GET / PATCH / DELETE | `/api/projects/{p}` | One project · rename/describe/`aiSettings` · archive (runs are kept). `{p}` is the id **or the slug** everywhere below |
 | GET | `/api/jobs/catalog` | Every job type the worker publishes: label, description, stage, `listed`, `requiresFeature`, `paramsSchema` |
 | POST | `/api/projects/{p}/jobs/{type}/run` | Queue a job. Body = JSON params, validated against the type's `paramsSchema` (`400` if they don't fit or the project lacks the job's `requiresFeature`, `404` for a type not in the catalog). Returns the run (`202`) |
-| GET | `/api/projects/{p}/jobs/runs?limit=&offset=` | Page of the project's runs, newest first, plus `hasMore`. Each run carries the job's `metrics` (validate's per-rule report, train's scores, silver's monthly reports) |
+| GET | `/api/projects/{p}/jobs/runs?limit=&offset=` | Page of the project's runs, newest first, plus `hasMore`. Each run carries the job's `metrics` (validate's per-rule report, train's scores) |
 | DELETE | `/api/projects/{p}/jobs/runs` | Delete the project's finished runs (queued/running are kept) |
 | POST | `/api/projects/{p}/jobs/cancel-all` | Cancel the project's queued and running runs. Running jobs are stopped by the worker; the worker container keeps running |
-| POST | `/api/projects/{p}/jobs/{id}/control` | Live control: `{"action": "cancel"}` for any running job; `pause` \| `resume` \| `setSpeed` (`"speedMultiplier": 1\|2\|3\|5\|10`) for a running replay |
+| POST | `/api/projects/{p}/jobs/{id}/control` | Live control: `{"action": "cancel"}` for any running job; `pause` \| `resume` \| `setSpeed` (`"speedMultiplier": 1\|2\|3\|5\|10`) for a running `stream_dataset` |
 | GET | `/api/ws/jobs/{id}` | WebSocket: live `status`/`log` events for one run (run ids are global, so this stays unscoped) |
 | GET | `/api/projects/{p}/saved-queries` | The project's saved queries; those with a `chart` are its dashboard tiles |
 | PUT / DELETE | `/api/projects/{p}/saved-queries/{name}` | Create or replace `{"sql", "chart"?: {"type": "line"\|"bar"\|"hbar"\|"number", "x"?, "y"}}` (`internal/queries`: one read-only statement, x required except for number) · delete |
-| GET | `/api/projects/{p}/dashboards/overview` | All Dashboards-screen chart data |
-| GET | `/api/projects/{p}/home/stats` | Home stat cards |
+| GET | `/api/projects/{p}/home/stats` | Home: dataset/row/byte totals, pipeline and saved-query counts, job runs per day for 14 days (`runsByDay`, zeros included), `lastRunAt` |
 | GET / POST | `/api/projects/{p}/datasets` | List datasets · create one: `multipart/form-data` (`name`?, `layer`?, `file`) streams the file to the lake and queues `dataset_ingest`; JSON `{"name"?, "layer"?, "url"}` queues `dataset_fetch` (download + ingest). Returns `202 {dataset, run}` |
 | GET / DELETE | `/api/projects/{p}/datasets/{name}` | One dataset (schema, counts, status, error) · delete it and its lake files |
 | POST | `/api/projects/{p}/datasets/{name}/files` | Add another raw file (multipart); the dataset is re-ingested. `409` for a derived dataset (a job's output) |
@@ -98,15 +97,10 @@ Every route is registered in
 | POST | `/api/projects/{p}/pipelines/{name}/run` | Start a run, 202. Optional `{"params": {...}}` replaces the first step's params for this run. The orchestrator (`internal/api/orchestrator.go`) queues each step after the previous one succeeds (`partial` counts), stops on a failed or cancelled step, and reads all its state from Postgres |
 | GET | `/api/projects/{p}/pipeline-runs[/{id}]` | Latest 20 runs (`?limit=` up to 100) / one run, each with its step jobs `[{stepIndex, runId, status}]` |
 | POST | `/api/projects/{p}/pipeline-runs/{id}/cancel` | Stop the run and cancel its current job. `jobs/cancel-all` stops running pipelines too |
-| POST | `/api/projects/{p}/query` | Read-only SQL over the project's datasets (DuckDB query engine; each dataset is a view named after it). Same body/response contract as `/api/query` |
+| POST | `/api/projects/{p}/query` | Read-only SQL over the project's datasets (DuckDB query engine; each dataset is a view named after it). Always `200`: `{columns, rows, rowCount, durationMs, truncated}` or `{error}`; capped at 500 rows |
 | GET | `/api/projects/{p}/query/catalog` | The project's ready datasets as `{schema:"main", table, columns}` |
-| POST | `/api/query` | Run a read-only `SELECT`/`WITH` (read-only transaction, row-capped). Not yet project-scoped |
-| GET | `/api/query/catalog` | Queryable schemas, tables and columns |
-| GET | `/api/catalog/lake` | MinIO lake contents by layer |
 | GET | `/api/projects/{p}/streaming/topics` | The project's Kafka topics (`{slug}.*`, written by `stream_dataset`), `{topics, brokerReachable}` |
 | GET | `/api/projects/{p}/streaming/ws?topic=` | WebSocket: a live tail of one of the project's topics from now on (`streaming.Client.Tail`): `{"type":"message","offset","value"}` per message, `{"type":"window","count","messagesPerSecond"}` every 2 s. `400` for a topic outside the project |
-| GET | `/api/streaming/topics` | Kafka topics |
-| GET | `/api/streaming/ws` | WebSocket: live trips and windowed aggregates |
 | GET / PUT | `/api/appearance-settings` | Persisted theme and UI settings |
 
 Every route under `/api/projects/{p}` goes through
@@ -126,8 +120,8 @@ Numbers must be JSON numbers, not strings.
 ```bash
 curl localhost:8080/api/jobs/catalog
 curl localhost:8080/api/projects
-curl -X POST localhost:8080/api/projects/nyc-taxi/jobs/ingest/run -d '{"start":"2024-07","end":"2024-07"}'
-curl 'localhost:8080/api/projects/nyc-taxi/jobs/runs?limit=5'
+curl -X POST localhost:8080/api/projects/my-project/jobs/validate/run -d '{"dataset":"orders","output":"orders_clean"}'
+curl 'localhost:8080/api/projects/my-project/jobs/runs?limit=5'
 ```
 
 ## Job lifecycle
@@ -152,7 +146,7 @@ Cancelling writes `cancelled` into the run's Redis hash
 `openscale:jobs:{id}:control`, through `/control` for one run or
 `cancel-all` for a project. `cancel-all` also marks the rows `cancelled`
 straight away. The worker's runner watches the flag and stops that run's
-process (see the worker README). `replay` also reads `paused` and `speed`
+process (see the worker README). `stream_dataset` also reads `paused` and `speed`
 from the same hash.
 
 ## Configuration

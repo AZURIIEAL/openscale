@@ -7,12 +7,11 @@ const gateway = httpQueryGateway;
 export function useCatalog() {
   const target = useQueryTarget();
   return useQuery({
-    queryKey: ['sql-editor', target.projectSlug, 'catalog', target.legacy],
+    queryKey: ['sql-editor', target.projectSlug, 'catalog'],
     queryFn: () => gateway.fetchCatalog(target),
     enabled: target.projectSlug !== '',
-    // Postgres' schema doesn't change minute to minute; a project's
-    // dataset list does when an ingest finishes, so it is also invalidated
-    // by the datasets hooks.
-    staleTime: target.legacy ? 10 * 60 * 1000 : 30 * 1000,
+    // The dataset list changes when an ingest finishes, so it is also
+    // invalidated by the datasets hooks.
+    staleTime: 30 * 1000,
   });
 }

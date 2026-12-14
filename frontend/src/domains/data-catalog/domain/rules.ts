@@ -14,14 +14,6 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(decimals)} ${UNITS[exponent]}`;
 }
 
-/** Display text for a lake object's last-modified timestamp -- locale time,
- * matching how job-run timestamps render elsewhere in this app rather than
- * a raw ISO string. */
-export function formatLastModified(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
-}
-
 /** "public" tables read naturally unqualified; anything else needs its
  * schema prefix to be a valid, quoted reference -- mirrors sql-editor's
  * qualifiedTableName but double-quotes both parts, since some of this

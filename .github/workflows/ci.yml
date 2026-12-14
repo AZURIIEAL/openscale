@@ -12,6 +12,23 @@ jobs:
     defaults:
       run:
         working-directory: control-plane
+    # internal/db's tests create a throwaway database each on this server.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: openscale
+          POSTGRES_PASSWORD: openscale
+          POSTGRES_DB: openscale
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U openscale"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OPENSCALE_TEST_DSN: postgres://openscale:openscale@localhost:5432/openscale?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

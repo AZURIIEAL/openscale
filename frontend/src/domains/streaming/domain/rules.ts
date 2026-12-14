@@ -6,12 +6,6 @@ export function formatWindowTickLabel(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
 }
 
-/** Short clock-time label for a trip event's pickup time in the live feed. */
-export function formatPickupTime(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
-}
-
 /** The Kafka topic a project's dataset streams to; mirrors the worker's
  * stream_dataset.topic_name and the control-plane's ProjectTopicPrefix. */
 export function datasetTopic(projectSlug: string, dataset: string): string {

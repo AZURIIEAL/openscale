@@ -105,7 +105,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
   const remove = useDeletePipeline();
   const [prompt, setPrompt] = useState(false);
   const label = (type: string) => jobs.find((j) => j.type === type)?.label ?? type;
-  // The first step's params can be changed per run (the taxi month range).
+  // The first step's params can be changed per run (e.g. a date range).
   const firstSchema = jobs.find((j) => j.type === pipeline.steps[0]?.jobType)?.paramsSchema ?? [];
   const running = latest?.status === 'running';
   // Show the latest run's step states only while it matches the saved steps.

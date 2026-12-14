@@ -1,12 +1,9 @@
 import type { CatalogTable, QueryError, QueryResult } from '../domain/entities';
 
-/** Where a query runs. The taxi sample project still queries Postgres
- * (its Gold tables live there); every other project queries its own
- * datasets through the DuckDB query engine. */
+/** Where a query runs: the project's datasets, through the DuckDB query
+ * engine behind /api/projects/{p}/query. */
 export interface QueryTarget {
   projectSlug: string;
-  /** true -> legacy /api/query (Postgres); false -> /api/projects/{p}/query */
-  legacy: boolean;
 }
 
 /**

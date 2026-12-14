@@ -142,19 +142,19 @@ func TestUpdateInputValidate(t *testing.T) {
 }
 
 func TestHasFeature(t *testing.T) {
-	p := Project{Features: json.RawMessage(`{"legacy_taxi": true, "other": false}`)}
-	if !p.HasFeature(FeatureLegacyTaxi) {
-		t.Error("legacy_taxi should be set")
+	p := Project{Features: json.RawMessage(`{"beta": true, "other": false}`)}
+	if !p.HasFeature("beta") {
+		t.Error("beta should be set")
 	}
 	if p.HasFeature("other") || p.HasFeature("missing") {
 		t.Error("false/missing features should read as unset")
 	}
 	bad := Project{Features: json.RawMessage(`not json`)}
-	if bad.HasFeature(FeatureLegacyTaxi) {
+	if bad.HasFeature("beta") {
 		t.Error("malformed features should read as unset")
 	}
 	none := Project{}
-	if none.HasFeature(FeatureLegacyTaxi) {
+	if none.HasFeature("beta") {
 		t.Error("nil features should read as unset")
 	}
 }

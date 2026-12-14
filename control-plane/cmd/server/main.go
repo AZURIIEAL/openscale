@@ -68,9 +68,6 @@ func main() {
 	wsHandler := ws.NewHandler(hub, database, cfg.FrontendOrigin)
 
 	streamingClient := streaming.NewClient(cfg.KafkaBroker)
-	streamHub := streaming.NewStreamHub()
-	streamConsumer := streaming.NewConsumer(cfg.KafkaBroker, streamHub, logger)
-	go streamConsumer.Run(ctx)
 
 	lakeClient, err := lake.NewClient(cfg.MinioEndpoint, cfg.MinioAccessKey, cfg.MinioSecretKey)
 	if err != nil {
@@ -84,7 +81,7 @@ func main() {
 	orchestrator := api.NewOrchestrator(database, api.NewDispatcher(database, redisClient), logger)
 	go orchestrator.Run(ctx)
 
-	router := api.NewRouter(watcher, database, redisClient, wsHandler, streamingClient, streamHub, lakeClient, engine, orchestrator, m, cfg.FrontendOrigin, cfg.MaxUploadBytes)
+	router := api.NewRouter(watcher, database, redisClient, wsHandler, streamingClient, lakeClient, engine, orchestrator, m, cfg.FrontendOrigin, cfg.MaxUploadBytes)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

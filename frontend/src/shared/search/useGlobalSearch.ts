@@ -34,7 +34,7 @@ export function useGlobalSearch(query: string, enabled: boolean): { results: Sea
   const { data: jobCatalog } = useJobCatalog();
 
   const catalogQuery = useQuery({
-    queryKey: ['search', slug, 'catalog', target.legacy],
+    queryKey: ['search', slug, 'catalog'],
     queryFn: () => httpQueryGateway.fetchCatalog(target),
     enabled: enabled && slug !== '',
     staleTime: 10 * 60 * 1000,

@@ -33,7 +33,7 @@ WORKER_DIR = Path(__file__).resolve().parent
 
 # How often the cancel flag is checked while a job runs.
 CANCEL_POLL_SECONDS = 0.5
-# After a cancel, how long a job that checks the flag itself (replay) gets to
+# After a cancel, how long a job that checks the flag itself (stream_dataset) gets to
 # stop cleanly before its process group is sent SIGTERM...
 CANCEL_GRACE_SECONDS = 5.0
 # ...and how long after SIGTERM before SIGKILL.

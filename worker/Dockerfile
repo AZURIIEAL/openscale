@@ -1,9 +1,8 @@
 FROM python:3.13-slim
 WORKDIR /app
-# JVM for the Gold/Features/Train stages -- they run a real local PySpark
-# session (spark/common/spark_session.py). No winutils.exe/hadoop.dll shim
-# needed here (that's a Windows-only workaround); a plain JRE + JAVA_HOME
-# is enough inside this Linux container. python:3.13-slim's Debian base
+# JVM for sql_transform's optional Spark engine, which runs a local PySpark
+# session (spark/common/spark_session.py). A plain JRE + JAVA_HOME is enough
+# inside this Linux container. python:3.13-slim's Debian base
 # (trixie) only ships OpenJDK 21, not 17 -- pyspark 4.2.0 (Spark 4.x)
 # supports both, so this is a safe substitution.
 # Debian names the JVM directory after the CPU (…-amd64, …-arm64); the

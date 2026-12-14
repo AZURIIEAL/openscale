@@ -36,7 +36,7 @@ func NewDatasetsHandler(database *db.DB, lakeClient *lake.Client, engine *querye
 }
 
 // Job types the worker registers for datasets. "dataset_" prefixed so they
-// sit beside the legacy taxi "ingest" until Phase 4 retires it.
+// sit together in the catalog.
 const (
 	jobDatasetFetch  = "dataset_fetch"
 	jobDatasetIngest = "dataset_ingest"

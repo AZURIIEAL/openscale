@@ -65,10 +65,10 @@ def test_column_params_point_at_a_dataset_param():
             Param("output", "dataset_name", "Output"),
             Param("sql", "text", "SQL"),
         ],
-        requires_feature="legacy_taxi",
+        requires_feature="beta_ml",
     )(lambda ctx: None)
     entry = registry.catalog()[0]
-    assert entry["requires_feature"] == "legacy_taxi"
+    assert entry["requires_feature"] == "beta_ml"
     assert [p.get("of") for p in entry["params_schema"]] == [None, "dataset", "dataset", None, None]
 
 

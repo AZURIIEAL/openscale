@@ -1,15 +1,13 @@
 # worker
 
-The Python job worker. It takes job requests off a Redis Stream, runs them
-in-process (PySpark ETL, feature computation, model training, Kafka
-replay), records the outcome in Postgres, and publishes live status and
-log events for the [control-plane](../control-plane/README.md) to relay to
-the browser.
+The Python job worker. It takes job requests off a Redis Stream, runs each
+in its own child process (dataset ingest, quality rules, SQL transforms,
+model training, Kafka streaming), records the outcome in Postgres, and
+publishes live status and log events for the
+[control-plane](../control-plane/README.md) to relay to the browser.
 
-It's OpenScale's own copy of the taxi pipeline code. Logic originally
-came from `etl-exposure/`, but nothing here imports from there.
-
-Stack: Python 3.13 · PySpark 4.2 (local mode, OpenJDK 21) · pandas ·
+Stack: Python 3.13 · DuckDB · PySpark 4.2 (optional engine, local mode,
+OpenJDK 21) · pandas ·
 pyarrow/s3fs · redis-py · psycopg2 · kafka-python · MLflow ·
 scikit-learn.
 
@@ -30,23 +28,11 @@ table-level lineage. Re-running one replaces its output; a job never
 overwrites an uploaded or fetched dataset. Both run their SQL in a DuckDB
 session scoped to the project's lake prefix with local files disabled.
 
-**Taxi sample jobs** (`requires_feature="legacy_taxi"`, so only the
-`nyc-taxi` project can run them; Phase 4e rebuilds the sample on the
-generic jobs and deletes these):
+`stream_dataset` (unlisted, queued by the Streaming screen) sends a
+dataset's rows to the Kafka topic `{project}.{dataset}` at a set rate.
 
-| Type | Module | Reads → writes | Params |
-|---|---|---|---|
-| `ingest` | `jobs/ingest.py` → `ingestion/run_ingestion.py` | NYC TLC download → schema check → **Bronze** (MinIO) | `start`, `end` as `YYYY-MM` |
-| `silver` | `jobs/silver.py` → `spark/silver/validator.py` | Bronze → **Silver** + one quarantine file per rule (MinIO), applying the ten rules in `spark/silver/silver_rules.json` with the same engine as `validate` (DuckDB). JSON quality report per month in `docs/quality-reports/` and in the run's metrics | none |
-| `gold` | `jobs/gold.py` → `spark/gold/run_gold.py` | Silver → **Gold**: daily revenue, hourly demand, zone stats, congestion (MinIO + Postgres) | none |
-| `features` | `jobs/features.py` → `feature_store/feature_jobs/compute_features.py` | Silver → zone × hour features → Postgres (offline) + Redis (online) | none |
-| `fare_model` | `jobs/fare_model.py` → `ml/training/train_fare_model.py` | Silver sample → fare model, logged to MLflow. Called `train` before Phase 4b | none |
-| `replay` | `jobs/replay.py` | Silver trips → Kafka `yellow-taxi-trips` at a fixed rate | `limit` (default 500, max 5000), `messagesPerSecond` (default 10, max 100), `date` (optional) |
-| `reset` | `jobs/reset.py` | Deletes Bronze/Silver/Gold in MinIO, Gold/feature tables in Postgres, online features in Redis | none |
-
-Final statuses are `succeeded`, `partial` (only `ingest` produces this,
-when some months landed in Bronze and others were rejected), and
-`failed`.
+Final statuses are `succeeded`, `partial` (a job that called
+`ctx.set_partial`), `failed` and `cancelled`.
 
 ## How it runs
 
@@ -80,8 +66,8 @@ without a result, the run fails with its exit code and last stderr line.
 **Cancelling.** The control-plane sets `cancelled` in the run's Redis hash
 `openscale:jobs:{job_id}:control` (from Stop all or the Streaming screen).
 The runner sees it within half a second and gives the job 5 s to stop on
-its own; jobs that call `ctx.check_cancelled()` (and `replay`, which also
-reads `paused` and `speed` from the same hash) stop cleanly. Otherwise the
+its own; jobs that call `ctx.check_cancelled()` (and `stream_dataset`,
+which also reads `paused` and `speed` from the same hash) stop cleanly. Otherwise the
 runner sends SIGTERM to the job's process group, which also takes down
 Spark's JVM, and SIGKILL 10 s later. The worker keeps running and takes
 the next job.
@@ -100,8 +86,6 @@ Bind-mounted from the host so they survive rebuilds (all gitignored):
 
 | Path | Contents |
 |---|---|
-| `data/` | Downloaded raw TLC Parquet |
-| `docs/` | Silver quality reports |
 | `ml/` | MLflow tracking DB and model artifacts; the `mlflow` service mounts the same folder |
 | `.ivy2/` | Cached Spark/Hadoop jars |
 
@@ -124,7 +108,8 @@ Queue a job without the UI:
 
 ```bash
 curl localhost:8080/api/jobs/catalog
-curl -X POST localhost:8080/api/projects/nyc-taxi/jobs/silver/run -d '{}'
+curl -X POST localhost:8080/api/projects/my-project/jobs/validate/run \
+  -d '{"dataset": "orders", "output": "orders_clean"}'
 ```
 
 ## Adding a job
@@ -170,8 +155,8 @@ def row_count(ctx: JobContext) -> None:
   ISO strings. `gte="start"` requires a field to be on or after an earlier
   one. A bad schema raises at import, so the worker won't start with it.
 - **`listed=False`** keeps a job off the Pipelines run list when another
-  screen or API queues it (as with `replay`, `reset` and the dataset jobs).
-- **`requires_feature="legacy_taxi"`** limits a job to projects with that
+  screen or API queues it (as with `stream_dataset` and the dataset jobs).
+- **`requires_feature="beta_ml"`** limits a job to projects with that
   feature flag; the control-plane refuses it elsewhere and the Pipelines
   screen doesn't list it.
 - **Writing a dataset:** claim the output with `db.claim_output_dataset`
@@ -181,9 +166,6 @@ def row_count(ctx: JobContext) -> None:
 
 ## Known limitations
 
-- `Dockerfile` hardcodes `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`,
-  so the image only runs Spark jobs on x86-64. On ARM64 (e.g. Apple
-  Silicon, Ampere) the path is `java-21-openjdk-arm64`.
 - Only one worker container runs. The consumer group would let you scale
   out, but marking `running` runs as failed at startup and retiring
   unpublished job types both assume a single worker.

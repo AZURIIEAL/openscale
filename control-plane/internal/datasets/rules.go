@@ -10,7 +10,7 @@ import (
 )
 
 // Rule is one quality rule in datasets.rules, run by the worker's validate
-// job and the taxi Silver job (libs/openscale/openscale/rules.py, which
+// job (libs/openscale/openscale/rules.py, which
 // documents the tiers). The shape checks here mirror parse_rules there, so
 // a rule saved through the API always parses in the worker; whether `when`
 // is valid SQL for the dataset is checked by the query engine on save.

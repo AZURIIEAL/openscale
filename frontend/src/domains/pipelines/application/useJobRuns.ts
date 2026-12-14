@@ -2,10 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { httpJobsGateway } from '../infrastructure/httpJobsGateway';
 
-/**
- * The one place a gateway implementation gets selected. Swap to
- * mockJobsGateway here if the control-plane isn't running locally.
- */
+/** The one place a gateway implementation gets selected. */
 const gateway = httpJobsGateway;
 
 export const RUNS_PAGE_SIZE = 10;

@@ -237,9 +237,9 @@ def job(
 
     stage is an optional badge shown next to the label; order sorts the
     catalog; listed=False keeps a job out of the Pipelines run list (it can
-    still be queued by another screen or the API, as replay and reset are);
-    requires_feature limits the job to projects with that feature flag (the
-    taxi stages need `legacy_taxi`), and the control-plane enforces it.
+    still be queued by another screen or the API, as stream_dataset is);
+    requires_feature limits the job to projects with that feature flag, and
+    the control-plane enforces it.
     """
     if not _TYPE_NAME.match(type):
         raise ValueError(f"job type {type!r} must be lowercase letters, digits and underscores")

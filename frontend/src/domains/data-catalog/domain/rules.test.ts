@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatLastModified, quotedTableRef } from './rules';
+import { formatBytes, quotedTableRef } from './rules';
 
 describe('formatBytes', () => {
   it('picks binary units with sensible precision', () => {
@@ -13,12 +13,6 @@ describe('formatBytes', () => {
   });
   it('does not exceed the largest unit', () => {
     expect(formatBytes(5 * 1024 ** 5).endsWith('TB')).toBe(true);
-  });
-});
-
-describe('formatLastModified', () => {
-  it('falls back to the raw string when unparseable', () => {
-    expect(formatLastModified('not a date')).toBe('not a date');
   });
 });
 

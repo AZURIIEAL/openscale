@@ -1,4 +1,4 @@
-"""Live control for jobs that send at a rate (replay, stream_dataset): the
+"""Live control for jobs that send at a rate (stream_dataset): the
 run's Redis control hash (redis_client.control_key, fields `paused`,
 `speed`, `cancelled`) is polled before each send, so the Streaming screen's
 Pause/Resume, speed and Cancel act on the running send loop. See POST

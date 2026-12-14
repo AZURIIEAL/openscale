@@ -12,8 +12,7 @@ import { DatasetDetail } from './DatasetDetail';
 
 /**
  * The project's datasets: upload or fetch one, see its status flip from
- * ingesting to ready, open it. Replaces the fixed Bronze/Silver/Gold lake
- * browser for every project except the taxi sample.
+ * ingesting to ready, open it.
  */
 export function DatasetsPanel() {
   const { data, isLoading, isError } = useDatasets();

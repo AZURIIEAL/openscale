@@ -7,11 +7,13 @@ Databricks. One UI covers pipelines, a SQL editor, a data catalog,
 streaming, dashboards, an ML workbench, notebooks, and the infrastructure
 underneath them. All of it runs from one `docker compose up`.
 
-Today it runs one real workload end to end: an NYC Yellow Taxi lakehouse
-(Bronze → Silver → Gold → Features → Model) on Spark, MinIO, Postgres,
-Redis and Kafka. The generic platform, meaning bring-your-own data,
-connectors and a pipeline builder, is on the
-[roadmap](ideas/vision-and-roadmap.md).
+Bring your own data: upload a file or point at a URL, write quality rules
+as SQL, chain jobs into pipelines, query everything with SQL, chart saved
+queries on a dashboard, stream a dataset through Kafka and train a model.
+Everything is per project, and a project can be exported to a file and
+imported elsewhere. [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json)
+is a complete example: an NYC Yellow Taxi lakehouse built only from the
+generic jobs.
 
 ---
 
@@ -52,9 +54,9 @@ docker compose ps                     # every service should be running
 docker compose logs -f control-plane  # wait for "control-plane listening"
 ```
 
-Open **http://localhost:5173**. You land in the **NYC Taxi** sample
-project; the project switcher in the top bar creates and switches
-projects (every project screen is `/p/{slug}/...`).
+Open **http://localhost:5173**. A fresh install has no projects, so you
+land on **New project**; the project switcher in the top bar creates and
+switches projects (every project screen is `/p/{slug}/...`).
 
 > If the build fails with `pip`/`npm`/`go` timeouts or DNS errors, your
 > network doesn't get along with Docker's build network. Run
@@ -70,24 +72,19 @@ docker compose down -v   # stop and delete every volume (Postgres, MinIO, Redis,
 
 ## First run: load some data
 
-A fresh stack starts with an empty lake, so Home, Dashboards and the SQL
-Editor have nothing to show yet. Open **Pipelines** and run the stages in
-order, or run the **taxi** pipeline, which chains them (it asks for the month range first):
+A fresh stack starts empty. Either create a project and upload a CSV in
+**Data Catalog**, or import the sample:
 
-| # | Stage | What it does | Needs |
-|---|---|---|---|
-| 1 | **Ingest (Bronze)** | Downloads NYC TLC Parquet for a month range, validates the schema, writes to MinIO | A month range, e.g. `2024-07` → `2024-12`; internet access |
-| 2 | **Validate (Silver)** | Rejects, quarantines or flags bad rows, writes clean trips | Bronze |
-| 3 | **Aggregate (Gold)** | Daily revenue, hourly demand, zone stats and congestion, in MinIO and Postgres | Silver |
-| 4 | **Compute Features** | Zone × hour features, to Postgres (offline) and Redis (online) | Silver |
-| 5 | **Train Fare Model** | Trains a fare-prediction model and logs it to MLflow | Silver |
+1. **New project → import a project file**, and pick
+   [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json).
+2. Wait for its `trips` and `zones` datasets to fetch (Data Catalog shows
+   them flip to *ready*; needs internet access).
+3. **Pipelines → taxi → Run**: quality rules (Silver), four Gold tables and
+   a fare model, about a minute for one month.
 
-Each run streams its status and logs live. After Gold, the Home and
-Dashboards screens fill in. After Silver, **Streaming → Replay** can push
-real trips through Kafka.
-
-To start over, **Pipelines → Clear data (Postgres + MinIO)** wipes Bronze, Silver and Gold
-and the Gold/feature tables, but keeps job history.
+Each run streams its status and logs live. Afterwards the Home and
+Dashboards screens fill in, the SQL Editor can query every table, and
+**Streaming** can send any dataset through Kafka.
 
 ## Services, ports and logins
 
@@ -124,25 +121,24 @@ embedded real service, not mock data. The caveats are the real limits.
 
 | Screen | What's real | Limits |
 |---|---|---|
-| **Home** | Live container CPU/memory gauges, job history, Gold-backed revenue trend and stat cards | |
-| **Pipelines** | Triggers the real job queue end to end (control-plane → Redis → worker → Postgres), live status and logs over WebSocket, run forms generated from the job catalog, Stop all (stops just the jobs' processes, not the worker), clear data | |
+| **Home** | The project's datasets, rows, storage and pipelines, its job activity over 14 days, live container CPU/memory gauges and the latest runs | |
+| **Pipelines** | Triggers the real job queue end to end (control-plane → Redis → worker → Postgres), live status and logs over WebSocket, run forms generated from the job catalog, Stop all (stops just the jobs' processes, not the worker) | |
 | **Pipelines as data** | Save a chain of jobs (each step a catalog job with its params) per project; Run hands it to the control-plane's orchestrator, which queues each step after the previous one succeeds and keeps its state in Postgres, so it survives a control-plane restart. Stop cancels the run and its current job | Steps run in a straight line (no branches); only the first step's params can change per run; no schedules yet |
-| **SQL Editor** | Read-only `SELECT`/`WITH` against Postgres (Gold tables, feature table, job history) inside a read-only transaction, schema browser, query history | Postgres only; Bronze/Silver Parquet in the lake isn't queryable yet |
-| **Data Catalog** | Postgres schema browser (row counts and sample rows) and a live MinIO lake browser (object counts and sizes per layer) | Lineage is a static diagram of the five stages, not computed; no Parquet preview |
-| **Streaming** | The `stream_dataset` job sends any dataset's rows, one JSON message each, to the Kafka topic `{project}.{dataset}` at a set rate. The Streaming screen starts it, lists the project's topics and tails the selected one live over WebSocket (newest rows as a table, messages/sec), with Pause, Resume and Stop | A tail starts at "now"; the legacy `nyc-taxi` project keeps its taxi `replay` screen until 4e-2 |
-| **Dashboards** | Gold-layer charts: daily revenue, hourly demand, top zones, congestion, ETL health. Chart style and theme can be re-skinned | Fixed set of charts, no custom builder |
-| **ML Workbench** | Embedded MLflow, tracking the same store the `train` and `fare_model` jobs log to | |
+| **SQL Editor** | Read-only `SELECT`/`WITH` over the project's datasets (DuckDB, see *SQL over the lake*), schema browser, query history, saved queries | |
+| **Data Catalog** | The project's datasets: upload or fetch, schema, preview, column profile, quality rules | Lineage is recorded per derived dataset but not drawn yet |
+| **Streaming** | The `stream_dataset` job sends any dataset's rows, one JSON message each, to the Kafka topic `{project}.{dataset}` at a set rate. The Streaming screen starts it, lists the project's topics and tails the selected one live over WebSocket (newest rows as a table, messages/sec), with Pause, Resume and Stop | A tail starts at "now" |
+| **Dashboards** | The project's charted saved queries (see below). Chart style and theme can be re-skinned | |
+| **ML Workbench** | Embedded MLflow, tracking the same store the `train` job logs to | |
 | **Notebooks** | Embedded JupyterLab, opened on three example notebooks | |
 | **Infrastructure** | Docker inspection of nine services, with start/stop/restart | |
 | **Settings** | Theme, accent, chart style and 12 interface skins, saved to Postgres | |
-| **Search (⌘K / Ctrl+K)** | Live search across screens, job types, Postgres tables and recent runs; picking a result opens that item directly | |
-
-| **Projects** | Create, switch and archive projects; job history is per project; `/` remembers the last one | Pipelines, Dashboards and Streaming are still the taxi stages, so they only light up in the `nyc-taxi` sample |
+| **Search (⌘K / Ctrl+K)** | Live search across screens, job types, datasets and recent runs; picking a result opens that item directly | |
+| **Projects** | Create, switch and archive projects; everything is per project; `/` remembers the last one | |
 | **Datasets** | Upload a CSV/TSV/Parquet/JSON file (streamed to the lake) or give a URL; the worker converts it to Parquet, infers the schema and profiles every column | One Parquet part per dataset; CSV types are inferred, not reviewable yet |
-| **Quality rules** | Each dataset's Rules tab: SQL conditions that reject, quarantine, flag or just count rows, in priority order. Save checks every condition against the data; Test shows per rule how many rows match and would be removed. The `validate` job applies them, and the taxi Silver stage runs its ten rules the same way | |
+| **Quality rules** | Each dataset's Rules tab: SQL conditions that reject, quarantine, flag or just count rows, in priority order. Save checks every condition against the data; Test shows per rule how many rows match and would be removed. The `validate` job applies them | |
 | **Project files** | The download icon next to the project switcher exports a project's definition (URL datasets with their rules, pipelines and saved queries) as JSON; **New project** imports one. [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json) is the taxi lakehouse built only from generic jobs: import it, wait for `trips` and `zones` to fetch, then run its `taxi` pipeline (Silver, four Gold tables, a fare model; about a minute for January 2025) | No data in the file: uploaded datasets are left out, derived ones are rebuilt by running the pipelines |
-| **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | The `nyc-taxi` legacy project keeps its fixed dashboard until 4e-2 |
-| **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | The taxi sample still queries Postgres |
+| **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
+| **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
 
 **Not built yet:** branching pipelines and schedules,
 scheduling, the assistant,
@@ -168,22 +164,21 @@ control-plane, each backend has its own package (`internal/db`,
 and no other package imports that backend's SDK.
 
 **Long-running work goes through a queue.** The control-plane never runs
-Spark itself. It records the run and enqueues it:
+a job itself. It records the run and enqueues it:
 
 ```
 POST /api/projects/{p}/jobs/{type}/run
   └─▶ control-plane: INSERT job_runs (queued, project_id) ─▶ XADD openscale:jobs:requests
                                                         │
-                          worker (Python/PySpark) ◀─────┘ XREADGROUP
-                            ├─ writes Bronze/Silver/Gold Parquet ─▶ MinIO
-                            ├─ writes Gold + feature tables ─────▶ Postgres
-                            ├─ replay job produces trips ────────▶ Kafka
+                          worker (Python/DuckDB) ◀──────┘ XREADGROUP
+                            ├─ writes dataset Parquet ───────────▶ MinIO projects/{id}/datasets/{id}/
+                            ├─ stream_dataset sends rows ────────▶ Kafka {project}.{dataset}
                             ├─ final status + full log ──────────▶ Postgres job_runs (system of record)
                             └─ live status/log events ───────────▶ Redis pub/sub openscale:jobs:events
                                                                         │
             browser ◀── WebSocket /api/ws/jobs/{id} ◀── control-plane hub ◀┘
 
-Kafka yellow-taxi-trips ─▶ control-plane consumer ─▶ windowed aggregates ─▶ WebSocket /api/streaming/ws
+Kafka {project}.{dataset} ─▶ control-plane tail ─▶ WebSocket /api/projects/{p}/streaming/ws
 ```
 
 The details live in the component READMEs:
@@ -226,13 +221,16 @@ that folder) and run `docker compose restart grafana`.
 ```
 control-plane/   Go API: cmd/server + internal/{api,config,db,docker,health,jobs,lake,metrics,redis,streaming,ws}
 frontend/        React 19 + TypeScript + Vite console, one DDD-style domain per screen
-worker/          Python job worker: generic jobs (validate, sql_transform, train), the taxi sample's Spark ETL, Kafka replay
+worker/          Python job worker: dataset fetch/ingest, validate, sql_transform (DuckDB or Spark), train, stream_dataset
+query-engine/    FastAPI + DuckDB: the SQL editor's sandboxed engine (no host port)
+libs/openscale/  Python shared by worker and query-engine: lake paths, DuckDB lockdown, rule engine
+samples/         Example project files (the NYC Taxi lakehouse)
 jupyter/         JupyterLab image (embedded by the Notebooks screen)
 notebooks/       The example notebooks JupyterLab opens
 observability/   Prometheus scrape config + Grafana datasource/dashboards
 scripts/         Helper scripts (build-images.sh)
 ideas/           Vision, roadmap, and tech-stack decision records
-etl-exposure/    The original standalone taxi pipeline: reference/legacy, nothing imports it
+etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
 docs/            README assets
 gateway/         Caddy config + image for deployments: the built console, every UI under one origin, one password
 docker-compose.yml          The whole stack as one "openscale" compose project
@@ -263,12 +261,15 @@ Routes are the one list still kept in sync by hand:
 Tests run in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 `go test ./...` in `control-plane`, `python -m pytest` in `worker`,
 `libs/openscale` and `query-engine`, and `npm test` (vitest) plus `tsc -b`
-in `frontend`. The taxi Silver rules
-(`worker/spark/silver/silver_rules.json`) also have a golden check: they run
-through the shared rule engine on real months and every count must equal
-the original pipeline's quality report. With Bronze loaded:
-`docker compose run --rm --no-deps --entrypoint python -v ./etl-exposure:/etl-exposure:ro worker scripts/golden_check.py --all`
-(the image starts the worker by default, hence `--entrypoint`).
+in `frontend`. The control-plane's database tests run against a real
+Postgres when `OPENSCALE_TEST_DSN` is set (each test gets its own
+throwaway database) and are skipped otherwise:
+
+```bash
+docker run --rm --network openscale_default \
+  -e OPENSCALE_TEST_DSN='postgres://openscale:openscale@postgres:5432/openscale?sslmode=disable' \
+  -v "$PWD":/repo -w /repo/control-plane golang:1.26-alpine go test ./...
+```
 
 ## Troubleshooting
 
@@ -300,12 +301,12 @@ other services over the compose network.
 `http://<this machine's IP>:5173`, and allow port 5173 through this
 machine's firewall.
 
-**A Spark job dies or the worker restarts mid-job.** Spark's driver gets
-`SPARK_DRIVER_MEMORY=6g` by default (set on the `worker` service). Lower it
-on a smaller machine, or ingest fewer months at once.
+**A Spark transform dies or the worker restarts mid-job.** Spark's driver
+gets `SPARK_DRIVER_MEMORY=6g` by default (set on the `worker` service).
+Lower it on a smaller machine, or use the DuckDB engine.
 
-**Home and Dashboards are empty.** You haven't run Gold yet. See
-[First run](#first-run-load-some-data).
+**Home and Dashboards are empty.** The project has no datasets or saved
+queries yet. See [First run](#first-run-load-some-data).
 
 **A Grafana dashboard says "No data" everywhere.** Check that its targets
 are up at http://localhost:9090/prometheus/targets. A tab opened before a dashboard

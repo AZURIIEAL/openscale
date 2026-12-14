@@ -16,7 +16,7 @@ export function HomeScreen() {
   const { data, isLoading } = useHomeOverview();
   // Polled separately (4s vs. the 15s overview) so the resource gauges and
   // per-image table actually read as real-time, without refetching the
-  // whole overview (revenue trend, stats, recent runs) that often.
+  // whole overview (activity trend, stats, recent runs) that often.
   const { data: liveStats } = useContainerStats();
 
   if (isLoading || !data) {
@@ -30,7 +30,7 @@ export function HomeScreen() {
   return (
     <div className="flex flex-col gap-5">
       <StatsRow stats={data.stats} />
-      <GaugeRow gauges={liveStats ? toLiveGauges(liveStats.totals) : data.gauges} revenueTrend={data.revenueTrend} />
+      <GaugeRow gauges={liveStats ? toLiveGauges(liveStats.totals) : data.gauges} activityTrend={data.activityTrend} />
       <HealthStrip />
       {liveStats ? <ContainerImageTable containers={liveStats.containers} /> : null}
       <RecentRunsTable runs={data.recentRuns} />

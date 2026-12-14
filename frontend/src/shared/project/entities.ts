@@ -4,7 +4,7 @@ export interface Project {
   slug: string;
   name: string;
   description: string;
-  /** Feature flags, e.g. { legacy_taxi: true } on the sample project. */
+  /** Feature flags, e.g. { beta_ml: true }; jobs may require one. */
   features: Record<string, boolean>;
   aiSettings: Record<string, unknown>;
   createdAt: string;
@@ -17,7 +17,3 @@ export interface CreateProjectInput {
   slug?: string;
   description?: string;
 }
-
-/** The one project whose Pipelines/Dashboards/Streaming screens still show
- * the hardcoded taxi stages. Mirrors projects.FeatureLegacyTaxi in Go. */
-export const FEATURE_LEGACY_TAXI = 'legacy_taxi';

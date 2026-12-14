@@ -10,8 +10,7 @@ export interface JobRun {
   startedAt?: string;
   finishedAt?: string;
   error?: string;
-  /** Not every job type can report this cheaply (Gold's outputs are
-   * aggregate tables, not a row-for-row count) -- absent means "not
+  /** Not every job type can report this cheaply -- absent means "not
    * reported", not "zero". */
   rowsProcessed?: number;
 }
@@ -63,11 +62,11 @@ export interface JobDefinition {
   description: string;
   /** Optional badge next to the label (Bronze, Silver, ... Model). */
   stage?: string;
-  /** False for jobs another screen queues (replay, reset, dataset jobs);
+  /** False for jobs another screen queues (stream_dataset, dataset jobs);
    * they stay out of the Pipelines run list. */
   listed: boolean;
-  /** A project feature flag the job needs (the taxi stages need
-   * legacy_taxi); the control-plane refuses it in other projects. */
+  /** A project feature flag the job needs; the control-plane refuses it in
+   * projects without the flag. */
   requiresFeature?: string;
   paramsSchema: ParamSpec[];
 }

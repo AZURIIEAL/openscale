@@ -23,7 +23,7 @@ func NewClient(broker string) *Client {
 // computes a rough message count per topic (sum of last-offset minus
 // first-offset across its partitions). Returns an empty slice, not an
 // error, when the broker is reachable but has no topics yet -- a fresh
-// stack before any replay has run. A dial failure (broker unreachable) is
+// stack before anything has streamed. A dial failure (broker unreachable) is
 // the only case that returns an error; callers (see api.StreamingHandler)
 // turn that into a brokerReachable:false response rather than a 500, so a
 // Kafka blip reads as a normal UI state, not an error boundary.
