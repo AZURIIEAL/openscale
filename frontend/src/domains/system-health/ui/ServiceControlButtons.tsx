@@ -4,13 +4,21 @@ import { PlayIcon } from '@/shared/design-system/PlayIcon';
 import { StopIcon } from '@/shared/design-system/StopIcon';
 import { useServiceControl } from '../application/useServiceControl';
 import type { ServiceHealth } from '../domain/entities';
+import { useSession } from '@/shared/auth/useAuth';
 
 /**
  * Restart + start/stop controls for one service row. Each instance owns
  * its own mutation (via useServiceControl), so restarting Kafka doesn't
- * disable Redis's buttons -- state is per-row, not global.
+ * disable Redis's buttons -- state is per-row, not global. Only instance
+ * admins see them, and only on installs that allow container controls.
  */
 export function ServiceControlButtons({ service }: { service: ServiceHealth }) {
+  const { user, infraControls } = useSession();
+  if (!user.isInstanceAdmin || !infraControls) return null;
+  return <Controls service={service} />;
+}
+
+function Controls({ service }: { service: ServiceHealth }) {
   const { mutate, isPending, variables } = useServiceControl();
   const pendingAction = isPending ? variables?.action : undefined;
 

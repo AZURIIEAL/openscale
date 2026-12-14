@@ -28,7 +28,8 @@ interface DatasetDetailProps {
 export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
   const [tab, setTab] = useState<Tab>('columns');
   const navigate = useNavigate();
-  const { slug } = useCurrentProject();
+  const { slug, can } = useCurrentProject();
+  const canWrite = can('write');
   const addFile = useAddDatasetFile();
   const remove = useDeleteDataset();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -76,7 +77,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* A job owns a derived dataset's files; re-run the job instead. */}
-          {dataset.source.kind !== 'derived' && (
+          {canWrite && dataset.source.kind !== 'derived' && (
             <>
               <input ref={fileInput} type="file" hidden onChange={(e) => onPickFile(e.target.files?.[0])} />
               <ActionButton onClick={() => fileInput.current?.click()} disabled={addFile.isPending}>
@@ -87,9 +88,11 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
           <ActionButton onClick={openInSql} disabled={!ready}>
             Open in SQL
           </ActionButton>
-          <ActionButton onClick={onDelete} disabled={remove.isPending} danger>
-            Delete
-          </ActionButton>
+          {canWrite && (
+            <ActionButton onClick={onDelete} disabled={remove.isPending} danger>
+              Delete
+            </ActionButton>
+          )}
           <ActionButton onClick={onClose}>Close</ActionButton>
         </div>
       </div>

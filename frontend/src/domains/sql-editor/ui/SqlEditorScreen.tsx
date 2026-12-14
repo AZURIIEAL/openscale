@@ -12,6 +12,7 @@ import { SaveQueryBar } from './SaveQueryBar';
 import type { SavedQuery } from '../domain/entities';
 import { QueryEditor } from './QueryEditor';
 import { ResultsTable } from './ResultsTable';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 /**
  * Read-only SELECT/WITH queries, run through the DuckDB query engine over
@@ -26,6 +27,7 @@ interface SqlEditorNavState {
 }
 
 export function SqlEditorScreen() {
+  const canWrite = useCanWrite();
   const navState = useLocation().state as SqlEditorNavState | null;
   const catalog = useCatalog();
   const firstTable = catalog.data?.[0];
@@ -108,9 +110,11 @@ export function SqlEditorScreen() {
             pending={runQuery.isPending}
             textareaRef={textareaRef}
           />
-          <div className="mt-2">
-            <SaveQueryBar key={loaded?.id} sql={sql} columns={result?.columns ?? []} initial={loaded} />
-          </div>
+          {canWrite && (
+            <div className="mt-2">
+              <SaveQueryBar key={loaded?.id} sql={sql} columns={result?.columns ?? []} initial={loaded} />
+            </div>
+          )}
         </Panel>
 
         {queryErrorMessage && (

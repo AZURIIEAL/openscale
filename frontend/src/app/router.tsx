@@ -13,6 +13,10 @@ import { ConnectionsScreen } from '@/domains/connections/ui/ConnectionsScreen';
 import { ProjectLayout } from '@/shared/project/ProjectLayout';
 import { ProjectRedirect } from '@/shared/project/ProjectRedirect';
 import { NewProjectScreen } from '@/shared/project/NewProjectScreen';
+import { AuthGate } from '@/shared/auth/ui/AuthGate';
+import { AcceptInviteScreen, ResetPasswordScreen } from '@/shared/auth/ui/LinkScreens';
+import { AccountScreen } from '@/shared/auth/ui/AccountScreen';
+import { MembersScreen } from '@/shared/auth/ui/MembersScreen';
 
 /**
  * Route paths mirror shared/layout/navigation.ts's NAV_ENTRIES exactly --
@@ -20,12 +24,19 @@ import { NewProjectScreen } from '@/shared/project/NewProjectScreen';
  *
  * Project screens live under /p/:projectSlug so the project survives a
  * refresh, a deep link and the ⌘K palette; `/` redirects to the last-used
- * project. System screens (Infrastructure, Settings) sit outside any
- * project.
+ * project. System screens (Infrastructure, Members, Settings, Account) sit
+ * outside any project. Everything inside the shell needs a signed-in user
+ * (AuthGate); invitation and password-reset links work signed out.
  */
 export const router = createBrowserRouter([
+  { path: '/invite/:token', element: <AcceptInviteScreen /> },
+  { path: '/reset-password/:token', element: <ResetPasswordScreen /> },
   {
-    element: <AppShellContainer />,
+    element: (
+      <AuthGate>
+        <AppShellContainer />
+      </AuthGate>
+    ),
     children: [
       { path: '/', element: <ProjectRedirect /> },
       { path: '/projects/new', element: <NewProjectScreen /> },
@@ -44,7 +55,9 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/infrastructure', element: <InfrastructureScreen /> },
+      { path: '/members', element: <MembersScreen /> },
       { path: '/connections', element: <ConnectionsScreen /> },
+      { path: '/account', element: <AccountScreen /> },
     ],
   },
 ]);

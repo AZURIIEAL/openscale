@@ -1,32 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, LogOut, SlidersHorizontal, UserRound, Users } from 'lucide-react';
 import { Avatar } from '@/shared/design-system/Avatar';
 import { Toggle } from '@/shared/design-system/Toggle';
 import { InfrastructureIcon } from '@/shared/design-system';
 import { useThemeStore } from '@/app/theme-store';
-
-const ACCOUNT_NAME = 'Abin Binu';
-const ACCOUNT_ROLE = 'Platform owner';
+import { useLogout, useSession } from '@/shared/auth/useAuth';
+import { roleLabel } from '@/shared/auth/rules';
+import { useCurrentProject } from '@/shared/project/useCurrentProject';
 
 /**
- * The account chip's dropdown. This app has no real auth/user system
- * (deliberately -- see ideas/vision-and-roadmap.md's Phase 9, "multi-user
- * & auth ... deliberately late"), so there's no profile/session/sign-out
- * to wire up here -- ACCOUNT_NAME/ROLE are the same fixed local-console
- * identity the chip already showed, not a fabricated login state. Every
- * item below links to or controls something real: Settings and
- * Infrastructure are actual screens, and the dark-mode toggle reads/writes
- * the same useThemeStore state (persisted server-side via
- * useAppearanceSync) as the equivalent control on the Settings screen --
- * nothing invented for this menu specifically.
+ * The account chip's dropdown: who is signed in, their role in the current
+ * project's organization (or their first), and links to Account, Members,
+ * Settings and Infrastructure, plus sign-out. The dark-mode toggle reads and
+ * writes the same useThemeStore state as the Settings screen.
  */
 export function AccountMenu() {
   const navigate = useNavigate();
+  const { user, orgs } = useSession();
+  const { project } = useCurrentProject();
+  const logout = useLogout();
+  const accountName = user.name || user.email;
+  const org = orgs.find((o) => o.id === project?.orgId) ?? orgs[0];
+  const accountRole = org ? `${roleLabel(project?.role ?? org.role)} · ${org.name}` : user.isInstanceAdmin ? 'Instance admin' : 'No organization';
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const themeOverride = useThemeStore((s) => s.themeOverride);
   const setDark = useThemeStore((s) => s.setDark);
+
+  function go(path: string) {
+    setOpen(false);
+    navigate(path);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +53,7 @@ export function AccountMenu() {
     <div ref={containerRef} className="relative hidden sm:flex">
       <button
         type="button"
-        aria-label={`Account: ${ACCOUNT_NAME}`}
+        aria-label={`Account: ${accountName}`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         style={{
@@ -67,12 +72,12 @@ export function AccountMenu() {
           textAlign: 'left',
         }}
       >
-        <Avatar name={ACCOUNT_NAME} size={30} />
+        <Avatar name={accountName} size={30} />
         <span className="hidden md:flex" style={{ flexDirection: 'column', gap: 1, minWidth: 0, overflow: 'hidden' }}>
           <span style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text-heading)', whiteSpace: 'nowrap', lineHeight: 1.2 }}>
-            {ACCOUNT_NAME}
+            {accountName}
           </span>
-          <span style={{ fontSize: 10.5, color: 'var(--text-subtle)', whiteSpace: 'nowrap', lineHeight: 1.2 }}>{ACCOUNT_ROLE}</span>
+          <span style={{ fontSize: 10.5, color: 'var(--text-subtle)', whiteSpace: 'nowrap', lineHeight: 1.2 }}>{accountRole}</span>
         </span>
         <ChevronDown
           size={14}
@@ -96,18 +101,21 @@ export function AccountMenu() {
           }}
         >
           <div className="flex items-center gap-3 px-2 pb-2 pt-1">
-            <Avatar name={ACCOUNT_NAME} size={34} />
+            <Avatar name={accountName} size={34} />
             <div className="min-w-0">
               <div className="truncate text-[13px] font-semibold" style={{ color: 'var(--text-heading)' }}>
-                {ACCOUNT_NAME}
+                {accountName}
               </div>
               <div className="truncate text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-                {ACCOUNT_ROLE}
+                {accountRole}
               </div>
             </div>
           </div>
 
           <div style={{ height: 1, background: 'var(--border-subtle)', margin: '4px 0' }} />
+
+          <MenuItem icon={<UserRound size={15} color="var(--text-subtle)" />} label="Account &amp; API tokens" onClick={() => go('/account')} />
+          <MenuItem icon={<Users size={15} color="var(--text-subtle)" />} label="Members" onClick={() => go('/members')} />
 
           <button
             type="button"
@@ -147,8 +155,32 @@ export function AccountMenu() {
             </span>
             <Toggle checked={themeOverride === 'dark'} onChange={setDark} label="Dark mode" />
           </div>
+
+          <div style={{ height: 1, background: 'var(--border-subtle)', margin: '4px 0' }} />
+
+          <MenuItem
+            icon={<LogOut size={15} color="var(--text-subtle)" />}
+            label={logout.isPending ? 'Signing out…' : 'Sign out'}
+            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/', { replace: true }) })}
+          />
         </div>
       )}
     </div>
+  );
+}
+
+function MenuItem({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium"
+      style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-body)' }}
+      onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--surface-sunken)')}
+      onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+    >
+      {icon}
+      {label.replace('&amp;', '&')}
+    </button>
   );
 }

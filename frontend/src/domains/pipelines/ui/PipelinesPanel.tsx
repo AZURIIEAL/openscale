@@ -11,6 +11,7 @@ import type { JobDefinition, Pipeline, PipelineRun } from '../domain/entities';
 import { deriveRunStatus, formatRunTime, pipelineStepState, stateLabel } from '../domain/rules';
 import { PipelineEditor } from './PipelineEditor';
 import { RunJobForm } from './RunJobForm';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 type Tone = Parameters<typeof Badge>[0]['tone'];
 const STEP_TONE: Record<ReturnType<typeof pipelineStepState>, Tone> = {
@@ -41,6 +42,7 @@ export function PipelinesPanel({ jobs, onSelectRun }: PipelinesPanelProps) {
   const pipelines = usePipelines();
   const runs = usePipelineRuns();
   const [editing, setEditing] = useState<Pipeline | 'new' | null>(null);
+  const canWrite = useCanWrite();
 
   const following = runs.data?.find((r) => r.status === 'running')?.jobs.at(-1)?.runId;
   useEffect(() => {
@@ -57,7 +59,7 @@ export function PipelinesPanel({ jobs, onSelectRun }: PipelinesPanelProps) {
             Jobs chained in order: each step starts when the one before it succeeds.
           </p>
         </div>
-        {editing === null && <ActionButton onClick={() => setEditing('new')}>+ New pipeline</ActionButton>}
+        {editing === null && canWrite && <ActionButton onClick={() => setEditing('new')}>+ New pipeline</ActionButton>}
       </header>
 
       <div className="mt-4 flex flex-col gap-3">
@@ -112,6 +114,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
   const shown = latest && latest.steps.length === pipeline.steps.length ? latest : undefined;
   const error = run.error ?? cancel.error ?? remove.error;
 
+  const canWrite = useCanWrite();
   const start = (params?: Record<string, unknown>) => run.mutate({ name: pipeline.name, params }, { onSuccess: () => setPrompt(false) });
 
   return (
@@ -131,9 +134,11 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
               <span className="os-font-mono flex items-center gap-2 text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
                 <Spinner /> Step {latest.currentStep + 1} of {latest.steps.length}
               </span>
-              <ActionButton danger disabled={cancel.isPending} onClick={() => cancel.mutate(latest.id)}>
-                {cancel.isPending ? 'Stopping…' : 'Stop'}
-              </ActionButton>
+              {canWrite && (
+                <ActionButton danger disabled={cancel.isPending} onClick={() => cancel.mutate(latest.id)}>
+                  {cancel.isPending ? 'Stopping…' : 'Stop'}
+                </ActionButton>
+              )}
             </>
           ) : (
             <>
@@ -143,6 +148,8 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
                   {formatRunTime(latest.finishedAt ?? latest.submittedAt)}
                 </span>
               )}
+              {canWrite && (
+              <>
               <ActionButton onClick={onEdit}>Edit</ActionButton>
               <ActionButton
                 danger
@@ -156,6 +163,8 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
               <RunButton disabled={run.isPending} onClick={() => (firstSchema.length > 0 ? setPrompt((open) => !open) : start())}>
                 {prompt ? 'Cancel' : 'Run'}
               </RunButton>
+              </>
+              )}
             </>
           )}
         </div>

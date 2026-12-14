@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useProjectsList } from './useProjects';
 import { useProjectStore } from './projectStore';
 import type { Project } from './entities';
+import type { Action } from '@/shared/auth/entities';
+import { allowed } from '@/shared/auth/rules';
 
 export interface CurrentProject {
   /** The slug from the URL. Empty string outside the project area. Every
@@ -14,6 +16,8 @@ export interface CurrentProject {
   isLoading: boolean;
   /** True once the list has loaded and no project has this slug. */
   notFound: boolean;
+  /** Whether the signed-in user's role in this project allows action. */
+  can: (action: Action) => boolean;
 }
 
 /**
@@ -37,5 +41,13 @@ export function useCurrentProject(): CurrentProject {
     project,
     isLoading,
     notFound: !isLoading && projects !== undefined && projectSlug !== '' && project === undefined,
+    can: (action) => allowed(project?.role, action),
   };
+}
+
+/** Whether the signed-in user may change things in the current project
+ * (editor or above). Viewers get the same screens without the controls;
+ * the control-plane refuses their writes either way. */
+export function useCanWrite(): boolean {
+  return useCurrentProject().can('write');
 }

@@ -10,7 +10,7 @@ import { useCurrentProject } from './useCurrentProject';
  * every screen fail its first fetch with a 404.
  */
 export function ProjectLayout() {
-  const { slug, isLoading, notFound } = useCurrentProject();
+  const { slug, project, isLoading, notFound, can } = useCurrentProject();
 
   if (isLoading) {
     return (
@@ -30,12 +30,23 @@ export function ProjectLayout() {
           No project is called “{slug}”
         </h2>
         <p className="m-0 max-w-md text-sm" style={{ color: 'var(--text-muted)' }}>
-          It may have been archived or renamed. Pick another project from the switcher, or{' '}
+          It may have been archived or renamed, or you may not be a member of its organization. Pick another project from the switcher, or{' '}
           <Link to="/projects/new">create a new one</Link>.
         </p>
       </Panel>
     );
   }
 
+  if (!can('write')) {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="os-well rounded-xl px-4 py-2.5 text-[13px]" role="note" style={{ color: 'var(--text-muted)' }}>
+          <strong style={{ color: 'var(--text-heading)' }}>View only.</strong> You can browse {project?.name ?? 'this project'}, query its data and
+          see its dashboards. To change things, ask an admin of {project?.orgName ?? 'the organization'} to make you an editor.
+        </div>
+        <Outlet />
+      </div>
+    );
+  }
   return <Outlet />;
 }

@@ -30,7 +30,8 @@ interface PipelinesNavState {
 
 export function PipelinesScreen() {
   const navState = useLocation().state as PipelinesNavState | null;
-  const { project } = useCurrentProject();
+  const { project, can } = useCurrentProject();
+  const canWrite = can('write');
   const catalogQuery = useJobCatalog();
   const jobs = listedJobs(catalogQuery.data ?? [], (feature) => hasFeature(project, feature));
   const [historyPage, setHistoryPage] = useState(0);
@@ -73,7 +74,7 @@ export function PipelinesScreen() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {hasActiveRuns && (
+            {hasActiveRuns && canWrite && (
               <button
                 type="button"
                 disabled={cancelAllRuns.isPending}
@@ -113,7 +114,7 @@ export function PipelinesScreen() {
             const runningRun = runs?.find(
               (run) => run.jobType === job.type && (run.state === 'queued' || run.state === 'running'),
             );
-            const disabled = isPending;
+            const disabled = isPending || !canWrite;
 
             return (
               <div key={job.type}>
@@ -215,7 +216,7 @@ export function PipelinesScreen() {
           page={historyPage}
           hasMore={historyQuery.data.hasMore}
           onPageChange={setHistoryPage}
-          onClear={() => clearRuns.mutate(undefined, { onSuccess: () => setHistoryPage(0) })}
+          onClear={canWrite ? () => clearRuns.mutate(undefined, { onSuccess: () => setHistoryPage(0) }) : undefined}
           clearing={clearRuns.isPending}
         />
       )}

@@ -4,6 +4,10 @@ import { hasFeature, isValidSlug, parseProjectPath, pickDefaultProject, projectA
 
 const project = (slug: string, features: Record<string, boolean> = {}): Project => ({
   id: `id-${slug}`,
+  orgId: 'org-1',
+  orgSlug: 'acme',
+  orgName: 'Acme',
+  role: 'editor',
   slug,
   name: slug,
   description: '',

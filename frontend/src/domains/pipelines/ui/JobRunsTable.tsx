@@ -11,7 +11,8 @@ interface JobRunsTableProps {
   page: number;
   hasMore: boolean;
   onPageChange: (page: number) => void;
-  onClear: () => void;
+  /** Omitted for viewers, who can't clear history. */
+  onClear?: () => void;
   clearing?: boolean;
 }
 
@@ -116,7 +117,7 @@ export function JobRunsTable({
               →
             </button>
           </div>
-          <ClearHistoryButton onClear={onClear} clearing={clearing} />
+          {onClear && <ClearHistoryButton onClear={onClear} clearing={clearing} />}
         </div>
       </header>
       <div className="mt-4 overflow-x-auto">

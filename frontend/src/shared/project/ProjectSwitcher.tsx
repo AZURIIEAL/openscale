@@ -17,6 +17,9 @@ export function ProjectSwitcher() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
+  const list = projects ?? [];
+  const orgNames = [...new Set(list.map((p) => p.orgName))];
+  const grouped = orgNames.length > 1;
   const parsed = parseProjectPath(pathname);
   const currentSlug = parsed?.slug ?? '';
   const subpath = parsed?.subpath ?? '';
@@ -41,11 +44,23 @@ export function ProjectSwitcher() {
               Select a project
             </option>
           )}
-          {(projects ?? []).map((p) => (
-            <option key={p.id} value={p.slug}>
-              {p.name}
-            </option>
-          ))}
+          {grouped
+            ? orgNames.map((org) => (
+                <optgroup key={org} label={org}>
+                  {list
+                    .filter((p) => p.orgName === org)
+                    .map((p) => (
+                      <option key={p.id} value={p.slug}>
+                        {p.name}
+                      </option>
+                    ))}
+                </optgroup>
+              ))
+            : list.map((p) => (
+                <option key={p.id} value={p.slug}>
+                  {p.name}
+                </option>
+              ))}
           <option value={NEW_PROJECT_VALUE}>+ New project…</option>
         </select>
       </label>

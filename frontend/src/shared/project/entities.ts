@@ -1,6 +1,13 @@
-/** Mirrors control-plane/internal/projects.Project's JSON shape. */
+import type { Role } from '@/shared/auth/entities';
+
+/** Mirrors control-plane/internal/db.MemberProject's JSON shape: a project
+ * plus its organization and the signed-in user's role there. */
 export interface Project {
   id: string;
+  orgId: string;
+  orgSlug: string;
+  orgName: string;
+  role: Role;
   slug: string;
   name: string;
   description: string;
@@ -12,6 +19,8 @@ export interface Project {
 }
 
 export interface CreateProjectInput {
+  /** The organization it goes into. */
+  orgId: string;
   name: string;
   /** Optional; the control-plane derives one from the name when omitted. */
   slug?: string;

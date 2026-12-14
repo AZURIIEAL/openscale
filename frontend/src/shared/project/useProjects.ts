@@ -25,7 +25,7 @@ export function useCreateProject() {
 export function useImportProject() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (bundle: unknown) => gateway.importProject(bundle),
+    mutationFn: ({ orgId, bundle }: { orgId: string; bundle: unknown }) => gateway.importProject(orgId, bundle),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY }),
   });
 }

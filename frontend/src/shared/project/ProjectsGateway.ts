@@ -7,5 +7,5 @@ export interface ProjectsGateway {
   update(slug: string, patch: { name?: string; description?: string }): Promise<Project>;
   archive(slug: string): Promise<void>;
   /** A project file (control-plane/internal/bundle); the server validates it. */
-  importProject(bundle: unknown): Promise<Project>;
+  importProject(orgId: string, bundle: unknown): Promise<Project>;
 }

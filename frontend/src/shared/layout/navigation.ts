@@ -10,6 +10,7 @@ import {
   InfrastructureIcon,
   ConnectionsIcon,
 } from '@/shared/design-system';
+import { UserRound, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { parseProjectPath, projectPath } from '@/shared/project/rules';
 
@@ -26,6 +27,8 @@ export interface NavEntry {
   /** Project screens live under /p/{slug}; system screens (Infrastructure,
    * Settings) describe the whole stack and sit outside any project. */
   scope: NavScope;
+  /** Reachable (account menu, title bar) but not listed in the sidebar. */
+  hidden?: boolean;
 }
 
 /**
@@ -86,11 +89,26 @@ export const NAV_ENTRIES: NavEntry[] = [
     scope: 'system',
   },
   {
+    path: '/members',
+    label: 'Members',
+    icon: Users,
+    subtitle: 'Who belongs to your organization, their roles, and invitations.',
+    scope: 'system',
+  },
+  {
     path: '/connections',
     label: 'Settings',
     icon: ConnectionsIcon,
     subtitle: 'Console appearance and interface preferences.',
     scope: 'system',
+  },
+  {
+    path: '/account',
+    label: 'Account',
+    icon: UserRound,
+    subtitle: 'Your profile, password and API tokens.',
+    scope: 'system',
+    hidden: true,
   },
 ];
 

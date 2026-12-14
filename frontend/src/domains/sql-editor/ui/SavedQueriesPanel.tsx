@@ -1,6 +1,7 @@
 import { Panel } from '@/shared/design-system/Panel';
 import { useDeleteSavedQuery, useSavedQueries } from '../application/useSavedQueries';
 import type { SavedQuery } from '../domain/entities';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 interface SavedQueriesPanelProps {
   onSelect: (query: SavedQuery) => void;
@@ -11,6 +12,7 @@ interface SavedQueriesPanelProps {
 export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
   const saved = useSavedQueries();
   const remove = useDeleteSavedQuery();
+  const canWrite = useCanWrite();
   const list = saved.data ?? [];
 
   return (
@@ -40,6 +42,7 @@ export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
                   {q.chart.type}
                 </span>
               )}
+              {canWrite && (
               <button
                 type="button"
                 aria-label={`Delete ${q.name}`}
@@ -53,6 +56,7 @@ export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
               >
                 ✕
               </button>
+              )}
             </li>
           ))}
         </ul>

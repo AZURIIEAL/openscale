@@ -6,6 +6,7 @@ import { useSaveRules, useTestRules } from '../application/useDatasets';
 import type { Dataset, QualityRule, RuleStat, RulesTestResult } from '../domain/entities';
 import { RULE_TIERS, describeStat, flagColumn, moveRule, nextRuleId, normalizeRules, ruleErrors, sameRules, tierTone } from '../domain/qualityRules';
 import { ActionButton } from './ActionButton';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 const inputClass = 'os-well os-font-mono rounded-lg px-2.5 py-1.5 text-[12.5px]';
 const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
@@ -20,6 +21,7 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
   const [draft, setDraftState] = useState<QualityRule[]>(dataset.rules);
   const [tested, setTested] = useState<{ rules: QualityRule[]; result: RulesTestResult } | null>(null);
   const save = useSaveRules();
+  const canWrite = useCanWrite();
   const test = useTestRules();
 
   const errors = useMemo(() => ruleErrors(draft, dataset.columns), [draft, dataset.columns]);
@@ -90,9 +92,11 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
         >
           {test.isPending ? 'Testing…' : 'Test'}
         </ActionButton>
-        <ActionButton onClick={onSave} disabled={!dirty || !valid || save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save rules'}
-        </ActionButton>
+        {canWrite && (
+          <ActionButton onClick={onSave} disabled={!dirty || !valid || save.isPending}>
+            {save.isPending ? 'Saving…' : 'Save rules'}
+          </ActionButton>
+        )}
       </div>
 
       {save.isError && <ErrorText text={cleanError(save.error)} />}

@@ -24,7 +24,8 @@ const headingClass = 'os-font-mono m-0 text-[11px] font-semibold uppercase track
  * project's topics is selected, live over WebSocket.
  */
 export function ProjectStreamingScreen() {
-  const { slug } = useCurrentProject();
+  const { slug, can } = useCurrentProject();
+  const canWrite = can('write');
   const topics = useProjectTopics();
   const catalog = useJobCatalog();
   const trigger = useTriggerJob();
@@ -51,7 +52,7 @@ export function ProjectStreamingScreen() {
               Sends a dataset's rows, one JSON message each, to the Kafka topic <span className="os-font-mono">{slug}.&lt;dataset&gt;</span> at a set rate.
             </p>
           </div>
-          {running && (
+          {running && canWrite && (
             <div className="flex items-center gap-2">
               <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {paused ? 'Paused' : 'Streaming…'}
@@ -69,7 +70,7 @@ export function ProjectStreamingScreen() {
             </div>
           )}
         </div>
-        {schema && !running && (
+        {schema && !running && canWrite && (
           <RunJobForm
             schema={schema}
             pending={trigger.isPending}

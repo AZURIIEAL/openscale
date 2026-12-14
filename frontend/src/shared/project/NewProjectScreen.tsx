@@ -4,6 +4,8 @@ import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useCreateProject, useImportProject } from './useProjects';
 import { isValidSlug, projectPath, slugify } from './rules';
+import { useAuthStatus } from '@/shared/auth/useAuth';
+import { allowed } from '@/shared/auth/rules';
 
 const inputClass = 'os-well rounded-lg px-3 py-2 text-[13px] w-full';
 const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
@@ -18,15 +20,19 @@ export function NewProjectScreen() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [description, setDescription] = useState('');
+  const { data: auth } = useAuthStatus();
+  const orgs = (auth?.orgs ?? []).filter((o) => allowed(o.role, 'create_project'));
+  const [pickedOrg, setPickedOrg] = useState('');
+  const orgId = pickedOrg || orgs[0]?.id || '';
 
   const effectiveSlug = slugTouched ? slug : slugify(name);
   const slugOk = isValidSlug(effectiveSlug);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !slugOk) return;
+    if (!name.trim() || !slugOk || !orgId) return;
     create.mutate(
-      { name: name.trim(), slug: effectiveSlug, description: description.trim() || undefined },
+      { orgId, name: name.trim(), slug: effectiveSlug, description: description.trim() || undefined },
       { onSuccess: (project) => navigate(projectPath(project.slug), { replace: true }) },
     );
   }
@@ -45,8 +51,23 @@ export function NewProjectScreen() {
     const project = { ...bundle.project };
     if (name.trim()) Object.assign(project, { name: name.trim(), slug: effectiveSlug });
     if (description.trim()) project.description = description.trim();
-    importer.mutate({ ...bundle, project }, { onSuccess: (p) => navigate(projectPath(p.slug), { replace: true }) });
+    importer.mutate({ orgId, bundle: { ...bundle, project } }, { onSuccess: (p) => navigate(projectPath(p.slug), { replace: true }) });
   }
+  if (auth && orgs.length === 0) {
+    return (
+      <Panel className="mx-auto flex max-w-lg flex-col gap-2 p-6">
+        <h2 className="m-0 text-lg" style={{ color: 'var(--text-heading)' }}>
+          No projects yet
+        </h2>
+        <p className="m-0 text-sm" style={{ color: 'var(--text-muted)' }}>
+          {auth.orgs.length === 0
+            ? 'You don’t belong to any organization. Ask an admin for an invitation.'
+            : 'Your role doesn’t allow creating projects. Ask an admin of your organization to create one or to make you an editor.'}
+        </p>
+      </Panel>
+    );
+  }
+
   const importError = fileError || (importer.error?.message.replace(/^\w+ \S+ failed: \d+ /, '') ?? '');
 
   return (
@@ -64,6 +85,20 @@ export function NewProjectScreen() {
       </div>
 
       <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+        {orgs.length > 1 && (
+          <label className="flex flex-col gap-1">
+            <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+              Organization
+            </span>
+            <select className={inputClass} style={inputStyle} value={orgId} onChange={(e) => setPickedOrg(e.target.value)}>
+              {orgs.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex flex-col gap-1">
           <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
             Name

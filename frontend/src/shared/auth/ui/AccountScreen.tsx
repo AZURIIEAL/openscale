@@ -1,0 +1,242 @@
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Copy, Trash2 } from 'lucide-react';
+import { Panel } from '@/shared/design-system/Panel';
+import { RunButton } from '@/shared/design-system/RunButton';
+import { authGateway } from '../httpAuthGateway';
+import { AUTH_STATUS_KEY, useSession } from '../useAuth';
+import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
+import { Field, FormError } from './AuthFrame';
+import { formatDate, inputClass, inputStyle } from './formStyles';
+
+const TOKENS_KEY = ['auth', 'tokens'] as const;
+
+export function SectionTitle({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+  return (
+    <div>
+      <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+        {eyebrow}
+      </span>
+      <h2 className="m-0 mt-1 text-base" style={{ color: 'var(--text-heading)' }}>
+        {title}
+      </h2>
+      {intro && (
+        <p className="m-0 mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+          {intro}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** /account -- the signed-in user's profile, password and API tokens. */
+export function AccountScreen() {
+  const { user, orgs } = useSession();
+  return (
+    <div className="flex max-w-3xl flex-col gap-5">
+      <ProfilePanel name={user.name} email={user.email} />
+      <Panel className="flex flex-col gap-2 p-6">
+        <SectionTitle eyebrow="Access" title="Your organizations" />
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+          {orgs.map((o) => (
+            <li key={o.id} style={{ color: 'var(--text-body)' }}>
+              {o.name} <span style={{ color: 'var(--text-muted)' }}>— {roleLabel(o.role)}</span>
+            </li>
+          ))}
+          {user.isInstanceAdmin && <li style={{ color: 'var(--text-muted)' }}>You also administer this install (infrastructure, notebooks).</li>}
+        </ul>
+      </Panel>
+      <PasswordPanel />
+      <TokensPanel />
+    </div>
+  );
+}
+
+function ProfilePanel({ name: initial, email }: { name: string; email: string }) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(initial);
+  const save = useMutation({
+    mutationFn: (n: string) => authGateway.updateMe(n),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY }),
+  });
+  return (
+    <Panel className="flex flex-col gap-3 p-6">
+      <SectionTitle eyebrow="Account" title="Profile" />
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) save.mutate(name.trim());
+        }}
+      >
+        <Field label="Email" value={email} disabled readOnly />
+        <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+        <FormError message={save.isError ? apiErrorMessage(save.error) : ''} />
+        <div className="flex items-center gap-3">
+          <RunButton type="submit" disabled={save.isPending || name.trim() === initial}>
+            Save
+          </RunButton>
+          {save.isSuccess && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Saved.</span>}
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function PasswordPanel() {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [touched, setTouched] = useState(false);
+  const change = useMutation({
+    mutationFn: () => authGateway.changePassword(current, next),
+    onSuccess: () => {
+      setCurrent('');
+      setNext('');
+      setTouched(false);
+    },
+  });
+  const problem = passwordProblem(next);
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (!problem) change.mutate();
+  }
+  return (
+    <Panel className="flex flex-col gap-3 p-6">
+      <SectionTitle eyebrow="Security" title="Change password" intro="Other browsers you’re signed in on are signed out." />
+      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+        <Field label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+        <Field
+          label="New password"
+          type="password"
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+          autoComplete="new-password"
+          error={touched && problem ? problem : ''}
+          required
+        />
+        <FormError message={change.isError ? apiErrorMessage(change.error) : ''} />
+        <div className="flex items-center gap-3">
+          <RunButton type="submit" disabled={change.isPending}>
+            Change password
+          </RunButton>
+          {change.isSuccess && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Password changed.</span>}
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function TokensPanel() {
+  const queryClient = useQueryClient();
+  const tokens = useQuery({ queryKey: TOKENS_KEY, queryFn: authGateway.listTokens });
+  const [name, setName] = useState('');
+  const [days, setDays] = useState(90);
+  const [shown, setShown] = useState('');
+  const refresh = () => queryClient.invalidateQueries({ queryKey: TOKENS_KEY });
+  const create = useMutation({
+    mutationFn: () => authGateway.createToken(name.trim(), days),
+    onSuccess: (t) => {
+      setShown(t.token);
+      setName('');
+      void refresh();
+    },
+  });
+  const revoke = useMutation({ mutationFn: authGateway.revokeToken, onSuccess: refresh });
+
+  return (
+    <Panel className="flex flex-col gap-3 p-6">
+      <SectionTitle
+        eyebrow="Automation"
+        title="API tokens"
+        intro="A token acts as you, with your roles, from scripts and tools: send it as “Authorization: Bearer <token>”."
+      />
+      {shown && (
+        <div className="os-well flex flex-col gap-2 rounded-lg p-3">
+          <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+            Copy the token now; it won’t be shown again.
+          </span>
+          <div className="flex items-center gap-2">
+            <code className="os-font-mono min-w-0 flex-1 break-all text-[12px]" style={{ color: 'var(--text-heading)' }}>
+              {shown}
+            </code>
+            <button type="button" className="os-icon-btn" aria-label="Copy token" onClick={() => void navigator.clipboard?.writeText(shown)}>
+              <Copy size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) create.mutate();
+        }}
+      >
+        <label className="flex min-w-[180px] flex-1 flex-col gap-1">
+          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            Name
+          </span>
+          <input className={inputClass} style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. nightly export" maxLength={60} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            Expires
+          </span>
+          <select className={inputClass} style={inputStyle} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+            <option value={30}>in 30 days</option>
+            <option value={90}>in 90 days</option>
+            <option value={365}>in a year</option>
+            <option value={0}>never</option>
+          </select>
+        </label>
+        <RunButton type="submit" disabled={create.isPending || !name.trim()}>
+          Create token
+        </RunButton>
+      </form>
+      <FormError message={create.isError ? apiErrorMessage(create.error) : revoke.isError ? apiErrorMessage(revoke.error) : ''} />
+      <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
+        <thead>
+          <tr className="os-font-mono text-left text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            <th className="py-1.5 font-medium">Name</th>
+            <th className="py-1.5 font-medium">Token</th>
+            <th className="py-1.5 font-medium">Last used</th>
+            <th className="py-1.5 font-medium">Expires</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {(tokens.data ?? []).map((t) => (
+            <tr key={t.id} style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-body)' }}>
+              <td className="py-2">{t.name}</td>
+              <td className="os-font-mono py-2 text-[12px]">{t.displayPrefix}…</td>
+              <td className="py-2">{formatDate(t.lastUsedAt)}</td>
+              <td className="py-2">{t.expiresAt ? formatDate(t.expiresAt) : 'never'}</td>
+              <td className="py-2 text-right">
+                <button
+                  type="button"
+                  className="os-icon-btn"
+                  aria-label={`Revoke ${t.name}`}
+                  title="Revoke"
+                  disabled={revoke.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Revoke the token “${t.name}”? Anything using it stops working.`)) revoke.mutate(t.id);
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </td>
+            </tr>
+          ))}
+          {tokens.data?.length === 0 && (
+            <tr>
+              <td colSpan={5} className="py-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
+                No tokens yet.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}

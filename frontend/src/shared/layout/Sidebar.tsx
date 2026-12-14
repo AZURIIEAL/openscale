@@ -17,7 +17,7 @@ interface SidebarProps {
 }
 
 const primaryEntries = NAV_ENTRIES.filter((e) => e.scope === 'project');
-const systemEntries = NAV_ENTRIES.filter((e) => e.scope === 'system');
+const systemEntries = NAV_ENTRIES.filter((e) => e.scope === 'system' && !e.hidden);
 
 const STATUS_DOT: Record<Status, string> = {
   good: 'var(--success)',

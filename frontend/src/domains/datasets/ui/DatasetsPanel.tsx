@@ -9,6 +9,7 @@ import { useDatasets } from '../application/useDatasets';
 import { formatRows, statusLabel, statusTone } from '../domain/rules';
 import { AddDatasetDialog } from './AddDatasetDialog';
 import { DatasetDetail } from './DatasetDetail';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 /**
  * The project's datasets: upload or fetch one, see its status flip from
@@ -17,6 +18,7 @@ import { DatasetDetail } from './DatasetDetail';
 export function DatasetsPanel() {
   const { data, isLoading, isError } = useDatasets();
   const [adding, setAdding] = useState(false);
+  const canWrite = useCanWrite();
   const [selected, setSelected] = useState<string | null>(null);
   const selectedDataset = data?.find((d) => d.name === selected);
 
@@ -32,7 +34,7 @@ export function DatasetsPanel() {
               Each dataset is a table you can query by name in the SQL Editor. Files land in the lake as Parquet.
             </p>
           </div>
-          <RunButton onClick={() => setAdding(true)}>Add data</RunButton>
+          {canWrite && <RunButton onClick={() => setAdding(true)}>Add data</RunButton>}
         </div>
 
         {isLoading ? (
