@@ -130,7 +130,7 @@ Project and other routes:
 | GET | `/api/projects/{p}/query/catalog` | The project's ready datasets as `{schema:"main", table, columns}` |
 | GET | `/api/projects/{p}/streaming/topics` | The project's Kafka topics (`{slug}.*`, written by `stream_dataset`), `{topics, brokerReachable}` |
 | GET | `/api/projects/{p}/streaming/ws?topic=` | WebSocket: a live tail of one of the project's topics from now on (`streaming.Client.Tail`): `{"type":"message","offset","value"}` per message, `{"type":"window","count","messagesPerSecond"}` every 2 s. `400` for a topic outside the project |
-| GET / PUT | `/api/appearance-settings` | Persisted theme and UI settings |
+| GET / PUT | `/api/appearance-settings` | The caller's own theme and UI settings (`themeOverride`, `visualMode`, `accentId`, `chartStyle`, `shadowScale`, `uiScale`); the install's default until they choose. Any role; 400 for values out of range |
 
 Every route under `/api/projects/{p}` goes through
 `ProjectsHandler.Middleware` (`internal/api/projects_handler.go`), which

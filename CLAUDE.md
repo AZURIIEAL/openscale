@@ -25,14 +25,13 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | A Finish generic: 4e-2, scope the last global routes | **done** |
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
-| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | in progress (schedules, backups, scoped MinIO users, installer, pinned images done) |
+| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | **done** (schedules, backups, scoped MinIO users, installer, pinned images, per-user appearance) |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
 | F Hosted: one stack per customer, billing, SSO | pending |
 
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
 
 ### Known follow-ups
-- Appearance settings are one row for the whole install; any signed-in user can change them.
 - In local dev (Vite proxy) the embedded tools aren't behind forward auth; only the deploy gateway is.
 - No email: invitations and reset links are shown to the admin to pass on.
 - CSV type review (Phase 2's second slice) is not built: inferred types are used as-is.
@@ -90,8 +89,8 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase D (hardening + self-host packaging) still wants per-user appearance settings.
-Done in Phase D:
+Phase D (hardening + self-host packaging) is done; next is Phase E (AI acting as a user).
+Phase D:
 - Schedules: `pipelines.schedule` is cron in UTC (`internal/schedule`); the orchestrator claims due rows
   with `ClaimDuePipelines` (SKIP LOCKED).
 - Backups: `scripts/backup.sh` / `restore.sh` (Postgres, lake buckets via the `lake-tools` compose
@@ -118,8 +117,8 @@ Done in Phase D:
   project route must state its role the same way. The frontend mirrors the rules in
   `shared/auth/rules.ts` and hides controls via `useCanWrite()`; the server is what enforces.
 - The first account (setup) is the instance admin: Jupyter and container controls.
-- Still global on purpose: `/api/system-health`, `/api/container-stats`, `/api/jobs/catalog`,
-  `/api/appearance-settings` (one row for the install; per-user is a follow-up).
+- Still global on purpose: `/api/system-health`, `/api/container-stats`, `/api/jobs/catalog`.
+  `/api/appearance-settings` is per user (any role sets their own).
 
 ## Conventions
 - Commit messages: imperative subject, body says *why*. One commit per slice, straight to `main`

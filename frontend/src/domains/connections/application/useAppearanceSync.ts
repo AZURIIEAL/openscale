@@ -7,8 +7,8 @@ const gateway = httpAppearanceGateway;
 
 /**
  * Keeps the theme store's appearance settings (interface style, theme,
- * accent color, shadow/font scale) in sync with the control-plane's DB row,
- * which is the source of truth across sessions:
+ * accent color, chart style, shadow/font scale) in sync with the signed-in
+ * person's settings on the control-plane, the source of truth across sessions:
  *
  * - On mount, fetches the stored settings and hydrates the theme store with
  *   them. `hydrate()` writes through zustand's `persist` middleware same as

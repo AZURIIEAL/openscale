@@ -4,9 +4,8 @@ import type { AppearanceGateway } from '../application/AppearanceGateway';
 
 /**
  * Real adapter: calls the Go control-plane's GET/PUT /api/appearance-settings,
- * which reads/writes the single global appearance row (see
- * control-plane/internal/db/appearance_settings.go) -- this tool has no
- * per-user auth, so it's one shared row, not one per user.
+ * the signed-in person's own settings (the install's default until they
+ * choose; see control-plane/internal/db/appearance_settings.go).
  */
 export const httpAppearanceGateway: AppearanceGateway = {
   fetchSettings() {
