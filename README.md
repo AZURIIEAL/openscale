@@ -176,7 +176,7 @@ POST /api/projects/{p}/jobs/{type}/run
                             ├─ final status + full log ──────────▶ Postgres job_runs (system of record)
                             └─ live status/log events ───────────▶ Redis pub/sub openscale:jobs:events
                                                                         │
-            browser ◀── WebSocket /api/ws/jobs/{id} ◀── control-plane hub ◀┘
+            browser ◀── WebSocket /api/projects/{p}/ws/jobs/{id} ◀── hub ◀┘
 
 Kafka {project}.{dataset} ─▶ control-plane tail ─▶ WebSocket /api/projects/{p}/streaming/ws
 ```

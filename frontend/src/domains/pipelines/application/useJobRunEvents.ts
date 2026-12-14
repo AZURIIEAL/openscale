@@ -1,5 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { wsUrl } from '@/shared/api/httpClient';
+import { projectApiPath } from '@/shared/project/rules';
+import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import type { JobState } from '../domain/entities';
 
 interface JobRunEventsState {
@@ -39,12 +41,13 @@ function reducer(current: JobRunEventsState, action: Action): JobRunEventsState 
  */
 export function useJobRunEvents(jobId: string | null) {
   const [state, dispatch] = useReducer(reducer, { state: null, logLines: [] });
+  const { slug } = useCurrentProject();
 
   useEffect(() => {
     dispatch({ type: 'reset' });
-    if (!jobId) return;
+    if (!jobId || !slug) return;
 
-    const socket = new WebSocket(wsUrl(`/api/ws/jobs/${jobId}`));
+    const socket = new WebSocket(wsUrl(projectApiPath(slug, `ws/jobs/${jobId}`)));
 
     socket.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -60,7 +63,7 @@ export function useJobRunEvents(jobId: string | null) {
     };
 
     return () => socket.close();
-  }, [jobId]);
+  }, [jobId, slug]);
 
   return state;
 }

@@ -40,6 +40,13 @@ func ProjectFromContext(ctx context.Context) (projects.Project, bool) {
 	return p, ok
 }
 
+// ProjectIDFromRequest is the id of the project Middleware resolved for r,
+// or "" outside a project route.
+func ProjectIDFromRequest(r *http.Request) string {
+	p, _ := ProjectFromContext(r.Context())
+	return p.ID
+}
+
 // Middleware loads the project named by the `{projectId}` URL param (an id
 // or a slug), answers 404 when it does not exist, and stores it in the
 // request context so handlers never re-fetch it. This is the one place

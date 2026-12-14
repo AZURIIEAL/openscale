@@ -65,7 +65,7 @@ func main() {
 	hub := ws.NewHub()
 	go hub.Run(jobEvents)
 
-	wsHandler := ws.NewHandler(hub, database, cfg.FrontendOrigin)
+	wsHandler := ws.NewHandler(hub, database, cfg.FrontendOrigin, api.ProjectIDFromRequest)
 
 	streamingClient := streaming.NewClient(cfg.KafkaBroker)
 

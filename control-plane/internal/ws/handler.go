@@ -25,6 +25,7 @@ type Handler struct {
 	hub           *Hub
 	lookup        RunLookup
 	allowedOrigin string
+	projectOf     func(*http.Request) string
 }
 
 // NewHandler builds a Handler. allowedOrigin is the frontend's origin
@@ -32,8 +33,12 @@ type Handler struct {
 // the WS upgrade independent of chi's CORS middleware (which is HTTP-only
 // and doesn't cover the upgrade), so this must be set explicitly or every
 // browser connection gets rejected.
-func NewHandler(hub *Hub, lookup RunLookup, allowedOrigin string) *Handler {
-	return &Handler{hub: hub, lookup: lookup, allowedOrigin: OriginPattern(allowedOrigin)}
+//
+// projectOf returns the id of the project the request is scoped to (the API
+// mounts the socket under /api/projects/{p}); a run from any other project
+// is answered 404 before the upgrade, so run ids don't leak across projects.
+func NewHandler(hub *Hub, lookup RunLookup, allowedOrigin string, projectOf func(*http.Request) string) *Handler {
+	return &Handler{hub: hub, lookup: lookup, allowedOrigin: OriginPattern(allowedOrigin), projectOf: projectOf}
 }
 
 // OriginPattern strips the scheme off origin so it matches nhooyr's
@@ -52,6 +57,13 @@ func OriginPattern(origin string) string {
 // terminal status, the client disconnects, or the request context ends.
 func (h *Handler) HandleJobWS(w http.ResponseWriter, r *http.Request) {
 	jobID := chi.URLParam(r, "id")
+	ctx := r.Context()
+
+	run, err := h.lookup.GetJobRun(ctx, jobID)
+	if err != nil || run.ProjectID != h.projectOf(r) {
+		http.Error(w, "job not found", http.StatusNotFound)
+		return
+	}
 
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 		OriginPatterns: []string{h.allowedOrigin},
@@ -61,13 +73,6 @@ func (h *Handler) HandleJobWS(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.CloseNow()
 
-	ctx := r.Context()
-
-	run, err := h.lookup.GetJobRun(ctx, jobID)
-	if err != nil {
-		_ = conn.Close(websocket.StatusNormalClosure, "job not found")
-		return
-	}
 	if writeJSON(ctx, conn, run) != nil {
 		return
 	}

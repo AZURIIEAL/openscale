@@ -80,9 +80,6 @@ func NewRouter(
 		// The job catalog the worker publishes; the same for every project.
 		r.Get("/jobs/catalog", jobsHandler.Catalog)
 
-		// Run ids are globally unique, so the live-log socket stays unscoped.
-		r.Get("/ws/jobs/{id}", wsHandler.HandleJobWS)
-
 		r.Get("/projects", projectsHandler.List)
 		r.Post("/projects", projectsHandler.Create)
 		r.Post("/projects/import", projectsHandler.Import)
@@ -101,6 +98,8 @@ func NewRouter(
 			r.Delete("/jobs/runs", jobsHandler.ClearRuns)
 			r.Post("/jobs/cancel-all", jobsHandler.CancelAll)
 			r.Post("/jobs/{id}/control", jobsHandler.Control)
+			// Live status/log events for one of the project's runs.
+			r.Get("/ws/jobs/{id}", wsHandler.HandleJobWS)
 
 			r.Get("/pipelines", pipelinesHandler.List)
 			r.Post("/pipelines", pipelinesHandler.Create)

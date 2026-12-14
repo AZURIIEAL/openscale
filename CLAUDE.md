@@ -22,7 +22,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 
 | Phase | Status |
 | --- | --- |
-| A Finish generic: 4e-2, scope the last global routes | **in progress**: 4e-2 done |
+| A Finish generic: 4e-2, scope the last global routes | **done** |
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | pending |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | pending |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | pending |
@@ -90,8 +90,7 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase A's remaining slice: move `/api/ws/jobs/{id}` under the project and check the run belongs to it.
-Then Phase B (identity). Global routes left on purpose: `/api/system-health`, `/api/services/*`,
+Phase B (identity). Global routes left on purpose: `/api/system-health`, `/api/services/*`,
 `/api/container-stats` (install admin, Owner-only in B), `/api/appearance-settings` (per user in B),
 `/api/jobs/catalog` (same for every project).
 

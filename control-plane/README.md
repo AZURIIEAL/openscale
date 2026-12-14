@@ -81,7 +81,7 @@ Every route is registered in
 | DELETE | `/api/projects/{p}/jobs/runs` | Delete the project's finished runs (queued/running are kept) |
 | POST | `/api/projects/{p}/jobs/cancel-all` | Cancel the project's queued and running runs. Running jobs are stopped by the worker; the worker container keeps running |
 | POST | `/api/projects/{p}/jobs/{id}/control` | Live control: `{"action": "cancel"}` for any running job; `pause` \| `resume` \| `setSpeed` (`"speedMultiplier": 1\|2\|3\|5\|10`) for a running `stream_dataset` |
-| GET | `/api/ws/jobs/{id}` | WebSocket: live `status`/`log` events for one run (run ids are global, so this stays unscoped) |
+| GET | `/api/projects/{p}/ws/jobs/{id}` | WebSocket: live `status`/`log` events for one of the project's runs (`404` before the upgrade for another project's run) |
 | GET | `/api/projects/{p}/saved-queries` | The project's saved queries; those with a `chart` are its dashboard tiles |
 | PUT / DELETE | `/api/projects/{p}/saved-queries/{name}` | Create or replace `{"sql", "chart"?: {"type": "line"\|"bar"\|"hbar"\|"number", "x"?, "y"}}` (`internal/queries`: one read-only statement, x required except for number) · delete |
 | GET | `/api/projects/{p}/home/stats` | Home: dataset/row/byte totals, pipeline and saved-query counts, job runs per day for 14 days (`runsByDay`, zeros included), `lastRunAt` |
@@ -134,7 +134,7 @@ curl 'localhost:8080/api/projects/my-project/jobs/runs?limit=5'
    process, and publishes `{"job_id","type":"status"|"log",...}` events on
    the `openscale:jobs:events` channel.
 3. `internal/ws`'s hub fans those events out to every
-   `/api/ws/jobs/{id}` subscriber. Each new WebSocket is first sent the
+   `/api/projects/{p}/ws/jobs/{id}` subscriber. Each new WebSocket is first sent the
    run's current row from Postgres, and closed right away if the run has
    already finished.
 4. The worker writes the final status (`succeeded`, `partial`, `failed`,
