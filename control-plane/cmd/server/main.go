@@ -17,11 +17,13 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/api"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/config"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/demo"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/docker"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/lake"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/metrics"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queryengine"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/streaming"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/ws"
 )
@@ -83,6 +85,31 @@ func main() {
 
 	go cleanExpiredSessions(ctx, database, logger)
 
+	sampleList, err := samples.Load(os.DirFS(cfg.SamplesDir))
+	if err != nil {
+		logger.Warn().Err(err).Str("dir", cfg.SamplesDir).Msg("no sample projects")
+		sampleList = nil
+	}
+
+	authCfg := api.AuthConfig{
+		CookieSecure:     cfg.CookieSecure,
+		SessionTTL:       cfg.SessionTTL,
+		InfraControls:    cfg.InfraControls,
+		AllowOrgCreation: cfg.AllowOrgCreation,
+	}
+	if cfg.Demo {
+		plan := demo.DefaultPlan()
+		seeded, err := api.SeedDemo(ctx, database, api.NewDispatcher(database, redisClient), plan, sampleList, cfg.DemoPassword)
+		if err != nil {
+			logger.Fatal().Err(err).Msg("failed to seed the demo")
+		}
+		if len(seeded) > 0 {
+			logger.Info().Int("projects", len(seeded)).Msg("demo seeded; pipelines start once the sample data is fetched")
+			go api.RunPipelinesWhenReady(ctx, database, orchestrator, seeded, 10*time.Second, 2*time.Hour, logger)
+		}
+		authCfg.Demo = &api.DemoConfig{Accounts: plan.Display(), Password: cfg.DemoPassword}
+	}
+
 	router := api.NewRouter(api.Deps{
 		Watcher:        watcher,
 		DB:             database,
@@ -95,12 +122,8 @@ func main() {
 		Metrics:        m,
 		FrontendOrigin: cfg.FrontendOrigin,
 		MaxUploadBytes: cfg.MaxUploadBytes,
-		Auth: api.AuthConfig{
-			CookieSecure:     cfg.CookieSecure,
-			SessionTTL:       cfg.SessionTTL,
-			InfraControls:    cfg.InfraControls,
-			AllowOrgCreation: cfg.AllowOrgCreation,
-		},
+		Auth:           authCfg,
+		Samples:        sampleList,
 	})
 
 	srv := &http.Server{

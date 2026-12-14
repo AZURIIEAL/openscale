@@ -14,6 +14,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/auth"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/bundle"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/projects"
 )
@@ -232,20 +233,10 @@ func (h *ProjectsHandler) Import(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	p, created, err := h.db.ImportProject(ctx, org.ID, b)
+	p, err := importBundle(ctx, h.db, h.dispatcher, org.ID, b)
 	if err != nil {
 		writeProjectErr(w, err)
 		return
-	}
-	for _, ds := range created {
-		params, _ := json.Marshal(map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name, "url": ds.Source.URL})
-		run, err := h.dispatcher.Dispatch(ctx, p.ID, jobDatasetFetch, params)
-		switch {
-		case err != nil:
-			_ = h.db.MarkDatasetFailed(ctx, ds.ID, "could not queue "+jobDatasetFetch+": "+err.Error())
-		case run.Error != nil:
-			_ = h.db.MarkDatasetFailed(ctx, ds.ID, *run.Error)
-		}
 	}
 	audit(ctx, h.db, r, org.ID, "project.import", p.Slug, nil)
 	writeJSON(w, http.StatusCreated, p)
@@ -306,4 +297,30 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+// jobQueue is what importing needs from the Dispatcher.
+type jobQueue interface {
+	Dispatch(ctx context.Context, projectID, jobType string, params []byte) (jobs.Run, error)
+}
+
+// importBundle creates the project a project file describes in orgID and
+// queues each dataset's fetch. The project lands even when a fetch can't
+// be queued; that dataset is marked failed with the reason.
+func importBundle(ctx context.Context, d *db.DB, q jobQueue, orgID string, b bundle.Bundle) (projects.Project, error) {
+	p, created, err := d.ImportProject(ctx, orgID, b)
+	if err != nil {
+		return projects.Project{}, err
+	}
+	for _, ds := range created {
+		params, _ := json.Marshal(map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name, "url": ds.Source.URL})
+		run, err := q.Dispatch(ctx, p.ID, jobDatasetFetch, params)
+		switch {
+		case err != nil:
+			_ = d.MarkDatasetFailed(ctx, ds.ID, "could not queue "+jobDatasetFetch+": "+err.Error())
+		case run.Error != nil:
+			_ = d.MarkDatasetFailed(ctx, ds.ID, *run.Error)
+		}
+	}
+	return p, nil
 }

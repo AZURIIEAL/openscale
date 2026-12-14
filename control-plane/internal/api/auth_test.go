@@ -26,6 +26,7 @@ func testServer(t *testing.T) *httptest.Server {
 		Metrics:        metrics.New(d),
 		FrontendOrigin: "http://localhost:5173",
 		MaxUploadBytes: 1 << 20,
+		Samples:        shippedSamples(t),
 		Auth: AuthConfig{
 			SessionTTL:       time.Hour,
 			InfraControls:    true,

@@ -26,7 +26,12 @@ type AuthConfig struct {
 	InfraControls bool
 	// AllowOrgCreation lets any signed-in user create organizations.
 	AllowOrgCreation bool
+	// Demo, when set, makes this a shared public demo (see DemoConfig).
+	Demo *DemoConfig
 }
+
+// infraAllowed is whether container controls are on: never in a demo.
+func (c AuthConfig) infraAllowed() bool { return c.InfraControls && c.Demo == nil }
 
 // identity is who a request acts as.
 type identity struct {

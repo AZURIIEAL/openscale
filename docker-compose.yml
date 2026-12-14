@@ -203,7 +203,14 @@ services:
       KAFKA_BROKER: "kafka:9092"
       MINIO_ENDPOINT: "http://minio:9000"
       QUERY_ENGINE_URL: "http://query-engine:8090"
+      # The sample projects new projects can start from (and the demo uses).
+      OPENSCALE_SAMPLES_DIR: /samples
+      # OPENSCALE_DEMO=true seeds a fresh database with demo accounts and
+      # projects (see the README's "Demo" section).
+      OPENSCALE_DEMO: ${OPENSCALE_DEMO:-false}
+      OPENSCALE_DEMO_PASSWORD: ${OPENSCALE_DEMO_PASSWORD:-openscale-demo}
     volumes:
+      - ./samples:/samples:ro
       # Grants access to the host's Docker daemon so internal/docker can
       # inspect sibling containers (openscale-minio, openscale-kafka, ...)
       # for /api/system-health, and start/stop/restart them for the

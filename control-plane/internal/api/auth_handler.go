@@ -65,10 +65,12 @@ type statusResponse struct {
 	User          *auth.User `json:"user"`
 	Orgs          []auth.Org `json:"orgs"`
 	InfraControls bool       `json:"infraControls"`
+	// Demo lists the demo accounts and their password on a demo install.
+	Demo *DemoConfig `json:"demo,omitempty"`
 }
 
 func (h *AuthHandler) status(ctx context.Context, user *auth.User) (statusResponse, error) {
-	st := statusResponse{User: user, Orgs: []auth.Org{}, InfraControls: h.cfg.InfraControls}
+	st := statusResponse{User: user, Orgs: []auth.Org{}, InfraControls: h.cfg.infraAllowed(), Demo: h.cfg.Demo}
 	if user == nil {
 		n, err := h.db.CountUsers(ctx)
 		if err != nil {

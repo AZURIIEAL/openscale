@@ -1,0 +1,108 @@
+{
+  "format": "openscale/project@1",
+  "project": {
+    "slug": "gapminder",
+    "name": "Gapminder: wealth and health",
+    "description": "Sample project: Gapminder's life expectancy, population and GDP per person for 142 countries, 1952-2007, rolled up by continent."
+  },
+  "datasets": [
+    {
+      "name": "gapminder",
+      "layer": "bronze",
+      "url": "https://raw.githubusercontent.com/plotly/datasets/master/gapminderDataFiveYear.csv",
+      "rules": [
+        {
+          "id": "GAP-001",
+          "tier": "reject",
+          "when": "pop IS NULL OR pop <= 0",
+          "note": "No population"
+        },
+        {
+          "id": "GAP-002",
+          "tier": "quarantine",
+          "when": "lifeExp < 20 OR lifeExp > 100",
+          "note": "Implausible life expectancy"
+        }
+      ]
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "continents",
+      "description": "Validate, then roll countries up into population-weighted continent figures.",
+      "steps": [
+        {
+          "jobType": "validate",
+          "params": {
+            "dataset": "gapminder",
+            "output": "gapminder_clean"
+          }
+        },
+        {
+          "jobType": "sql_transform",
+          "params": {
+            "output": "continent_year",
+            "layer": "gold",
+            "engine": "duckdb",
+            "sql": "SELECT continent, year, sum(pop) AS population, sum(lifeExp * pop) / sum(pop) AS life_expectancy, sum(gdpPercap * pop) / sum(pop) AS gdp_per_person FROM gapminder_clean GROUP BY 1, 2 ORDER BY 1, 2"
+          }
+        },
+        {
+          "jobType": "sql_transform",
+          "params": {
+            "output": "world_year",
+            "layer": "gold",
+            "engine": "duckdb",
+            "sql": "SELECT year, sum(pop) AS population, sum(lifeExp * pop) / sum(pop) AS life_expectancy, sum(gdpPercap * pop) / sum(pop) AS gdp_per_person FROM gapminder_clean GROUP BY 1 ORDER BY 1"
+          }
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "name": "countries",
+      "sql": "SELECT count(DISTINCT country) AS countries FROM gapminder_clean",
+      "chart": {
+        "type": "number",
+        "y": "countries"
+      }
+    },
+    {
+      "name": "world_life_expectancy",
+      "sql": "SELECT CAST(year AS VARCHAR) AS year, round(life_expectancy, 1) AS years FROM world_year ORDER BY world_year.year",
+      "chart": {
+        "type": "line",
+        "x": "year",
+        "y": "years"
+      }
+    },
+    {
+      "name": "life_expectancy_2007",
+      "sql": "SELECT continent, round(life_expectancy, 1) AS years FROM continent_year WHERE year = 2007 ORDER BY years DESC",
+      "chart": {
+        "type": "hbar",
+        "x": "continent",
+        "y": "years"
+      }
+    },
+    {
+      "name": "population_2007",
+      "sql": "SELECT continent, round(population / 1e6) AS millions FROM continent_year WHERE year = 2007 ORDER BY millions DESC",
+      "chart": {
+        "type": "bar",
+        "x": "continent",
+        "y": "millions"
+      }
+    },
+    {
+      "name": "richest_countries_2007",
+      "sql": "SELECT country, round(gdpPercap) AS gdp_per_person FROM gapminder_clean WHERE year = 2007 ORDER BY gdpPercap DESC LIMIT 10",
+      "chart": {
+        "type": "hbar",
+        "x": "country",
+        "y": "gdp_per_person"
+      }
+    }
+  ]
+}

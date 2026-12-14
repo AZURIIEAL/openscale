@@ -66,6 +66,16 @@ type Config struct {
 	// AllowOrgCreation lets any signed-in user create organizations; when
 	// false only instance admins can.
 	AllowOrgCreation bool `env:"OPENSCALE_ALLOW_ORG_CREATION" envDefault:"false"`
+
+	// SamplesDir holds the sample projects (the repository's samples/,
+	// mounted into the container). Missing means no samples are offered.
+	SamplesDir string `env:"OPENSCALE_SAMPLES_DIR" envDefault:"../samples"`
+	// Demo seeds a fresh install with demo organizations, accounts and
+	// sample projects (internal/demo), shows the accounts on the sign-in
+	// screen and turns off what would let one visitor spoil it for others.
+	Demo bool `env:"OPENSCALE_DEMO" envDefault:"false"`
+	// DemoPassword is every demo account's password; it is shown publicly.
+	DemoPassword string `env:"OPENSCALE_DEMO_PASSWORD" envDefault:"openscale-demo"`
 }
 
 // Load reads Config from the process environment, applying defaults for

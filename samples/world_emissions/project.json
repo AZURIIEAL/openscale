@@ -1,0 +1,130 @@
+{
+  "format": "openscale/project@1",
+  "project": {
+    "slug": "world-emissions",
+    "name": "World CO2 emissions",
+    "description": "Sample project: Our World in Data's CO2 dataset (every country, 1750 to today). Quality rules split countries from regional aggregates, then Gold tables feed a dashboard of the global trend and the biggest emitters."
+  },
+  "datasets": [
+    {
+      "name": "owid_co2",
+      "layer": "bronze",
+      "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "rules": [
+        {
+          "id": "CO2-001",
+          "tier": "reject",
+          "when": "country IS NULL OR year IS NULL",
+          "note": "Missing country or year"
+        },
+        {
+          "id": "CO2-002",
+          "tier": "quarantine",
+          "when": "co2 < 0",
+          "note": "Negative emissions"
+        },
+        {
+          "id": "CO2-003",
+          "tier": "flag",
+          "when": "iso_code IS NULL OR length(iso_code) <> 3",
+          "column": "is_aggregate",
+          "note": "A region or income group, not a country"
+        },
+        {
+          "id": "MON-population",
+          "tier": "monitor",
+          "when": "population IS NULL",
+          "note": "Missing population"
+        }
+      ]
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "emissions",
+      "description": "Clean the raw data, then build the Gold tables behind the dashboard.",
+      "steps": [
+        {
+          "jobType": "validate",
+          "params": {
+            "dataset": "owid_co2",
+            "output": "co2_clean"
+          }
+        },
+        {
+          "jobType": "sql_transform",
+          "params": {
+            "output": "world_trend",
+            "layer": "gold",
+            "engine": "duckdb",
+            "sql": "SELECT year, co2 AS co2_mt, co2_per_capita, population FROM co2_clean WHERE country = 'World' AND year >= 1900 ORDER BY year"
+          }
+        },
+        {
+          "jobType": "sql_transform",
+          "params": {
+            "output": "country_latest",
+            "layer": "gold",
+            "engine": "duckdb",
+            "sql": "WITH latest AS (SELECT max(year) AS y FROM co2_clean WHERE NOT is_aggregate AND co2 IS NOT NULL) SELECT c.country, c.iso_code, c.year, c.co2 AS co2_mt, c.co2_per_capita, c.population, c.gdp FROM co2_clean c, latest WHERE c.year = latest.y AND NOT c.is_aggregate AND c.co2 IS NOT NULL ORDER BY c.co2 DESC"
+          }
+        },
+        {
+          "jobType": "sql_transform",
+          "params": {
+            "output": "decade_by_country",
+            "layer": "gold",
+            "engine": "duckdb",
+            "sql": "SELECT country, (year // 10) * 10 AS decade, sum(co2) AS co2_mt FROM co2_clean WHERE NOT is_aggregate AND year >= 1950 GROUP BY 1, 2 ORDER BY 1, 2"
+          }
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "name": "latest_world_total",
+      "sql": "SELECT round(co2_mt) AS million_tonnes FROM world_trend ORDER BY year DESC LIMIT 1",
+      "chart": {
+        "type": "number",
+        "y": "million_tonnes"
+      }
+    },
+    {
+      "name": "global_co2_since_1900",
+      "sql": "SELECT CAST(year AS VARCHAR) AS year, round(co2_mt) AS co2_mt FROM world_trend ORDER BY world_trend.year",
+      "chart": {
+        "type": "line",
+        "x": "year",
+        "y": "co2_mt"
+      }
+    },
+    {
+      "name": "top_emitters",
+      "sql": "SELECT country, round(co2_mt) AS co2_mt FROM country_latest ORDER BY co2_mt DESC LIMIT 10",
+      "chart": {
+        "type": "hbar",
+        "x": "country",
+        "y": "co2_mt"
+      }
+    },
+    {
+      "name": "per_capita_leaders",
+      "sql": "SELECT country, round(co2_per_capita, 1) AS tonnes_per_person FROM country_latest WHERE population > 1000000 ORDER BY co2_per_capita DESC LIMIT 10",
+      "chart": {
+        "type": "hbar",
+        "x": "country",
+        "y": "tonnes_per_person"
+      }
+    },
+    {
+      "name": "china_india_us_by_decade",
+      "sql": "SELECT country || ' ' || decade AS series, round(co2_mt) AS co2_mt FROM decade_by_country WHERE country IN ('China', 'India', 'United States') AND decade >= 1990 ORDER BY country, decade",
+      "chart": {
+        "type": "bar",
+        "x": "series",
+        "y": "co2_mt"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -86,13 +87,19 @@ func TestExportRoundTrip(t *testing.T) {
 	}
 }
 
-// The shipped sample must always parse.
-func TestSampleParses(t *testing.T) {
-	raw, err := os.ReadFile("../../../samples/nyc_taxi/project.json")
-	if err != nil {
-		t.Fatal(err)
+// Every shipped sample must always parse.
+func TestSamplesParse(t *testing.T) {
+	paths, err := filepath.Glob("../../../samples/*/project.json")
+	if err != nil || len(paths) < 4 {
+		t.Fatalf("samples = %v, %v; want at least 4", paths, err)
 	}
-	if _, err := Parse(raw); err != nil {
-		t.Fatal(err)
+	for _, p := range paths {
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Parse(raw); err != nil {
+			t.Errorf("%s: %v", p, err)
+		}
 	}
 }

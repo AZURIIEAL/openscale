@@ -16,6 +16,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/metrics"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queryengine"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/streaming"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/ws"
 )
@@ -35,6 +36,8 @@ type Deps struct {
 	FrontendOrigin string
 	MaxUploadBytes int64
 	Auth           AuthConfig
+	// Samples are the shipped sample projects new projects can start from.
+	Samples []samples.Sample
 }
 
 // NewRouter builds the full HTTP route tree for the control-plane.
@@ -80,10 +83,13 @@ func NewRouter(d Deps) http.Handler {
 	pipelinesHandler := NewPipelinesHandler(d.DB, d.Redis, d.Orchestrator)
 	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
+	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)
 
 	write := require(auth.ActWrite)
 	admin := require(auth.ActAdminProject)
 	manage := require(auth.ActManageMembers)
+	// Off in a shared demo: whatever would lock others out or wipe data.
+	noDemo := notInDemo(d.Auth)
 
 	r.Route("/api", func(r chi.Router) {
 		r.Use(authn.Middleware)
@@ -101,8 +107,8 @@ func NewRouter(d Deps) http.Handler {
 
 			r.Group(func(r chi.Router) {
 				r.Use(requireUser)
-				r.Patch("/me", authHandler.UpdateMe)
-				r.Post("/password", authHandler.ChangePassword)
+				r.With(noDemo).Patch("/me", authHandler.UpdateMe)
+				r.With(noDemo).Post("/password", authHandler.ChangePassword)
 				r.Get("/tokens", authHandler.ListTokens)
 				r.Post("/tokens", authHandler.CreateToken)
 				r.Delete("/tokens/{id}", authHandler.RevokeToken)
@@ -118,7 +124,7 @@ func NewRouter(d Deps) http.Handler {
 			r.Get("/container-stats", statsHandler.ServeHTTP)
 			r.Group(func(r chi.Router) {
 				r.Use(requireInstanceAdmin)
-				r.Use(infraControls(d.Auth.InfraControls))
+				r.Use(infraControls(d.Auth.infraAllowed()))
 				r.Post("/services/{id}/start", actionHandler.Start)
 				r.Post("/services/{id}/stop", actionHandler.Stop)
 				r.Post("/services/{id}/restart", actionHandler.Restart)
@@ -131,18 +137,18 @@ func NewRouter(d Deps) http.Handler {
 			r.Get("/jobs/catalog", jobsHandler.Catalog)
 
 			r.Get("/orgs", orgsHandler.List)
-			r.Post("/orgs", orgsHandler.Create)
+			r.With(noDemo).Post("/orgs", orgsHandler.Create)
 			r.Route("/orgs/{orgId}", func(r chi.Router) {
 				r.Use(orgsHandler.Middleware)
 				r.Get("/", orgsHandler.Get)
 				r.Get("/members", orgsHandler.ListMembers)
 				// Role rules (admins never touch owners) live in the handlers;
 				// members may remove themselves.
-				r.With(manage).Patch("/members/{userId}", orgsHandler.UpdateMember)
-				r.Delete("/members/{userId}", orgsHandler.RemoveMember)
-				r.With(manage).Post("/members/{userId}/password-reset", orgsHandler.CreatePasswordReset)
+				r.With(manage, noDemo).Patch("/members/{userId}", orgsHandler.UpdateMember)
+				r.With(noDemo).Delete("/members/{userId}", orgsHandler.RemoveMember)
+				r.With(manage, noDemo).Post("/members/{userId}/password-reset", orgsHandler.CreatePasswordReset)
 				r.With(manage).Get("/invitations", orgsHandler.ListInvitations)
-				r.With(manage).Post("/invitations", orgsHandler.CreateInvitation)
+				r.With(manage, noDemo).Post("/invitations", orgsHandler.CreateInvitation)
 				r.With(manage).Delete("/invitations/{id}", orgsHandler.RevokeInvitation)
 				r.With(manage).Get("/audit", orgsHandler.Audit)
 			})
@@ -150,6 +156,8 @@ func NewRouter(d Deps) http.Handler {
 			r.Get("/projects", projectsHandler.List)
 			r.Post("/projects", projectsHandler.Create)
 			r.Post("/projects/import", projectsHandler.Import)
+			r.Get("/samples", samplesHandler.List)
+			r.Post("/projects/from-sample", samplesHandler.CreateProject)
 			r.Route("/projects/{projectId}", func(r chi.Router) {
 				// Resolves {projectId} (id or slug) once, 404s unknown ones and
 				// ones the caller isn't a member of, and puts the project and
@@ -158,12 +166,12 @@ func NewRouter(d Deps) http.Handler {
 
 				r.Get("/", projectsHandler.Get)
 				r.With(admin).Patch("/", projectsHandler.Update)
-				r.With(admin).Delete("/", projectsHandler.Archive)
+				r.With(admin, noDemo).Delete("/", projectsHandler.Archive)
 				r.Get("/export", projectsHandler.Export)
 
 				r.With(write).Post("/jobs/{type}/run", jobsHandler.Run)
 				r.Get("/jobs/runs", jobsHandler.ListRuns)
-				r.With(write).Delete("/jobs/runs", jobsHandler.ClearRuns)
+				r.With(write, noDemo).Delete("/jobs/runs", jobsHandler.ClearRuns)
 				r.With(write).Post("/jobs/cancel-all", jobsHandler.CancelAll)
 				r.With(write).Post("/jobs/{id}/control", jobsHandler.Control)
 				// Live status/log events for one of the project's runs.
@@ -172,7 +180,7 @@ func NewRouter(d Deps) http.Handler {
 				r.Get("/pipelines", pipelinesHandler.List)
 				r.With(write).Post("/pipelines", pipelinesHandler.Create)
 				r.With(write).Put("/pipelines/{name}", pipelinesHandler.Update)
-				r.With(write).Delete("/pipelines/{name}", pipelinesHandler.Delete)
+				r.With(write, noDemo).Delete("/pipelines/{name}", pipelinesHandler.Delete)
 				r.With(write).Post("/pipelines/{name}/run", pipelinesHandler.Run)
 				r.Get("/pipeline-runs", pipelinesHandler.ListRuns)
 				r.Get("/pipeline-runs/{id}", pipelinesHandler.GetRun)
@@ -189,7 +197,7 @@ func NewRouter(d Deps) http.Handler {
 				r.Get("/datasets", datasetsHandler.List)
 				r.With(write).Post("/datasets", datasetsHandler.Create)
 				r.Get("/datasets/{name}", datasetsHandler.Get)
-				r.With(write).Delete("/datasets/{name}", datasetsHandler.Delete)
+				r.With(write, noDemo).Delete("/datasets/{name}", datasetsHandler.Delete)
 				r.With(write).Post("/datasets/{name}/files", datasetsHandler.AddFile)
 				r.Get("/datasets/{name}/preview", datasetsHandler.Preview)
 				r.Get("/datasets/{name}/profile", datasetsHandler.Profile)

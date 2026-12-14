@@ -61,6 +61,9 @@ func (d *Dispatcher) enqueue(ctx context.Context, run jobs.Run, params []byte) j
 		return d.failRun(ctx, run, "failed to encode enqueue params: "+err.Error())
 	}
 
+	if d.redis == nil {
+		return d.failRun(ctx, run, "no job queue is configured")
+	}
 	if err := d.redis.EnqueueJob(ctx, redis.JobRequest{
 		JobID:       run.ID,
 		JobType:     run.JobType,
