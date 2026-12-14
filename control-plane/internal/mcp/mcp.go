@@ -28,6 +28,8 @@ const maxBody = 1 << 20
 type Tool struct {
 	Name        string
 	Description string
+	// Writes marks a tool that changes something (readOnlyHint false).
+	Writes      bool
 	InputSchema json.RawMessage
 	Call        func(ctx context.Context, args json.RawMessage) (any, error)
 }
@@ -51,7 +53,7 @@ func Object(props map[string]Prop, required ...string) json.RawMessage {
 	return raw
 }
 
-// Server answers MCP requests with its tools. Every tool is read-only.
+// Server answers MCP requests with its tools.
 type Server struct {
 	Name, Version string
 	Instructions  string
@@ -147,7 +149,7 @@ func (s *Server) handle(ctx context.Context, msg message) (any, *rpcError) {
 				"name":        t.Name,
 				"description": t.Description,
 				"inputSchema": t.InputSchema,
-				"annotations": map[string]bool{"readOnlyHint": true, "openWorldHint": false},
+				"annotations": map[string]bool{"readOnlyHint": !t.Writes, "destructiveHint": false, "openWorldHint": false},
 			})
 		}
 		return map[string]any{"tools": tools}, nil

@@ -1,27 +1,24 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strings"
-
-	"github.com/go-chi/chi/v5"
 
 	"github.com/AZURIIEAL/openscale/control-plane/internal/mcp"
 )
 
-// MCP gives an AI assistant read-only access to OpenScale at /api/mcp. It
+// MCP gives an AI assistant access to OpenScale at /api/mcp. It
 // acts as the person whose API token it carries: every tool is a request
 // to this same API with the caller's own credentials, so it sees exactly
 // what they see and nothing more -- no second set of permission rules to
 // drift. A project admin can shut a project out with aiSettings.access =
-// "none". Nothing here writes: proposing changes is a later step.
+// "none". Nothing here changes a project: propose_change stores a
+// suggestion that a person applies or dismisses.
 
 // mcpRowLimit caps the rows run_query hands to the model.
 const mcpRowLimit = 200
@@ -40,18 +37,14 @@ func newMCPHandler(api func() http.Handler) http.Handler {
 		Instructions: "OpenScale is a data platform: organizations hold projects, projects hold datasets " +
 			"(tables in a data lake), saved queries, dashboards and pipelines. Start with list_projects, " +
 			"then project_overview or list_datasets. run_query runs one read-only DuckDB SQL statement " +
-			"where each ready dataset is a table named after it. You act as the signed-in user and can only read.",
+			"where each ready dataset is a table named after it. You act as the signed-in user. You cannot change " +
+			"anything yourself: propose_change files a suggestion (a saved query, a dataset's quality rules or a " +
+			"pipeline) that a person reviews and applies. Explain why in its rationale.",
 		Tools: t.tools(),
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The tools replay the caller's credentials on their own requests.
-		creds := http.Header{}
-		for _, h := range []string{"Authorization", "Cookie", "Origin"} {
-			if v := r.Header.Get(h); v != "" {
-				creds.Set(h, v)
-			}
-		}
-		server.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpCtxKey{}, creds)))
+		server.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpCtxKey{}, callerCreds(r))))
 	})
 }
 
@@ -64,37 +57,17 @@ var errNotFound = errors.New("not found (or you have no access to it)")
 // call makes one request to the API as the MCP caller and decodes a 2xx
 // JSON answer into out.
 func (t mcpTools) call(ctx context.Context, method, path string, body any, out any) error {
-	var rd *bytes.Reader
+	var raw []byte
 	if body != nil {
-		raw, _ := json.Marshal(body)
-		rd = bytes.NewReader(raw)
-	} else {
-		rd = bytes.NewReader(nil)
+		raw, _ = json.Marshal(body)
 	}
-	// A fresh request: no routing state or identity carried over from the
-	// MCP request itself; the replayed credentials decide who it is.
-	sub := context.WithValue(ctx, chi.RouteCtxKey, (*chi.Context)(nil))
-	sub = context.WithValue(sub, identityCtxKey{}, nil)
-	sub = context.WithValue(sub, roleCtxKey{}, nil)
-	req, err := http.NewRequestWithContext(sub, method, path, rd)
-	if err != nil {
-		return err
-	}
-	if creds, ok := ctx.Value(mcpCtxKey{}).(http.Header); ok {
-		for k, v := range creds {
-			req.Header[k] = v
-		}
-	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	rec := httptest.NewRecorder()
-	t.api().ServeHTTP(rec, req)
+	creds, _ := ctx.Value(mcpCtxKey{}).(http.Header)
+	rec := replay(ctx, t.api(), creds, method, path, raw)
 	switch {
 	case rec.Code == http.StatusNotFound:
 		return errNotFound
 	case rec.Code >= 300:
-		return fmt.Errorf("%s %s: %d %s", method, path, rec.Code, strings.TrimSpace(rec.Body.String()))
+		return fmt.Errorf("%s", strings.TrimSpace(rec.Body.String()))
 	}
 	if out == nil {
 		return nil
@@ -131,9 +104,14 @@ func aiAllowed(settings json.RawMessage) bool {
 }
 
 type projectArgs struct {
-	Project string `json:"project"`
-	Dataset string `json:"dataset"`
-	SQL     string `json:"sql"`
+	Project   string          `json:"project"`
+	Dataset   string          `json:"dataset"`
+	SQL       string          `json:"sql"`
+	Kind      string          `json:"kind"`
+	Target    string          `json:"target"`
+	Title     string          `json:"title"`
+	Rationale string          `json:"rationale"`
+	Change    json.RawMessage `json:"change"`
 }
 
 func parseArgs(raw json.RawMessage) (projectArgs, error) {
@@ -309,6 +287,37 @@ func (t mcpTools) tools() []mcp.Tool {
 				}
 				return map[string]json.RawMessage{"jobRuns": jobs, "pipelineRuns": pipelines}, nil
 			}),
+		},
+		{
+			Name: "propose_change",
+			Description: "Propose a change for a person to review and apply; nothing changes until they do. Kinds: " +
+				"saved_query (target = query name; change = {sql, chart?: {type: line|bar|hbar|number, x?, y}}), " +
+				"dataset_rules (target = dataset; change = {rules: [{id, tier: reject|quarantine|flag|monitor, when: SQL condition, note?}]}, " +
+				"replacing all of its rules, so include the ones to keep), " +
+				"pipeline (target = pipeline name; change = {description?, schedule?: cron in UTC, steps: [{jobType, params}]}, " +
+				"created or replaced; see list_pipelines for step shapes).",
+			Writes: true,
+			InputSchema: mcp.Object(map[string]mcp.Prop{
+				"project":   projectProp,
+				"kind":      {Type: "string", Description: "saved_query, dataset_rules or pipeline."},
+				"target":    {Type: "string", Description: "The name of what it creates or changes."},
+				"title":     {Type: "string", Description: "One line a reviewer reads first."},
+				"rationale": {Type: "string", Description: "Why: what you found and what it fixes or answers."},
+				"change":    {Type: "object", Description: "The new definition; its shape depends on kind (see the description)."},
+			}, "project", "kind", "target", "title", "change"),
+			Call: perProject(func(ctx context.Context, base string, a projectArgs) (any, error) {
+				var s json.RawMessage
+				err := t.call(ctx, "POST", base+"/suggestions", map[string]any{
+					"kind": a.Kind, "target": a.Target, "title": a.Title, "rationale": a.Rationale, "change": a.Change,
+				}, &s)
+				return s, err
+			}),
+		},
+		{
+			Name:        "list_suggestions",
+			Description: "A project's open suggestions (proposed changes waiting for a person), with who proposed them and any error from a failed apply.",
+			InputSchema: mcp.Object(map[string]mcp.Prop{"project": projectProp}, "project"),
+			Call:        perProject(get("/suggestions?status=pending")),
 		},
 	}
 }

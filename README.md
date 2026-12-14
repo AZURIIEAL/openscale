@@ -458,6 +458,14 @@ read: `list_projects`, `project_overview`, `list_datasets`,
 `describe_dataset`, `run_query` (one read-only DuckDB statement, at most 200
 rows back), `list_saved_queries`, `list_pipelines` and `recent_runs`.
 
+An assistant never changes a project itself. `propose_change` files a
+**suggestion**: a saved query (with its chart), a dataset's quality rules or
+a pipeline, with a title and the reasoning behind it. They wait on the
+project's **Suggestions** screen until an editor applies one (it is then
+saved exactly as if that editor had made it, through the same checks) or
+someone dismisses it; if the project refuses a change, the reason is shown
+and the suggestion stays open.
+
 Create a token under **Account**, which also shows the setup, e.g. for
 Claude Code:
 

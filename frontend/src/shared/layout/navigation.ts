@@ -10,7 +10,7 @@ import {
   InfrastructureIcon,
   ConnectionsIcon,
 } from '@/shared/design-system';
-import { UserRound, Users } from 'lucide-react';
+import { Lightbulb, UserRound, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { parseProjectPath, projectPath } from '@/shared/project/rules';
 
@@ -79,6 +79,13 @@ export const NAV_ENTRIES: NavEntry[] = [
     label: 'Dashboards',
     icon: DashboardsIcon,
     subtitle: 'Charts from the project\'s saved queries.',
+    scope: 'project',
+  },
+  {
+    path: 'suggestions',
+    label: 'Suggestions',
+    icon: Lightbulb,
+    subtitle: 'Changes AI assistants proposed, waiting for a person to apply or dismiss.',
     scope: 'project',
   },
   {

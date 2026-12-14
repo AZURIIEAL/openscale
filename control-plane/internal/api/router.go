@@ -87,6 +87,7 @@ func NewRouter(d Deps) http.Handler {
 	// The MCP tools call this same router as the caller, so they need it.
 	var self http.Handler = r
 	mcpHandler := newMCPHandler(func() http.Handler { return self })
+	suggestionsHandler := NewSuggestionsHandler(d.DB, func() http.Handler { return self })
 
 	write := require(auth.ActWrite)
 	admin := require(auth.ActAdminProject)
@@ -199,6 +200,14 @@ func NewRouter(d Deps) http.Handler {
 				r.With(write).Delete("/saved-queries/{name}", savedQueriesHandler.Delete)
 
 				r.Get("/home/stats", homeHandler.Stats)
+
+				// Proposed changes: anyone who reads may propose; applying
+				// replays the change as the applier (so it needs write, and
+				// the target route checks again); the proposer may withdraw.
+				r.Get("/suggestions", suggestionsHandler.List)
+				r.Post("/suggestions", suggestionsHandler.Create)
+				r.With(write).Post("/suggestions/{id}/apply", suggestionsHandler.Apply)
+				r.Post("/suggestions/{id}/dismiss", suggestionsHandler.Dismiss)
 
 				r.Get("/datasets", datasetsHandler.List)
 				r.With(write).Post("/datasets", datasetsHandler.Create)
