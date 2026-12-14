@@ -15,6 +15,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/projects"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queries"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/schedule"
 )
 
 // Format names this version of the file; import refuses any other.
@@ -43,6 +44,8 @@ type Pipeline struct {
 	Name        string           `json:"name"`
 	Description string           `json:"description,omitempty"`
 	Steps       []pipelines.Step `json:"steps"`
+	// Schedule is a cron expression (internal/schedule); omitted for none.
+	Schedule string `json:"schedule,omitempty"`
 }
 
 // Query is a saved query; one with a chart is a dashboard tile.
@@ -126,6 +129,13 @@ func Parse(raw []byte) (Bundle, error) {
 		if p.Steps, err = pipelines.ParseSteps(steps); err != nil {
 			return b, invalid("pipeline %s: %v", p.Name, err)
 		}
+		if p.Schedule != "" {
+			s, err := schedule.Parse(p.Schedule)
+			if err != nil {
+				return b, invalid("pipeline %s: %v", p.Name, err)
+			}
+			p.Schedule = s.Expr()
+		}
 	}
 
 	seen = map[string]bool{}
@@ -166,7 +176,7 @@ func Export(p projects.Project, all []datasets.Dataset, pls []pipelines.Pipeline
 		b.Datasets = append(b.Datasets, Dataset{Name: d.Name, Layer: d.Layer, URL: d.Source.URL, Rules: rules})
 	}
 	for _, p := range pls {
-		b.Pipelines = append(b.Pipelines, Pipeline{Name: p.Name, Description: p.Description, Steps: p.Steps})
+		b.Pipelines = append(b.Pipelines, Pipeline{Name: p.Name, Description: p.Description, Steps: p.Steps, Schedule: p.Schedule})
 	}
 	for _, q := range qs {
 		b.Queries = append(b.Queries, Query{Name: q.Name, SQL: q.SQL, Chart: q.Chart})

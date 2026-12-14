@@ -17,6 +17,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/schedule"
 )
 
 // maxPipelineBody bounds a pipeline definition: MaxSteps steps, each with a
@@ -39,6 +40,37 @@ type pipelineBody struct {
 	Name        string          `json:"name"`
 	Description string          `json:"description"`
 	Steps       json.RawMessage `json:"steps"`
+	// Schedule is a cron expression (internal/schedule); "" for none.
+	Schedule string `json:"schedule"`
+}
+
+// pipelineView is a pipeline as the API answers it: plus its schedule in
+// words.
+type pipelineView struct {
+	pipelines.Pipeline
+	ScheduleText string `json:"scheduleText,omitempty"`
+}
+
+func viewPipeline(p pipelines.Pipeline) pipelineView {
+	v := pipelineView{Pipeline: p}
+	if s, err := schedule.Parse(p.Schedule); err == nil {
+		v.ScheduleText = s.Describe()
+	}
+	return v
+}
+
+// parseSchedule turns the body's schedule into what is stored: the next
+// run counted from now.
+func parseSchedule(expr string, now time.Time) (db.PipelineSchedule, error) {
+	if strings.TrimSpace(expr) == "" {
+		return db.PipelineSchedule{}, nil
+	}
+	s, err := schedule.Parse(expr)
+	if err != nil {
+		return db.PipelineSchedule{}, fmt.Errorf("%w: %v", pipelines.ErrInvalid, err)
+	}
+	next := s.Next(now)
+	return db.PipelineSchedule{Expr: s.Expr(), NextRunAt: &next}, nil
 }
 
 // readPipeline decodes and validates a pipeline definition against the job
@@ -83,7 +115,11 @@ func (h *PipelinesHandler) List(w http.ResponseWriter, r *http.Request) {
 		writePipelineErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, list)
+	views := make([]pipelineView, len(list))
+	for i, p := range list {
+		views[i] = viewPipeline(p)
+	}
+	writeJSON(w, http.StatusOK, views)
 }
 
 // Create handles POST /api/projects/{p}/pipelines.
@@ -93,16 +129,20 @@ func (h *PipelinesHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		err = pipelines.ValidateName(body.Name)
 	}
+	var sched db.PipelineSchedule
+	if err == nil {
+		sched, err = parseSchedule(body.Schedule, time.Now())
+	}
 	if err != nil {
 		writePipelineErr(w, err)
 		return
 	}
-	p, err := h.db.CreatePipeline(r.Context(), project.ID, body.Name, strings.TrimSpace(body.Description), steps)
+	p, err := h.db.CreatePipeline(r.Context(), project.ID, body.Name, strings.TrimSpace(body.Description), steps, sched)
 	if err != nil {
 		writePipelineErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, p)
+	writeJSON(w, http.StatusCreated, viewPipeline(p))
 }
 
 // Update handles PUT /api/projects/{p}/pipelines/{name}. The name in the
@@ -114,16 +154,20 @@ func (h *PipelinesHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if err == nil && body.Name != "" && body.Name != name {
 		err = fmt.Errorf("%w: pipelines can't be renamed", pipelines.ErrInvalid)
 	}
+	var sched db.PipelineSchedule
+	if err == nil {
+		sched, err = parseSchedule(body.Schedule, time.Now())
+	}
 	if err != nil {
 		writePipelineErr(w, err)
 		return
 	}
-	p, err := h.db.UpdatePipeline(r.Context(), project.ID, name, strings.TrimSpace(body.Description), steps)
+	p, err := h.db.UpdatePipeline(r.Context(), project.ID, name, strings.TrimSpace(body.Description), steps, sched)
 	if err != nil {
 		writePipelineErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, p)
+	writeJSON(w, http.StatusOK, viewPipeline(p))
 }
 
 // Delete handles DELETE /api/projects/{p}/pipelines/{name}. Runs already

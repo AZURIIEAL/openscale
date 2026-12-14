@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -12,12 +13,19 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 )
 
-const pipelineColumns = `id::text, project_id::text, name, description, steps, created_at, updated_at`
+const pipelineColumns = `id::text, project_id::text, name, description, steps, coalesce(schedule, ''), next_run_at, created_at, updated_at`
+
+// PipelineSchedule is a pipeline's schedule as stored: the cron expression
+// ("" for none) and the next run time it gives.
+type PipelineSchedule struct {
+	Expr      string
+	NextRunAt *time.Time
+}
 
 func scanPipeline(row pgx.Row) (pipelines.Pipeline, error) {
 	var p pipelines.Pipeline
 	var steps []byte
-	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &p.CreatedAt, &p.UpdatedAt); err != nil {
+	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &p.Schedule, &p.NextRunAt, &p.CreatedAt, &p.UpdatedAt); err != nil {
 		return p, err
 	}
 	if err := json.Unmarshal(steps, &p.Steps); err != nil {
@@ -63,15 +71,15 @@ func (d *DB) GetPipeline(ctx context.Context, projectID, name string) (pipelines
 }
 
 // CreatePipeline inserts a pipeline; a taken name is ErrConflict.
-func (d *DB) CreatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step) (pipelines.Pipeline, error) {
+func (d *DB) CreatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step, sched PipelineSchedule) (pipelines.Pipeline, error) {
 	stepsJSON, err := json.Marshal(steps)
 	if err != nil {
 		return pipelines.Pipeline{}, err
 	}
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
-		`INSERT INTO control_plane.pipelines (project_id, name, description, steps)
-		 VALUES ($1::uuid, $2, $3, $4::jsonb) RETURNING `+pipelineColumns,
-		projectID, name, description, stepsJSON))
+		`INSERT INTO control_plane.pipelines (project_id, name, description, steps, schedule, next_run_at)
+		 VALUES ($1::uuid, $2, $3, $4::jsonb, NULLIF($5, ''), $6) RETURNING `+pipelineColumns,
+		projectID, name, description, stepsJSON, sched.Expr, sched.NextRunAt))
 	if err != nil {
 		if isUniqueViolation(err) {
 			return p, fmt.Errorf("db: create pipeline: name %q: %w", name, ErrConflict)
@@ -81,17 +89,18 @@ func (d *DB) CreatePipeline(ctx context.Context, projectID, name, description st
 	return p, nil
 }
 
-// UpdatePipeline replaces a pipeline's description and steps. Runs already
-// going keep the steps they started with.
-func (d *DB) UpdatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step) (pipelines.Pipeline, error) {
+// UpdatePipeline replaces a pipeline's description, steps and schedule.
+// Runs already going keep the steps they started with.
+func (d *DB) UpdatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step, sched PipelineSchedule) (pipelines.Pipeline, error) {
 	stepsJSON, err := json.Marshal(steps)
 	if err != nil {
 		return pipelines.Pipeline{}, err
 	}
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
-		`UPDATE control_plane.pipelines SET description = $3, steps = $4::jsonb, updated_at = now()
-		 WHERE project_id = $1::uuid AND name = $2 RETURNING `+pipelineColumns,
-		projectID, name, description, stepsJSON))
+		`UPDATE control_plane.pipelines
+		    SET description = $3, steps = $4::jsonb, schedule = NULLIF($5, ''), next_run_at = $6, updated_at = now()
+		  WHERE project_id = $1::uuid AND name = $2 RETURNING `+pipelineColumns,
+		projectID, name, description, stepsJSON, sched.Expr, sched.NextRunAt))
 	if err != nil {
 		return p, notFound(err, "pipeline "+name)
 	}
@@ -250,4 +259,58 @@ func (d *DB) InsertStepJobRun(ctx context.Context, pipelineRunID string, stepInd
 		return jobs.Run{}, false, fmt.Errorf("db: insert step job run: %w", err)
 	}
 	return run, true, nil
+}
+
+// ClaimDuePipelines returns the scheduled pipelines due at now and, in the
+// same transaction, moves each one's next run to what next returns (nil
+// stops it). Rows another claimer holds are skipped, so a due pipeline is
+// claimed exactly once even with several control-planes.
+func (d *DB) ClaimDuePipelines(ctx context.Context, now time.Time, next func(pipelines.Pipeline) *time.Time) ([]pipelines.Pipeline, error) {
+	tx, err := d.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("db: claim due pipelines: %w", err)
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+
+	rows, err := tx.Query(ctx,
+		`SELECT `+pipelineColumns+` FROM control_plane.pipelines
+		  WHERE next_run_at IS NOT NULL AND next_run_at <= $1
+		  ORDER BY next_run_at FOR UPDATE SKIP LOCKED`, now)
+	if err != nil {
+		return nil, fmt.Errorf("db: claim due pipelines: %w", err)
+	}
+	var due []pipelines.Pipeline
+	for rows.Next() {
+		p, err := scanPipeline(rows)
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		due = append(due, p)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for _, p := range due {
+		if _, err := tx.Exec(ctx, `UPDATE control_plane.pipelines SET next_run_at = $2 WHERE id = $1::uuid`, p.ID, next(p)); err != nil {
+			return nil, fmt.Errorf("db: advance schedule of %s: %w", p.Name, err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("db: claim due pipelines: %w", err)
+	}
+	return due, nil
+}
+
+// HasRunningRun reports whether the pipeline has a run still going.
+func (d *DB) HasRunningRun(ctx context.Context, pipelineID string) (bool, error) {
+	var busy bool
+	err := d.pool.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM control_plane.pipeline_runs WHERE pipeline_id = $1::uuid AND status = 'running')`,
+		pipelineID).Scan(&busy)
+	if err != nil {
+		return false, fmt.Errorf("db: pipeline running: %w", err)
+	}
+	return busy, nil
 }

@@ -4,6 +4,8 @@ export interface PipelineInput {
   name: string;
   description: string;
   steps: PipelineStep[];
+  /** Cron expression; '' for none. */
+  schedule: string;
 }
 
 /** Port: a project's saved pipelines and their runs. */

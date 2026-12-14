@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/AZURIIEAL/openscale/control-plane/internal/bundle"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/datasets"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/projects"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/schedule"
 )
 
 // ImportProject creates a project in orgID with the bundle's datasets (pending, for
@@ -46,9 +48,16 @@ func (d *DB) ImportProject(ctx context.Context, orgID string, b bundle.Bundle) (
 
 	for _, pl := range b.Pipelines {
 		steps, _ := json.Marshal(pl.Steps)
+		// Parse already checked the schedule; its first run counts from now.
+		var next *time.Time
+		if s, err := schedule.Parse(pl.Schedule); err == nil {
+			t := s.Next(time.Now())
+			next = &t
+		}
 		if _, err := tx.Exec(ctx,
-			`INSERT INTO control_plane.pipelines (project_id, name, description, steps) VALUES ($1::uuid, $2, $3, $4::jsonb)`,
-			p.ID, pl.Name, pl.Description, steps); err != nil {
+			`INSERT INTO control_plane.pipelines (project_id, name, description, steps, schedule, next_run_at)
+			 VALUES ($1::uuid, $2, $3, $4::jsonb, NULLIF($5, ''), $6)`,
+			p.ID, pl.Name, pl.Description, steps, pl.Schedule, next); err != nil {
 			return p, nil, fmt.Errorf("db: import pipeline %s: %w", pl.Name, err)
 		}
 	}

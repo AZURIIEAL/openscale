@@ -13,6 +13,7 @@ import { PipelineEditor } from './PipelineEditor';
 import { RunJobForm } from './RunJobForm';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 import { useIsDemo } from '@/shared/auth/useAuth';
+import { nextRunLabel } from '../domain/schedule';
 
 type Tone = Parameters<typeof Badge>[0]['tone'];
 const STEP_TONE: Record<ReturnType<typeof pipelineStepState>, Tone> = {
@@ -128,6 +129,12 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
             {pipeline.description && (
               <p className="text-wrap-pretty" style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
                 {pipeline.description}
+              </p>
+            )}
+            {pipeline.schedule && (
+              <p className="os-font-mono m-0 mt-1 text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+                ⏱ {pipeline.scheduleText ?? pipeline.schedule}
+                {pipeline.nextRunAt ? ` · ${nextRunLabel(pipeline.nextRunAt)}` : ''}
               </p>
             )}
           </div>

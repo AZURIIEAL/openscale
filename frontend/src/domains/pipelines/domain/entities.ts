@@ -90,6 +90,11 @@ export interface Pipeline {
   name: string;
   description: string;
   steps: PipelineStep[];
+  /** Cron expression (UTC); absent when the pipeline only runs by hand. */
+  schedule?: string;
+  /** The schedule in words, e.g. "every day at 02:00 UTC". */
+  scheduleText?: string;
+  nextRunAt?: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/schedule"
 )
 
 // reconcileEvery is how often the orchestrator looks at running pipeline
@@ -51,6 +52,7 @@ func (o *Orchestrator) Run(ctx context.Context) {
 	ticker := time.NewTicker(reconcileEvery)
 	defer ticker.Stop()
 	for {
+		o.runDueSchedules(ctx, time.Now())
 		o.reconcile(ctx)
 		select {
 		case <-ctx.Done():
@@ -142,4 +144,45 @@ func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run) error {
 	}
 	_, _, err = o.dispatcher.DispatchStep(ctx, r.ID, r.CurrentStep, s.JobType, params)
 	return err
+}
+
+// runDueSchedules starts a run of every scheduled pipeline that is due at
+// now and moves its next run on. A pipeline whose previous run is still
+// going is skipped this time rather than stacked. It returns how many
+// runs it started.
+func (o *Orchestrator) runDueSchedules(ctx context.Context, now time.Time) int {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	due, err := o.db.ClaimDuePipelines(ctx, now, func(p pipelines.Pipeline) *time.Time {
+		s, err := schedule.Parse(p.Schedule)
+		if err != nil {
+			o.log.Warn().Err(err).Str("pipeline", p.Name).Msg("scheduler: bad schedule; unscheduling")
+			return nil
+		}
+		next := s.Next(now)
+		return &next
+	})
+	if err != nil {
+		o.log.Error().Err(err).Msg("scheduler: claim due pipelines")
+		return 0
+	}
+	started := 0
+	for _, p := range due {
+		busy, err := o.db.HasRunningRun(ctx, p.ID)
+		if err != nil {
+			o.log.Error().Err(err).Str("pipeline", p.Name).Msg("scheduler: check running")
+			continue
+		}
+		if busy {
+			o.log.Info().Str("pipeline", p.Name).Msg("scheduler: previous run still going; skipping this one")
+			continue
+		}
+		if _, err := o.db.StartPipelineRun(ctx, p, p.Steps); err != nil {
+			o.log.Error().Err(err).Str("pipeline", p.Name).Msg("scheduler: start run")
+			continue
+		}
+		o.log.Info().Str("pipeline", p.Name).Str("project", p.ProjectID).Msg("scheduler: started scheduled run")
+		started++
+	}
+	return started
 }

@@ -72,7 +72,7 @@ func TestExportRoundTrip(t *testing.T) {
 		{Name: "trips", Layer: "bronze", Source: datasets.Source{Kind: datasets.SourceURL, URL: "https://example.com/t.parquet"}, Rules: rules},
 		{Name: "upload", Layer: "bronze", Source: datasets.Source{Kind: datasets.SourceUpload}, Rules: json.RawMessage("[]")},
 	}
-	pls := []pipelines.Pipeline{{Name: "clean", Steps: []pipelines.Step{{JobType: "validate", Params: map[string]any{"dataset": "trips"}}}}}
+	pls := []pipelines.Pipeline{{Name: "clean", Schedule: "0 2 * * *", Steps: []pipelines.Step{{JobType: "validate", Params: map[string]any{"dataset": "trips"}}}}}
 	qs := []queries.Query{{Name: "n", SQL: "select count(*) as n from trips", Chart: &queries.Chart{Type: "number", Y: "n"}}}
 	b, err := Export(projects.Project{Slug: "demo", Name: "Demo"}, all, pls, qs)
 	if err != nil {
@@ -82,8 +82,20 @@ func TestExportRoundTrip(t *testing.T) {
 		t.Errorf("uploaded datasets should be left out: %+v", b.Datasets)
 	}
 	raw, _ := json.Marshal(b)
-	if _, err := Parse(raw); err != nil {
+	back, err := Parse(raw)
+	if err != nil {
 		t.Errorf("an export must import: %v", err)
+	}
+	if back.Pipelines[0].Schedule != "0 2 * * *" {
+		t.Errorf("schedule lost: %+v", back.Pipelines[0])
+	}
+}
+
+func TestBadScheduleIsRefused(t *testing.T) {
+	raw := `{"format":"openscale/project@1","project":{"name":"X"},"datasets":[],
+	  "pipelines":[{"name":"p","schedule":"every now and then","steps":[{"jobType":"validate","params":{}}]}]}`
+	if _, err := Parse([]byte(raw)); !errors.Is(err, ErrInvalid) {
+		t.Errorf("err = %v", err)
 	}
 }
 

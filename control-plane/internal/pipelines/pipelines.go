@@ -33,13 +33,18 @@ type Step struct {
 
 // Pipeline is a saved, re-runnable chain of steps.
 type Pipeline struct {
-	ID          string    `json:"id"`
-	ProjectID   string    `json:"projectId"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	Steps       []Step    `json:"steps"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	ID          string `json:"id"`
+	ProjectID   string `json:"projectId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Steps       []Step `json:"steps"`
+	// Schedule is a cron expression (internal/schedule, UTC); "" means the
+	// pipeline only runs when someone starts it.
+	Schedule string `json:"schedule,omitempty"`
+	// NextRunAt is when the scheduler starts it next.
+	NextRunAt *time.Time `json:"nextRunAt,omitempty"`
+	CreatedAt time.Time  `json:"createdAt"`
+	UpdatedAt time.Time  `json:"updatedAt"`
 }
 
 // StepJob is the job run queued for one step of a pipeline run.

@@ -25,7 +25,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | A Finish generic: 4e-2, scope the last global routes | **done** |
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
-| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | pending |
+| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | in progress (schedules done) |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
 | F Hosted: one stack per customer, billing, SSO | pending |
 
@@ -94,7 +94,9 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 
 ## Where to start
 Phase D (hardening + self-host packaging): scoped MinIO users for the query engine and worker,
-schedules, backups/restore, an installer, pinned images, per-user appearance settings.
+backups/restore, an installer, pinned images, per-user appearance settings. Schedules are done:
+`pipelines.schedule` is cron in UTC (`internal/schedule`), and the orchestrator claims due rows with
+`ClaimDuePipelines` (SKIP LOCKED).
 
 ## Samples and the demo (Phase C)
 - `samples/<key>/project.json` are project files (internal/bundle); `internal/samples` loads them from

@@ -25,6 +25,14 @@ const DSNEnv = "OPENSCALE_TEST_DSN"
 // New returns a DB on a new, migrated database that is dropped when t ends.
 func New(t testing.TB) *db.DB {
 	t.Helper()
+	d, _ := NewWithPool(t)
+	return d
+}
+
+// NewWithPool is New plus the pool, for tests that must set up rows only
+// another service writes (the worker's job catalog, say).
+func NewWithPool(t testing.TB) (*db.DB, *pgxpool.Pool) {
+	t.Helper()
 	dsn := os.Getenv(DSNEnv)
 	if dsn == "" {
 		t.Skipf("%s not set; skipping database test", DSNEnv)
@@ -62,5 +70,5 @@ func New(t testing.TB) *db.DB {
 	if err := db.Migrate(ctx, pool); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
-	return db.New(pool)
+	return db.New(pool), pool
 }

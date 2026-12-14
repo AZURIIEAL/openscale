@@ -47,7 +47,7 @@ func TestProjectHomeStats(t *testing.T) {
 		b.ID, 50, 1024); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.CreatePipeline(ctx, p.ID, "daily", "", nil); err != nil {
+	if _, err := d.CreatePipeline(ctx, p.ID, "daily", "", nil, PipelineSchedule{}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := d.SaveQuery(ctx, p.ID, "top", "select 1", nil); err != nil {
