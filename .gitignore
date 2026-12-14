@@ -7,3 +7,6 @@ __pycache__/
 
 # Deployment secrets (copy .env.example).
 .env
+
+# Backups (scripts/backup.sh); copy them off the machine.
+backups/

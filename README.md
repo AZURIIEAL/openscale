@@ -30,6 +30,7 @@ generic jobs.
 - [Troubleshooting](#troubleshooting)
 - [Deploying](#deploying)
 - [Demo mode](#demo-mode)
+- [Backups](#backups)
 - [Security](#security)
 - [Design principles](#design-principles)
 
@@ -408,6 +409,29 @@ empty database (`docker compose down -v`).
 
 The plan (who belongs where, which samples) is
 [`control-plane/internal/demo`](control-plane/internal/demo/demo.go).
+
+## Backups
+
+```bash
+scripts/backup.sh                 # -> backups/20261215T020000Z/
+scripts/restore.sh 20261215T020000Z
+```
+
+A backup holds every Postgres database (users, projects, datasets, rules,
+pipelines, saved queries, run history), every lake bucket in MinIO, MLflow's
+store and the notebooks, plus a `manifest.txt` saying when, from which commit
+and at which schema migration it was taken. `backups/` is git-ignored: copy
+each backup off the machine.
+
+`backup.sh` runs while the stack is up; a job writing to the lake at that
+moment may be caught half-written, so pick a quiet time. `restore.sh` asks
+first (`--yes` skips the question), stops the services that write, replaces
+the databases and makes each bucket match the backup (objects written since
+are deleted), then starts everything again. A backup from an older version
+restores into a newer one: the control-plane migrates it on start. Deployed
+installs run both with `COMPOSE_FILE=docker-compose.yml:docker-compose.deploy.yml`.
+
+`scripts/test-backup.sh` checks the round trip on a dev stack.
 
 ## Security
 

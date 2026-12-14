@@ -40,6 +40,20 @@ services:
       exit 0
       "
 
+  lake-tools:
+    # mc against the lake, for scripts/backup.sh and scripts/restore.sh
+    # (`docker compose --profile tools run --rm lake-tools <mc args>`).
+    # Never started by `up`. MC_HOST_lake makes "lake" an alias for MinIO.
+    image: pgsty/mc:latest
+    profiles: ["tools"]
+    environment:
+      MC_HOST_lake: "http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin}@minio:9000"
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      minio:
+        condition: service_healthy
+
   kafka:
     # Pinned so a rebuild months from now gets the same broker. MinIO,
     # Grafana and the Jupyter base image still track `latest`; pin them
