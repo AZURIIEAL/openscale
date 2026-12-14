@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/auth"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/docker"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/lake"
@@ -19,31 +20,41 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/ws"
 )
 
+// Deps is everything the router needs. Tests fill in only DB, Metrics
+// and Auth; routes that need the rest are not exercised there.
+type Deps struct {
+	Watcher        *docker.Watcher
+	DB             *db.DB
+	Redis          *redis.Client
+	WS             *ws.Handler
+	Streaming      *streaming.Client
+	Lake           *lake.Client
+	Engine         *queryengine.Client
+	Orchestrator   *Orchestrator
+	Metrics        *metrics.Metrics
+	FrontendOrigin string
+	MaxUploadBytes int64
+	Auth           AuthConfig
+}
+
 // NewRouter builds the full HTTP route tree for the control-plane.
-func NewRouter(
-	watcher *docker.Watcher,
-	database *db.DB,
-	redisClient *redis.Client,
-	wsHandler *ws.Handler,
-	streamingClient *streaming.Client,
-	lakeClient *lake.Client,
-	engine *queryengine.Client,
-	orchestrator *Orchestrator,
-	m *metrics.Metrics,
-	frontendOrigin string,
-	maxUploadBytes int64,
-) http.Handler {
+//
+// Every /api route except sign-in and the health probe needs a signed-in
+// caller (session cookie or API token). Project routes then need
+// membership in the project's organization, and each route states the
+// least role it needs: read (viewer), write (editor) or admin.
+func NewRouter(d Deps) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
-	r.Use(m.Middleware)
+	r.Use(d.Metrics.Middleware)
 	r.Use(middleware.Recoverer)
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{frontendOrigin},
+		AllowedOrigins:   []string{d.FrontendOrigin},
 		AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete},
-		AllowedHeaders:   []string{"Content-Type"},
-		AllowCredentials: false,
+		AllowedHeaders:   []string{"Content-Type", "Authorization"},
+		AllowCredentials: true,
 		MaxAge:           300,
 	}))
 
@@ -51,88 +62,162 @@ func NewRouter(
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
-	r.Handle("/metrics", m.Handler())
+	r.Handle("/metrics", d.Metrics.Handler())
 
-	healthHandler := NewHealthHandler(watcher)
-	actionHandler := NewContainerActionHandler(watcher)
-	statsHandler := NewStatsHandler(watcher)
-	jobsHandler := NewJobsHandler(database, redisClient)
-	homeHandler := NewHomeHandler(database)
-	appearanceHandler := NewAppearanceHandler(database)
-	streamingHandler := NewStreamingHandler(streamingClient, frontendOrigin)
-	dispatcher := NewDispatcher(database, redisClient)
-	projectsHandler := NewProjectsHandler(database, dispatcher)
-	savedQueriesHandler := NewSavedQueriesHandler(database)
-	pipelinesHandler := NewPipelinesHandler(database, redisClient, orchestrator)
-	datasetsHandler := NewDatasetsHandler(database, lakeClient, engine, dispatcher, maxUploadBytes)
-	projectQueryHandler := NewProjectQueryHandler(database, engine, maxQueryRows)
+	authn := authenticator{db: d.DB, allowedOrigins: []string{d.FrontendOrigin}}
+	authHandler := NewAuthHandler(d.DB, d.Auth)
+	orgsHandler := NewOrgsHandler(d.DB, d.Auth)
+	healthHandler := NewHealthHandler(d.Watcher)
+	actionHandler := NewContainerActionHandler(d.Watcher)
+	statsHandler := NewStatsHandler(d.Watcher)
+	jobsHandler := NewJobsHandler(d.DB, d.Redis)
+	homeHandler := NewHomeHandler(d.DB)
+	appearanceHandler := NewAppearanceHandler(d.DB)
+	streamingHandler := NewStreamingHandler(d.Streaming, d.FrontendOrigin)
+	dispatcher := NewDispatcher(d.DB, d.Redis)
+	projectsHandler := NewProjectsHandler(d.DB, dispatcher)
+	savedQueriesHandler := NewSavedQueriesHandler(d.DB)
+	pipelinesHandler := NewPipelinesHandler(d.DB, d.Redis, d.Orchestrator)
+	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
+	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
+
+	write := require(auth.ActWrite)
+	admin := require(auth.ActAdminProject)
+	manage := require(auth.ActManageMembers)
+
 	r.Route("/api", func(r chi.Router) {
-		// System-wide routes: the stack itself, not any one project.
-		r.Get("/system-health", healthHandler.ServeHTTP)
-		r.Post("/services/{id}/start", actionHandler.Start)
-		r.Post("/services/{id}/stop", actionHandler.Stop)
-		r.Post("/services/{id}/restart", actionHandler.Restart)
-		r.Get("/container-stats", statsHandler.ServeHTTP)
+		r.Use(authn.Middleware)
 
-		r.Get("/appearance-settings", appearanceHandler.Get)
-		r.Put("/appearance-settings", appearanceHandler.Update)
+		// Sign-in: open to anyone; each handler checks what it needs.
+		r.Route("/auth", func(r chi.Router) {
+			r.Get("/status", authHandler.Status)
+			r.Post("/setup", authHandler.Setup)
+			r.Post("/login", authHandler.Login)
+			r.Post("/logout", authHandler.Logout)
+			r.Get("/check", authHandler.Check)
+			r.Get("/invitations/{token}", authHandler.GetInvitation)
+			r.Post("/invitations/{token}/accept", authHandler.AcceptInvitation)
+			r.Post("/password-resets/{token}", authHandler.CompletePasswordReset)
 
-		// The job catalog the worker publishes; the same for every project.
-		r.Get("/jobs/catalog", jobsHandler.Catalog)
+			r.Group(func(r chi.Router) {
+				r.Use(requireUser)
+				r.Patch("/me", authHandler.UpdateMe)
+				r.Post("/password", authHandler.ChangePassword)
+				r.Get("/tokens", authHandler.ListTokens)
+				r.Post("/tokens", authHandler.CreateToken)
+				r.Delete("/tokens/{id}", authHandler.RevokeToken)
+			})
+		})
 
-		r.Get("/projects", projectsHandler.List)
-		r.Post("/projects", projectsHandler.Create)
-		r.Post("/projects/import", projectsHandler.Import)
-		r.Route("/projects/{projectId}", func(r chi.Router) {
-			// Resolves {projectId} (id or slug) once, 404s unknown ones, and
-			// puts the project in the request context for every route below.
-			r.Use(projectsHandler.Middleware)
+		r.Group(func(r chi.Router) {
+			r.Use(requireUser)
 
-			r.Get("/", projectsHandler.Get)
-			r.Patch("/", projectsHandler.Update)
-			r.Delete("/", projectsHandler.Archive)
-			r.Get("/export", projectsHandler.Export)
+			// The stack itself: anyone signed in sees its health; only
+			// instance admins act on containers, and only where allowed.
+			r.Get("/system-health", healthHandler.ServeHTTP)
+			r.Get("/container-stats", statsHandler.ServeHTTP)
+			r.Group(func(r chi.Router) {
+				r.Use(requireInstanceAdmin)
+				r.Use(infraControls(d.Auth.InfraControls))
+				r.Post("/services/{id}/start", actionHandler.Start)
+				r.Post("/services/{id}/stop", actionHandler.Stop)
+				r.Post("/services/{id}/restart", actionHandler.Restart)
+			})
 
-			r.Post("/jobs/{type}/run", jobsHandler.Run)
-			r.Get("/jobs/runs", jobsHandler.ListRuns)
-			r.Delete("/jobs/runs", jobsHandler.ClearRuns)
-			r.Post("/jobs/cancel-all", jobsHandler.CancelAll)
-			r.Post("/jobs/{id}/control", jobsHandler.Control)
-			// Live status/log events for one of the project's runs.
-			r.Get("/ws/jobs/{id}", wsHandler.HandleJobWS)
+			r.Get("/appearance-settings", appearanceHandler.Get)
+			r.Put("/appearance-settings", appearanceHandler.Update)
 
-			r.Get("/pipelines", pipelinesHandler.List)
-			r.Post("/pipelines", pipelinesHandler.Create)
-			r.Put("/pipelines/{name}", pipelinesHandler.Update)
-			r.Delete("/pipelines/{name}", pipelinesHandler.Delete)
-			r.Post("/pipelines/{name}/run", pipelinesHandler.Run)
-			r.Get("/pipeline-runs", pipelinesHandler.ListRuns)
-			r.Get("/pipeline-runs/{id}", pipelinesHandler.GetRun)
-			r.Post("/pipeline-runs/{id}/cancel", pipelinesHandler.CancelRun)
+			// The job catalog the worker publishes; the same for every project.
+			r.Get("/jobs/catalog", jobsHandler.Catalog)
 
-			r.Get("/streaming/topics", streamingHandler.ProjectTopics)
-			r.Get("/streaming/ws", streamingHandler.ProjectWS)
-			r.Get("/saved-queries", savedQueriesHandler.List)
-			r.Put("/saved-queries/{name}", savedQueriesHandler.Put)
-			r.Delete("/saved-queries/{name}", savedQueriesHandler.Delete)
+			r.Get("/orgs", orgsHandler.List)
+			r.Post("/orgs", orgsHandler.Create)
+			r.Route("/orgs/{orgId}", func(r chi.Router) {
+				r.Use(orgsHandler.Middleware)
+				r.Get("/", orgsHandler.Get)
+				r.Get("/members", orgsHandler.ListMembers)
+				// Role rules (admins never touch owners) live in the handlers;
+				// members may remove themselves.
+				r.With(manage).Patch("/members/{userId}", orgsHandler.UpdateMember)
+				r.Delete("/members/{userId}", orgsHandler.RemoveMember)
+				r.With(manage).Post("/members/{userId}/password-reset", orgsHandler.CreatePasswordReset)
+				r.With(manage).Get("/invitations", orgsHandler.ListInvitations)
+				r.With(manage).Post("/invitations", orgsHandler.CreateInvitation)
+				r.With(manage).Delete("/invitations/{id}", orgsHandler.RevokeInvitation)
+				r.With(manage).Get("/audit", orgsHandler.Audit)
+			})
 
-			r.Get("/home/stats", homeHandler.Stats)
+			r.Get("/projects", projectsHandler.List)
+			r.Post("/projects", projectsHandler.Create)
+			r.Post("/projects/import", projectsHandler.Import)
+			r.Route("/projects/{projectId}", func(r chi.Router) {
+				// Resolves {projectId} (id or slug) once, 404s unknown ones and
+				// ones the caller isn't a member of, and puts the project and
+				// the caller's role in the request context for every route below.
+				r.Use(projectsHandler.Middleware)
 
-			r.Get("/datasets", datasetsHandler.List)
-			r.Post("/datasets", datasetsHandler.Create)
-			r.Get("/datasets/{name}", datasetsHandler.Get)
-			r.Delete("/datasets/{name}", datasetsHandler.Delete)
-			r.Post("/datasets/{name}/files", datasetsHandler.AddFile)
-			r.Get("/datasets/{name}/preview", datasetsHandler.Preview)
-			r.Get("/datasets/{name}/profile", datasetsHandler.Profile)
-			r.Put("/datasets/{name}/rules", datasetsHandler.UpdateRules)
-			r.Post("/datasets/{name}/rules/test", datasetsHandler.TestRules)
+				r.Get("/", projectsHandler.Get)
+				r.With(admin).Patch("/", projectsHandler.Update)
+				r.With(admin).Delete("/", projectsHandler.Archive)
+				r.Get("/export", projectsHandler.Export)
 
-			// The project's own SQL editor backend: DuckDB over its datasets.
-			r.Post("/query", projectQueryHandler.Run)
-			r.Get("/query/catalog", projectQueryHandler.Catalog)
+				r.With(write).Post("/jobs/{type}/run", jobsHandler.Run)
+				r.Get("/jobs/runs", jobsHandler.ListRuns)
+				r.With(write).Delete("/jobs/runs", jobsHandler.ClearRuns)
+				r.With(write).Post("/jobs/cancel-all", jobsHandler.CancelAll)
+				r.With(write).Post("/jobs/{id}/control", jobsHandler.Control)
+				// Live status/log events for one of the project's runs.
+				r.Get("/ws/jobs/{id}", d.WS.HandleJobWS)
+
+				r.Get("/pipelines", pipelinesHandler.List)
+				r.With(write).Post("/pipelines", pipelinesHandler.Create)
+				r.With(write).Put("/pipelines/{name}", pipelinesHandler.Update)
+				r.With(write).Delete("/pipelines/{name}", pipelinesHandler.Delete)
+				r.With(write).Post("/pipelines/{name}/run", pipelinesHandler.Run)
+				r.Get("/pipeline-runs", pipelinesHandler.ListRuns)
+				r.Get("/pipeline-runs/{id}", pipelinesHandler.GetRun)
+				r.With(write).Post("/pipeline-runs/{id}/cancel", pipelinesHandler.CancelRun)
+
+				r.Get("/streaming/topics", streamingHandler.ProjectTopics)
+				r.Get("/streaming/ws", streamingHandler.ProjectWS)
+				r.Get("/saved-queries", savedQueriesHandler.List)
+				r.With(write).Put("/saved-queries/{name}", savedQueriesHandler.Put)
+				r.With(write).Delete("/saved-queries/{name}", savedQueriesHandler.Delete)
+
+				r.Get("/home/stats", homeHandler.Stats)
+
+				r.Get("/datasets", datasetsHandler.List)
+				r.With(write).Post("/datasets", datasetsHandler.Create)
+				r.Get("/datasets/{name}", datasetsHandler.Get)
+				r.With(write).Delete("/datasets/{name}", datasetsHandler.Delete)
+				r.With(write).Post("/datasets/{name}/files", datasetsHandler.AddFile)
+				r.Get("/datasets/{name}/preview", datasetsHandler.Preview)
+				r.Get("/datasets/{name}/profile", datasetsHandler.Profile)
+				r.With(write).Put("/datasets/{name}/rules", datasetsHandler.UpdateRules)
+				// Testing rules and running SQL read data; the engine's
+				// sandbox refuses writes, so viewers may do both.
+				r.Post("/datasets/{name}/rules/test", datasetsHandler.TestRules)
+
+				// The project's own SQL editor backend: DuckDB over its datasets.
+				r.Post("/query", projectQueryHandler.Run)
+				r.Get("/query/catalog", projectQueryHandler.Catalog)
+			})
 		})
 	})
 
 	return r
+}
+
+// infraControls answers 403 when the install turned container actions off
+// (hosted installs, where the operator runs the stack).
+func infraControls(enabled bool) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !enabled {
+				http.Error(w, "container controls are turned off on this install", http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }

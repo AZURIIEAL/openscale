@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/auth"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/bundle"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
@@ -48,9 +49,10 @@ func ProjectIDFromRequest(r *http.Request) string {
 }
 
 // Middleware loads the project named by the `{projectId}` URL param (an id
-// or a slug), answers 404 when it does not exist, and stores it in the
-// request context so handlers never re-fetch it. This is the one place
-// project scoping is enforced for the whole API.
+// or a slug), answers 404 when it does not exist or the caller is not a
+// member of its organization (so outsiders can't tell it exists), and
+// stores the project and the caller's role in the request context. This is
+// the one place project scoping is enforced for the whole API.
 func (h *ProjectsHandler) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
@@ -61,16 +63,58 @@ func (h *ProjectsHandler) Middleware(next http.Handler) http.Handler {
 			writeProjectErr(w, err)
 			return
 		}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), projectCtxKey{}, p)))
+		id, _ := identityFrom(r.Context())
+		role, err := h.db.ProjectRole(ctx, p.ID, id.User.ID)
+		if err != nil {
+			writeProjectErr(w, err)
+			return
+		}
+		r = r.WithContext(context.WithValue(r.Context(), projectCtxKey{}, p))
+		next.ServeHTTP(w, withRole(r, role))
 	})
 }
 
-// List handles GET /api/projects.
+// orgForCreate resolves the organization a new project goes into and
+// checks the caller may create projects there. {"orgId"} may be omitted
+// when the caller belongs to exactly one organization.
+func (h *ProjectsHandler) orgForCreate(ctx context.Context, w http.ResponseWriter, r *http.Request, orgRef string) (auth.Org, bool) {
+	id, _ := identityFrom(r.Context())
+	if orgRef == "" {
+		orgs, err := h.db.ListUserOrgs(ctx, id.User.ID)
+		if err != nil {
+			writeProjectErr(w, err)
+			return auth.Org{}, false
+		}
+		if len(orgs) != 1 {
+			http.Error(w, "orgId is required", http.StatusBadRequest)
+			return auth.Org{}, false
+		}
+		orgRef = orgs[0].ID
+	}
+	org, err := h.db.GetOrgForUser(ctx, orgRef, id.User.ID)
+	if err != nil {
+		if errors.Is(err, db.ErrNotFound) {
+			http.Error(w, "organization not found", http.StatusNotFound)
+		} else {
+			writeProjectErr(w, err)
+		}
+		return auth.Org{}, false
+	}
+	if !auth.Allowed(org.Role, auth.ActCreateProject) {
+		http.Error(w, "your role doesn't allow creating projects", http.StatusForbidden)
+		return auth.Org{}, false
+	}
+	return org, true
+}
+
+// List handles GET /api/projects: the projects of every organization the
+// caller belongs to, each with the caller's role.
 func (h *ProjectsHandler) List(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	list, err := h.db.ListProjects(ctx)
+	id, _ := identityFrom(r.Context())
+	list, err := h.db.ListProjectsForUser(ctx, id.User.ID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -78,14 +122,17 @@ func (h *ProjectsHandler) List(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, list)
 }
 
-// Create handles POST /api/projects.
+// Create handles POST /api/projects: {"orgId", "name", "slug"?, ...}.
 func (h *ProjectsHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var in projects.CreateInput
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+	var body struct {
+		projects.CreateInput
+		OrgID string `json:"orgId"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
-	in, err := in.Normalize()
+	in, err := body.CreateInput.Normalize()
 	if err != nil {
 		writeProjectErr(w, err)
 		return
@@ -94,11 +141,16 @@ func (h *ProjectsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	p, err := h.db.CreateProject(ctx, in)
+	org, ok := h.orgForCreate(ctx, w, r, body.OrgID)
+	if !ok {
+		return
+	}
+	p, err := h.db.CreateProject(ctx, org.ID, in)
 	if err != nil {
 		writeProjectErr(w, err)
 		return
 	}
+	audit(ctx, h.db, r, org.ID, "project.create", p.Slug, nil)
 	writeJSON(w, http.StatusCreated, p)
 }
 
@@ -145,10 +197,11 @@ func (h *ProjectsHandler) Archive(w http.ResponseWriter, r *http.Request) {
 		writeProjectErr(w, err)
 		return
 	}
+	audit(ctx, h.db, r, p.OrgID, "project.archive", p.Slug, nil)
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Import handles POST /api/projects/import: a project file (see
+// Import handles POST /api/projects/import?orgId=: a project file (see
 // internal/bundle) becomes a new project with its datasets and pipelines,
 // and each dataset's fetch is queued. The project lands even when a fetch
 // can't be queued; that dataset is marked failed with the reason.
@@ -167,6 +220,11 @@ func (h *ProjectsHandler) Import(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 
+	org, ok := h.orgForCreate(ctx, w, r, r.URL.Query().Get("orgId"))
+	if !ok {
+		return
+	}
+
 	// A new project has no features, so feature-gated jobs are refused here.
 	for _, p := range b.Pipelines {
 		if err := checkSteps(ctx, h.db, p.Steps, projects.Project{}.HasFeature); err != nil {
@@ -174,7 +232,7 @@ func (h *ProjectsHandler) Import(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	p, created, err := h.db.ImportProject(ctx, b)
+	p, created, err := h.db.ImportProject(ctx, org.ID, b)
 	if err != nil {
 		writeProjectErr(w, err)
 		return
@@ -189,6 +247,7 @@ func (h *ProjectsHandler) Import(w http.ResponseWriter, r *http.Request) {
 			_ = h.db.MarkDatasetFailed(ctx, ds.ID, *run.Error)
 		}
 	}
+	audit(ctx, h.db, r, org.ID, "project.import", p.Slug, nil)
 	writeJSON(w, http.StatusCreated, p)
 }
 

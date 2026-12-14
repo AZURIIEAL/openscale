@@ -3,9 +3,9 @@
 // internal/jobs and internal/health -- internal/db translates into and out
 // of these types, internal/api serves them.
 //
-// A project is the top-level namespace of OpenScale: datasets, runs,
-// queries and dashboards all belong to exactly one. With no authentication
-// yet it is an organisational boundary, not a security one.
+// A project is the namespace of OpenScale's work: datasets, runs, queries
+// and dashboards all belong to exactly one, and each project belongs to one
+// organization, whose members' roles decide who may do what in it.
 package projects
 
 import (
@@ -20,6 +20,7 @@ import (
 // Project is one workspace.
 type Project struct {
 	ID          string          `json:"id"`
+	OrgID       string          `json:"orgId"`
 	Slug        string          `json:"slug"`
 	Name        string          `json:"name"`
 	Description string          `json:"description"`

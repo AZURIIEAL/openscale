@@ -92,7 +92,14 @@ func TestProjectHomeStats(t *testing.T) {
 
 func mustProject(t *testing.T, d *DB, slug string) projects.Project {
 	t.Helper()
-	p, err := d.CreateProject(context.Background(), projects.CreateInput{Slug: slug, Name: slug})
+	ctx := context.Background()
+	var orgID string
+	if err := d.pool.QueryRow(ctx,
+		`INSERT INTO control_plane.organizations (slug, name) VALUES ($1, $1) RETURNING id::text`, "org-"+slug,
+	).Scan(&orgID); err != nil {
+		t.Fatal(err)
+	}
+	p, err := d.CreateProject(ctx, orgID, projects.CreateInput{Slug: slug, Name: slug})
 	if err != nil {
 		t.Fatal(err)
 	}

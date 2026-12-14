@@ -52,7 +52,7 @@ internal/
   projects/          Project domain: type, slug rules, create/update validation (pure, tested)
   queryengine/       HTTP client for the DuckDB query service (query-engine/)
   sqlcheck/          Single-SELECT check for the SQL editor (pure, tested)
-  ws/                WebSocket hub relaying job events to /api/ws/jobs/{id} subscribers
+  ws/                WebSocket hub relaying job events to /api/projects/{p}/ws/jobs/{id} subscribers
 ```
 
 **The rule:** each external system has exactly one package that imports

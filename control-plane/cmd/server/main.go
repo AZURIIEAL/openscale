@@ -81,7 +81,27 @@ func main() {
 	orchestrator := api.NewOrchestrator(database, api.NewDispatcher(database, redisClient), logger)
 	go orchestrator.Run(ctx)
 
-	router := api.NewRouter(watcher, database, redisClient, wsHandler, streamingClient, lakeClient, engine, orchestrator, m, cfg.FrontendOrigin, cfg.MaxUploadBytes)
+	go cleanExpiredSessions(ctx, database, logger)
+
+	router := api.NewRouter(api.Deps{
+		Watcher:        watcher,
+		DB:             database,
+		Redis:          redisClient,
+		WS:             wsHandler,
+		Streaming:      streamingClient,
+		Lake:           lakeClient,
+		Engine:         engine,
+		Orchestrator:   orchestrator,
+		Metrics:        m,
+		FrontendOrigin: cfg.FrontendOrigin,
+		MaxUploadBytes: cfg.MaxUploadBytes,
+		Auth: api.AuthConfig{
+			CookieSecure:     cfg.CookieSecure,
+			SessionTTL:       cfg.SessionTTL,
+			InfraControls:    cfg.InfraControls,
+			AllowOrgCreation: cfg.AllowOrgCreation,
+		},
+	})
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
@@ -106,4 +126,23 @@ func main() {
 	defer shutdownCancel()
 	_ = srv.Shutdown(shutdownCtx)
 	cancel() // stops the job-events subscription goroutine
+}
+
+// cleanExpiredSessions drops expired sessions hourly; SessionUser already
+// ignores them, this only keeps the table small.
+func cleanExpiredSessions(ctx context.Context, database *db.DB, logger zerolog.Logger) {
+	t := time.NewTicker(time.Hour)
+	defer t.Stop()
+	for {
+		if n, err := database.DeleteExpiredSessions(ctx); err != nil && ctx.Err() == nil {
+			logger.Warn().Err(err).Msg("clean expired sessions")
+		} else if n > 0 {
+			logger.Info().Int64("sessions", n).Msg("removed expired sessions")
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }

@@ -10,10 +10,10 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/projects"
 )
 
-// ImportProject creates a project with the bundle's datasets (pending, for
+// ImportProject creates a project in orgID with the bundle's datasets (pending, for
 // the caller to queue their fetch), pipelines and saved queries, all or nothing. A taken
 // slug is ErrConflict.
-func (d *DB) ImportProject(ctx context.Context, b bundle.Bundle) (projects.Project, []datasets.Dataset, error) {
+func (d *DB) ImportProject(ctx context.Context, orgID string, b bundle.Bundle) (projects.Project, []datasets.Dataset, error) {
 	tx, err := d.pool.Begin(ctx)
 	if err != nil {
 		return projects.Project{}, nil, fmt.Errorf("db: import project: %w", err)
@@ -21,8 +21,8 @@ func (d *DB) ImportProject(ctx context.Context, b bundle.Bundle) (projects.Proje
 	defer tx.Rollback(ctx) //nolint:errcheck // a no-op after Commit
 
 	p, err := scanProject(tx.QueryRow(ctx,
-		`INSERT INTO control_plane.projects (slug, name, description) VALUES ($1, $2, $3) RETURNING `+projectColumns,
-		b.Project.Slug, b.Project.Name, b.Project.Description))
+		`INSERT INTO control_plane.projects (org_id, slug, name, description) VALUES ($1::uuid, $2, $3, $4) RETURNING `+projectColumns,
+		orgID, b.Project.Slug, b.Project.Name, b.Project.Description))
 	if err != nil {
 		if isUniqueViolation(err) {
 			return p, nil, fmt.Errorf("db: import project: slug %q: %w", b.Project.Slug, ErrConflict)

@@ -3,6 +3,7 @@ package config
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/caarlos0/env/v11"
 )
@@ -53,6 +54,18 @@ type Config struct {
 	// MaxUploadBytes caps one dataset file upload. Uploads stream straight
 	// to MinIO, so this bounds lake usage, not memory.
 	MaxUploadBytes int64 `env:"MAX_UPLOAD_BYTES" envDefault:"2147483648"`
+
+	// CookieSecure marks the session cookie Secure. Turn it on whenever the
+	// install is served over HTTPS.
+	CookieSecure bool `env:"OPENSCALE_COOKIE_SECURE" envDefault:"false"`
+	// SessionTTL is how long a browser stays signed in.
+	SessionTTL time.Duration `env:"OPENSCALE_SESSION_TTL" envDefault:"336h"`
+	// InfraControls lets instance admins start/stop/restart containers from
+	// the Infrastructure screen. Hosted installs set it to false.
+	InfraControls bool `env:"OPENSCALE_INFRA_CONTROLS" envDefault:"true"`
+	// AllowOrgCreation lets any signed-in user create organizations; when
+	// false only instance admins can.
+	AllowOrgCreation bool `env:"OPENSCALE_ALLOW_ORG_CREATION" envDefault:"false"`
 }
 
 // Load reads Config from the process environment, applying defaults for
