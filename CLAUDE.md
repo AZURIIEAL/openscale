@@ -25,7 +25,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | A Finish generic: 4e-2, scope the last global routes | **done** |
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
-| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | in progress (schedules, backups, scoped MinIO users, installer done) |
+| D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | in progress (schedules, backups, scoped MinIO users, installer, pinned images done) |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
 | F Hosted: one stack per customer, billing, SSO | pending |
 
@@ -36,7 +36,6 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
 - In local dev (Vite proxy) the embedded tools aren't behind forward auth; only the deploy gateway is.
 - No email: invitations and reset links are shown to the admin to pass on.
 - CSV type review (Phase 2's second slice) is not built: inferred types are used as-is.
-- Image tags: only Kafka and Prometheus are pinned in `docker-compose.yml`.
 - Rules can read run variables via `getvariable('name')`, but no job sets any yet. The editor's Test
   runs without them, so such rules show 0 hits there.
 - Pipelines are linear and only the first step takes run-time params (`POST .../pipelines/{name}/run`
@@ -91,7 +90,7 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase D (hardening + self-host packaging) still wants pinned image tags and per-user appearance settings.
+Phase D (hardening + self-host packaging) still wants per-user appearance settings.
 Done in Phase D:
 - Schedules: `pipelines.schedule` is cron in UTC (`internal/schedule`); the orchestrator claims due rows
   with `ClaimDuePipelines` (SKIP LOCKED).
@@ -100,7 +99,8 @@ Done in Phase D:
 - Install: `scripts/install.sh` writes `.env` (random secrets, never overwriting) and starts the deploy
   stack; `minio/init.sh` gives control-plane and worker (lake-write) and query-engine (lake-read) their
   own MinIO users.
-- Shell tests against a running stack: `scripts/test-{backup,install,lake-users}.sh`.
+- Every image is pinned to an exact version (`scripts/test-pinned-images.sh`, run in CI with
+  `test-install.sh`). Shell tests against a running stack: `scripts/test-{backup,lake-users}.sh`.
 
 ## Samples and the demo (Phase C)
 - `samples/<key>/project.json` are project files (internal/bundle); `internal/samples` loads them from

@@ -1,7 +1,7 @@
 # Built with ./frontend as the context and ./gateway as the extra "gateway"
 # context (see docker-compose.deploy.yml): stage one builds the React app,
 # stage two is Caddy serving it and proxying everything else.
-FROM node:24-slim AS build
+FROM node:24.24.0-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

@@ -87,3 +87,11 @@ jobs:
       - run: npm run lint
       - run: npx tsc -b
       - run: npm test
+
+  packaging:
+    name: packaging (images, installer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/test-pinned-images.sh
+      - run: scripts/test-install.sh

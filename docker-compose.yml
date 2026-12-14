@@ -5,7 +5,7 @@ services:
     # minio/minio is no longer published on Docker Hub or Quay -- pgsty/minio
     # is the community-maintained build of the same server (mc included, so
     # the healthcheck below still works).
-    image: pgsty/minio:latest
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: openscale-minio
     ports:
       - "9000:9000" # S3 API
@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
 
   minio-init:
-    image: pgsty/mc:latest
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
     container_name: openscale-minio-init
     depends_on:
       minio:
@@ -51,7 +51,7 @@ services:
     # mc against the lake, for scripts/backup.sh and scripts/restore.sh
     # (`docker compose --profile tools run --rm lake-tools <mc args>`).
     # Never started by `up`. MC_HOST_lake makes "lake" an alias for MinIO.
-    image: pgsty/mc:latest
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
     profiles: ["tools"]
     environment:
       MC_HOST_lake: "http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin}@minio:9000"
@@ -62,9 +62,8 @@ services:
         condition: service_healthy
 
   kafka:
-    # Pinned so a rebuild months from now gets the same broker. MinIO,
-    # Grafana and the Jupyter base image still track `latest`; pin them
-    # too once you have checked which tags your registry mirrors carry.
+    # Every image is pinned to an exact version, so an install pulls the
+    # same software months later (scripts/test-pinned-images.sh checks).
     image: apache/kafka:4.1.0
     container_name: openscale-kafka
     ports:
@@ -103,7 +102,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     container_name: openscale-postgres
     ports:
       - "5432:5432" # offline feature store
@@ -123,7 +122,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     container_name: openscale-redis
     ports:
       - "6379:6379" # online feature store + job queue (Redis Streams)
@@ -181,7 +180,7 @@ services:
       - kafka
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.0
     container_name: openscale-grafana
     ports:
       - "3000:3000"
