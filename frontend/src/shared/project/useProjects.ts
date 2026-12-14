@@ -30,6 +30,18 @@ export function useImportProject() {
   });
 }
 
+export function useSamples() {
+  return useQuery({ queryKey: ['samples'], queryFn: () => gateway.listSamples(), staleTime: Infinity });
+}
+
+export function useCreateFromSample() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { orgId: string; sample: string; name?: string; slug?: string }) => gateway.createFromSample(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY }),
+  });
+}
+
 export function useArchiveProject() {
   const queryClient = useQueryClient();
   return useMutation({

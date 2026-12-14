@@ -13,6 +13,7 @@ import { RunJobForm } from './RunJobForm';
 import { PipelinesPanel } from './PipelinesPanel';
 import { JobRunsTable } from './JobRunsTable';
 import { JobRunLogPanel } from './JobRunLogPanel';
+import { useIsDemo } from '@/shared/auth/useAuth';
 
 /**
  * Every listed job in the catalog the worker publishes triggers the real
@@ -32,6 +33,7 @@ export function PipelinesScreen() {
   const navState = useLocation().state as PipelinesNavState | null;
   const { project, can } = useCurrentProject();
   const canWrite = can('write');
+  const demo = useIsDemo();
   const catalogQuery = useJobCatalog();
   const jobs = listedJobs(catalogQuery.data ?? [], (feature) => hasFeature(project, feature));
   const [historyPage, setHistoryPage] = useState(0);
@@ -216,7 +218,7 @@ export function PipelinesScreen() {
           page={historyPage}
           hasMore={historyQuery.data.hasMore}
           onPageChange={setHistoryPage}
-          onClear={canWrite ? () => clearRuns.mutate(undefined, { onSuccess: () => setHistoryPage(0) }) : undefined}
+          onClear={canWrite && !demo ? () => clearRuns.mutate(undefined, { onSuccess: () => setHistoryPage(0) }) : undefined}
           clearing={clearRuns.isPending}
         />
       )}

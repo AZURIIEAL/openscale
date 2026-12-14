@@ -6,7 +6,7 @@ import { RunButton } from '@/shared/design-system/RunButton';
 import { useProjectsList } from '@/shared/project/useProjects';
 import { useProjectStore } from '@/shared/project/projectStore';
 import { authGateway } from '../httpAuthGateway';
-import { useSession } from '../useAuth';
+import { useIsDemo, useSession } from '../useAuth';
 import type { Org, Role } from '../entities';
 import { ROLE_HINTS, allowed, apiErrorMessage, assignableRoles, canChangeMember, inviteUrl, resetUrl, roleLabel } from '../rules';
 import { FormError } from './AuthFrame';
@@ -49,6 +49,7 @@ export function MembersScreen() {
   const defaultOrgId = useDefaultOrgId(orgs);
   const [picked, setPicked] = useState('');
   const org = orgs.find((o) => o.id === (picked || defaultOrgId)) ?? orgs[0];
+  const demo = useIsDemo();
 
   if (!org) {
     return (
@@ -73,7 +74,7 @@ export function MembersScreen() {
         </label>
       )}
       <MembersPanel org={org} selfId={user.id} />
-      {allowed(org.role, 'manage_members') && <InvitationsPanel org={org} />}
+      {allowed(org.role, 'manage_members') && !demo && <InvitationsPanel org={org} />}
       {allowed(org.role, 'manage_members') && <AuditPanel org={org} />}
     </div>
   );
@@ -85,6 +86,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
   const members = useQuery({ queryKey: key, queryFn: () => authGateway.listMembers(org.id) });
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
   const [link, setLink] = useState<{ email: string; url: string } | null>(null);
+  const demo = useIsDemo();
 
   const update = useMutation({ mutationFn: (v: { userId: string; role: Role }) => authGateway.updateMember(org.id, v.userId, v.role), onSettled: refresh });
   const remove = useMutation({ mutationFn: (userId: string) => authGateway.removeMember(org.id, userId), onSettled: refresh });
@@ -96,7 +98,11 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
 
   return (
     <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle eyebrow={org.name} title="Members" intro={`Your role here: ${roleLabel(org.role)}. Roles apply to every project in the organization.`} />
+      <SectionTitle
+        eyebrow={org.name}
+        title="Members"
+        intro={`Your role here: ${roleLabel(org.role)}. Roles apply to every project in the organization.${demo ? ' In the demo, memberships can’t be changed.' : ''}`}
+      />
       {link && <LinkBox label={`Password-reset link for ${link.email} (valid 24 hours, works once). Send it to them.`} url={link.url} onClose={() => setLink(null)} />}
       <FormError message={err ? apiErrorMessage(err) : ''} />
       <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
@@ -112,7 +118,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
           {(members.data ?? []).map((m) => {
             const self = m.userId === selfId;
             const roles = assignableRoles(org.role).filter((r) => canChangeMember(org.role, m.role, r));
-            const editable = !self && roles.length > 0 && canChangeMember(org.role, m.role, m.role);
+            const editable = !demo && !self && roles.length > 0 && canChangeMember(org.role, m.role, m.role);
             return (
               <tr key={m.userId} style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-body)' }}>
                 <td className="py-2">
@@ -158,7 +164,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
                         <Link2 size={14} />
                       </button>
                     )}
-                    {(editable || self) && (
+                    {(editable || (self && !demo)) && (
                       <button
                         type="button"
                         className="os-icon-btn"

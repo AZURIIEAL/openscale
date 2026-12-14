@@ -24,7 +24,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | --- | --- |
 | A Finish generic: 4e-2, scope the last global routes | **done** |
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
-| C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | pending |
+| C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | pending |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
 | F Hosted: one stack per customer, billing, SSO | pending |
@@ -93,7 +93,16 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase C (demo): a seeded demo org, one user per role, 3-4 sample projects, a demo mode.
+Phase D (hardening + self-host packaging): scoped MinIO users for the query engine and worker,
+schedules, backups/restore, an installer, pinned images, per-user appearance settings.
+
+## Samples and the demo (Phase C)
+- `samples/<key>/project.json` are project files (internal/bundle); `internal/samples` loads them from
+  `OPENSCALE_SAMPLES_DIR` (compose mounts `./samples` at `/samples`). Every sample must parse
+  (bundle and samples tests) and should be checked end to end on a stack before it ships.
+- `internal/demo` is the pure demo plan; `api.SeedDemo` applies it to an install with no users, and
+  `api.RunPipelinesWhenReady` starts the pipelines once the fetches finish. Routes that would let a
+  demo visitor lock others out or delete data carry `noDemo` in `router.go`.
 
 ## Identity (Phase B)
 - `internal/auth` is pure: roles (owner > admin > editor > viewer, per organization, applying to all

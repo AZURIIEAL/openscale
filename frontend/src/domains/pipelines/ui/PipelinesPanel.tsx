@@ -12,6 +12,7 @@ import { deriveRunStatus, formatRunTime, pipelineStepState, stateLabel } from '.
 import { PipelineEditor } from './PipelineEditor';
 import { RunJobForm } from './RunJobForm';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
+import { useIsDemo } from '@/shared/auth/useAuth';
 
 type Tone = Parameters<typeof Badge>[0]['tone'];
 const STEP_TONE: Record<ReturnType<typeof pipelineStepState>, Tone> = {
@@ -115,6 +116,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
   const error = run.error ?? cancel.error ?? remove.error;
 
   const canWrite = useCanWrite();
+  const demo = useIsDemo();
   const start = (params?: Record<string, unknown>) => run.mutate({ name: pipeline.name, params }, { onSuccess: () => setPrompt(false) });
 
   return (
@@ -151,6 +153,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
               {canWrite && (
               <>
               <ActionButton onClick={onEdit}>Edit</ActionButton>
+              {!demo && (
               <ActionButton
                 danger
                 disabled={remove.isPending}
@@ -160,6 +163,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
               >
                 Delete
               </ActionButton>
+              )}
               <RunButton disabled={run.isPending} onClick={() => (firstSchema.length > 0 ? setPrompt((open) => !open) : start())}>
                 {prompt ? 'Cancel' : 'Run'}
               </RunButton>

@@ -4,7 +4,7 @@ import { Copy, Trash2 } from 'lucide-react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { authGateway } from '../httpAuthGateway';
-import { AUTH_STATUS_KEY, useSession } from '../useAuth';
+import { AUTH_STATUS_KEY, useIsDemo, useSession } from '../useAuth';
 import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
 import { Field, FormError } from './AuthFrame';
 import { formatDate, inputClass, inputStyle } from './formStyles';
@@ -32,9 +32,16 @@ export function SectionTitle({ eyebrow, title, intro }: { eyebrow: string; title
 /** /account -- the signed-in user's profile, password and API tokens. */
 export function AccountScreen() {
   const { user, orgs } = useSession();
+  const demo = useIsDemo();
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <ProfilePanel name={user.name} email={user.email} />
+      {demo ? (
+        <Panel className="flex flex-col gap-1 p-6">
+          <SectionTitle eyebrow="Demo account" title={user.name} intro={`${user.email}. Demo accounts are shared, so their name and password can’t be changed.`} />
+        </Panel>
+      ) : (
+        <ProfilePanel name={user.name} email={user.email} />
+      )}
       <Panel className="flex flex-col gap-2 p-6">
         <SectionTitle eyebrow="Access" title="Your organizations" />
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
@@ -46,7 +53,7 @@ export function AccountScreen() {
           {user.isInstanceAdmin && <li style={{ color: 'var(--text-muted)' }}>You also administer this install (infrastructure, notebooks).</li>}
         </ul>
       </Panel>
-      <PasswordPanel />
+      {!demo && <PasswordPanel />}
       <TokensPanel />
     </div>
   );

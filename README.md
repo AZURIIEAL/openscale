@@ -29,6 +29,7 @@ generic jobs.
 - [Development](#development)
 - [Troubleshooting](#troubleshooting)
 - [Deploying](#deploying)
+- [Demo mode](#demo-mode)
 - [Security](#security)
 - [Design principles](#design-principles)
 
@@ -54,9 +55,15 @@ docker compose ps                     # every service should be running
 docker compose logs -f control-plane  # wait for "control-plane listening"
 ```
 
-Open **http://localhost:5173**. A fresh install has no projects, so you
-land on **New project**; the project switcher in the top bar creates and
-switches projects (every project screen is `/p/{slug}/...`).
+Open **http://localhost:5173**. The first visit asks you to **create the
+first account**: it owns your organization and administers the install.
+A fresh install has no projects, so you then land on **New project**; the
+project switcher in the top bar creates and switches projects (every
+project screen is `/p/{slug}/...`). Invite other people from **Members**.
+
+Want to look around with data and several users already there? Start it
+as a demo instead: `OPENSCALE_DEMO=true docker compose up -d --build` on a
+fresh database (see [Demo mode](#demo-mode)).
 
 > If the build fails with `pip`/`npm`/`go` timeouts or DNS errors, your
 > network doesn't get along with Docker's build network. Run
@@ -73,14 +80,21 @@ docker compose down -v   # stop and delete every volume (Postgres, MinIO, Redis,
 ## First run: load some data
 
 A fresh stack starts empty. Either create a project and upload a CSV in
-**Data Catalog**, or import the sample:
+**Data Catalog**, or start from a sample (**New project → Start from a
+sample**). Four ship in [`samples/`](samples/), all public data:
 
-1. **New project → import a project file**, and pick
-   [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json).
-2. Wait for its `trips` and `zones` datasets to fetch (Data Catalog shows
-   them flip to *ready*; needs internet access).
-3. **Pipelines → taxi → Run**: quality rules (Silver), four Gold tables and
-   a fare model, about a minute for one month.
+| Sample | Data | Pipeline |
+|---|---|---|
+| World CO2 emissions | Our World in Data, every country since 1750 (56k rows) | rules split countries from regions; global trend, latest emitters, decades |
+| Gapminder: wealth and health | 142 countries, 1952-2007 | population-weighted continent and world figures |
+| Palmer penguins | 344 penguins | drops `NA` rows, types the columns, trains a species classifier (~95% accuracy) |
+| NYC Taxi | one month of yellow-cab trips (3M rows) | quality rules, four Gold tables, a fare model |
+
+1. Create the project from a sample.
+2. Wait for its datasets to fetch (Data Catalog shows them flip to *ready*;
+   needs internet access).
+3. **Pipelines → Run** its pipeline: seconds for the small samples, about a
+   minute for the taxi month.
 
 Each run streams its status and logs live. Afterwards the Home and
 Dashboards screens fill in, the SQL Editor can query every table, and
@@ -369,6 +383,31 @@ sudo netfilter-persistent save
 
 **Reaching the internals.** Use an SSH tunnel, e.g.
 `ssh -L 9101:localhost:9101 server` for the MinIO console.
+
+## Demo mode
+
+`OPENSCALE_DEMO=true` (in `.env`, or on the command line) turns an install
+into a shared, public demo. On a **fresh database** it seeds:
+
+- **Acme Analytics** with one person per role (owner, admin, editor,
+  viewer) and three projects: CO2 emissions, Gapminder, NYC Taxi;
+- **Northwind Research**, a second organization with the penguins project,
+  which only some of those people belong to, so you can see that
+  organizations are separate;
+
+and runs every project's pipeline as soon as its data has been fetched,
+so the dashboards and the model are there when people arrive. The sign-in
+screen lists the accounts; one click signs in as each. They all share
+`OPENSCALE_DEMO_PASSWORD` (default `openscale-demo`), shown on that screen.
+
+So that one visitor can't spoil it for the next, the demo turns off
+password and name changes, invitations, member changes, new organizations,
+deletes, clearing run history and container controls. Creating projects,
+datasets, queries and pipelines stays on. To reset it, start again on an
+empty database (`docker compose down -v`).
+
+The plan (who belongs where, which samples) is
+[`control-plane/internal/demo`](control-plane/internal/demo/demo.go).
 
 ## Security
 

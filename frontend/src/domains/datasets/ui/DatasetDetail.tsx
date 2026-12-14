@@ -15,6 +15,7 @@ import { formatNullShare, formatRows, formatStat, isSupportedFilename, profileWa
 import type { Dataset } from '../domain/entities';
 import { ActionButton } from './ActionButton';
 import { RulesEditor } from './RulesEditor';
+import { useIsDemo } from '@/shared/auth/useAuth';
 
 type Tab = 'columns' | 'preview' | 'profile' | 'rules';
 
@@ -30,6 +31,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
   const navigate = useNavigate();
   const { slug, can } = useCurrentProject();
   const canWrite = can('write');
+  const demo = useIsDemo();
   const addFile = useAddDatasetFile();
   const remove = useDeleteDataset();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
           <ActionButton onClick={openInSql} disabled={!ready}>
             Open in SQL
           </ActionButton>
-          {canWrite && (
+          {canWrite && !demo && (
             <ActionButton onClick={onDelete} disabled={remove.isPending} danger>
               Delete
             </ActionButton>

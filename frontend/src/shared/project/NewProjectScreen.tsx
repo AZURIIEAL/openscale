@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { useCreateProject, useImportProject } from './useProjects';
+import { useCreateFromSample, useCreateProject, useImportProject, useSamples } from './useProjects';
 import { isValidSlug, projectPath, slugify } from './rules';
 import { useAuthStatus } from '@/shared/auth/useAuth';
 import { allowed } from '@/shared/auth/rules';
@@ -15,6 +15,8 @@ export function NewProjectScreen() {
   const navigate = useNavigate();
   const create = useCreateProject();
   const importer = useImportProject();
+  const samples = useSamples();
+  const fromSample = useCreateFromSample();
   const [fileError, setFileError] = useState('');
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -67,6 +69,12 @@ export function NewProjectScreen() {
       </Panel>
     );
   }
+
+  function onSample(key: string) {
+    const overrides = name.trim() ? { name: name.trim(), slug: effectiveSlug } : {};
+    fromSample.mutate({ orgId, sample: key, ...overrides }, { onSuccess: (p) => navigate(projectPath(p.slug), { replace: true }) });
+  }
+  const sampleError = fromSample.error?.message.replace(/^\w+ \S+ failed: \d+ /, '') ?? '';
 
   const importError = fileError || (importer.error?.message.replace(/^\w+ \S+ failed: \d+ /, '') ?? '');
 
@@ -150,9 +158,49 @@ export function NewProjectScreen() {
         </div>
       </form>
 
+      {(samples.data?.length ?? 0) > 0 && (
+        <div className="flex flex-col gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
+          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            Or start from a sample
+          </span>
+          <p className="m-0 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+            Public data with quality rules, a pipeline and a dashboard ready to run. A name typed above replaces the sample’s.
+          </p>
+          {samples.data!.map((s) => (
+            <div key={s.key} className="os-well flex items-start justify-between gap-3 rounded-xl px-4 py-3">
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+                  {s.name}
+                </div>
+                <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                  {s.description}
+                </div>
+                <div className="os-font-mono mt-1 text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+                  {s.datasets} dataset{s.datasets === 1 ? '' : 's'} · {s.pipelines} pipeline{s.pipelines === 1 ? '' : 's'} · {s.queries} charts
+                </div>
+              </div>
+              <button
+                type="button"
+                className="flex-none text-[12.5px] font-semibold"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand)', whiteSpace: 'nowrap' }}
+                disabled={fromSample.isPending || !orgId}
+                onClick={() => onSample(s.key)}
+              >
+                {fromSample.isPending && fromSample.variables?.sample === s.key ? 'Creating…' : 'Use this →'}
+              </button>
+            </div>
+          ))}
+          {sampleError && (
+            <p className="m-0 text-[13px]" style={{ color: 'var(--danger)' }}>
+              {sampleError.includes('already exists') ? `${sampleError}. Type a different name above and try again.` : sampleError}
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-col gap-1 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
         <label className="flex flex-wrap items-center gap-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          <span>Or import a project file (an export, or the NYC Taxi sample in samples/nyc_taxi/project.json):</span>
+          <span>Or import a project file (an export from another install):</span>
           <input
             type="file"
             accept=".json,application/json"

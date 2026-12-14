@@ -5,7 +5,7 @@ import { Avatar } from '@/shared/design-system/Avatar';
 import { Toggle } from '@/shared/design-system/Toggle';
 import { InfrastructureIcon } from '@/shared/design-system';
 import { useThemeStore } from '@/app/theme-store';
-import { useLogout, useSession } from '@/shared/auth/useAuth';
+import { useIsDemo, useLogout, useSession } from '@/shared/auth/useAuth';
 import { roleLabel } from '@/shared/auth/rules';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 
@@ -20,9 +20,10 @@ export function AccountMenu() {
   const { user, orgs } = useSession();
   const { project } = useCurrentProject();
   const logout = useLogout();
+  const demo = useIsDemo();
   const accountName = user.name || user.email;
   const org = orgs.find((o) => o.id === project?.orgId) ?? orgs[0];
-  const accountRole = org ? `${roleLabel(project?.role ?? org.role)} · ${org.name}` : user.isInstanceAdmin ? 'Instance admin' : 'No organization';
+  const accountRole = (demo ? 'Demo · ' : '') + (org ? `${roleLabel(project?.role ?? org.role)} · ${org.name}` : user.isInstanceAdmin ? 'Instance admin' : 'No organization');
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const themeOverride = useThemeStore((s) => s.themeOverride);

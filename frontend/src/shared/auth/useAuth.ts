@@ -62,6 +62,11 @@ export function useLogout() {
   return useMutation({ mutationFn: authGateway.logout, onSettled: () => adopt(null) });
 }
 
+/** True on a shared demo install, where some actions are turned off. */
+export function useIsDemo(): boolean {
+  return Boolean(useAuthStatus().data?.demo);
+}
+
 /** The org a screen acts in: the current project's, else the first. */
 export function useOrg(orgRef?: string): Org | undefined {
   const { data } = useAuthStatus();

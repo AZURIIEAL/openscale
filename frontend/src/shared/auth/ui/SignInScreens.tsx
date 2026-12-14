@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { useLogin, useSetup } from '../useAuth';
-import { apiErrorMessage, passwordProblem } from '../rules';
+import { useAuthStatus, useLogin, useSetup } from '../useAuth';
+import { ROLE_HINTS, apiErrorMessage, passwordProblem, roleLabel } from '../rules';
+import type { DemoInfo } from '../entities';
 import { AuthFrame, Field, FormError } from './AuthFrame';
 
 /** First run: the person installing OpenScale creates the first account,
@@ -73,12 +74,17 @@ export function SetupScreen() {
 
 export function LoginScreen() {
   const login = useLogin();
+  const demo = useAuthStatus().data?.demo;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     login.mutate({ email: email.trim(), password });
+  }
+
+  if (demo) {
+    return <DemoPicker demo={demo} />;
   }
 
   return (
@@ -95,6 +101,48 @@ export function LoginScreen() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </RunButton>
       </form>
+    </AuthFrame>
+  );
+}
+
+/** The demo's sign-in: one click per role. */
+function DemoPicker({ demo }: { demo: DemoInfo }) {
+  const login = useLogin();
+  const pending = login.isPending ? login.variables?.email : undefined;
+  return (
+    <AuthFrame
+      eyebrow="Live demo"
+      title="Try OpenScale as anyone"
+      intro="Each person has a different role, so each sees different projects and can do different things. Sign out from the account menu to switch."
+    >
+      <div className="flex flex-col gap-2">
+        {demo.accounts.map((a) => (
+          <button
+            key={a.email}
+            type="button"
+            disabled={login.isPending}
+            onClick={() => login.mutate({ email: a.email, password: demo.password })}
+            className="os-well flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left"
+            style={{ border: 'none', cursor: login.isPending ? 'default' : 'pointer', background: 'transparent' }}
+          >
+            <span className="min-w-0">
+              <span className="block text-[14px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+                {a.name} <span style={{ color: 'var(--brand)' }}>· {roleLabel(a.role)}</span>
+              </span>
+              <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                {a.org} — {ROLE_HINTS[a.role]}
+              </span>
+            </span>
+            <span className="flex-none text-[12px] font-semibold" style={{ color: 'var(--text-subtle)', whiteSpace: 'nowrap' }}>
+              {pending === a.email ? 'Signing in…' : 'Sign in →'}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="m-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+        Or sign in by hand: any address above, password <code className="os-font-mono">{demo.password}</code>.
+      </p>
+      <FormError message={login.isError ? apiErrorMessage(login.error) : ''} />
     </AuthFrame>
   );
 }

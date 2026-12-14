@@ -18,6 +18,16 @@ export interface Project {
   archivedAt?: string;
 }
 
+/** A shipped sample project (the repository's samples/). */
+export interface Sample {
+  key: string;
+  name: string;
+  description: string;
+  datasets: number;
+  pipelines: number;
+  queries: number;
+}
+
 export interface CreateProjectInput {
   /** The organization it goes into. */
   orgId: string;

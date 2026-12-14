@@ -30,6 +30,21 @@ export interface AuthStatus {
   orgs: Org[];
   /** Whether instance admins may start/stop containers on this install. */
   infraControls: boolean;
+  /** Set on a shared demo install: the accounts to try and their password. */
+  demo?: DemoInfo;
+}
+
+export interface DemoAccount {
+  email: string;
+  name: string;
+  role: Role;
+  /** Where the role applies, e.g. "Acme Analytics (+1 more)". */
+  org: string;
+}
+
+export interface DemoInfo {
+  accounts: DemoAccount[];
+  password: string;
 }
 
 export interface Member {
