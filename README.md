@@ -351,9 +351,24 @@ and the stack wants about 8 GB of RAM, or more for big Spark jobs):
 
 ```bash
 git clone https://github.com/AZURIIEAL/openscale.git && cd openscale
-cp .env.example .env        # set GRAFANA_ADMIN_PASSWORD and JUPYTER_TOKEN (and OPENSCALE_SITE, below)
-docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d --build
+scripts/install.sh          # or: scripts/install.sh --site openscale.example.com
 ```
+
+The installer writes `.env` with a fresh random password for Postgres,
+MinIO's root account, each service's own MinIO user, Grafana's admin and
+Jupyter, then builds and starts the stack and waits for it. It never
+replaces a value already in `.env`, and an install whose Postgres data
+already exists keeps its old database password. `.env` also sets
+`COMPOSE_FILE`, so plain `docker compose ...` commands use the deploy files.
+Keep `.env` private and back it up with the data. (By hand: copy
+`.env.example` to `.env`, fill in every secret, and run
+`docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d --build`;
+the deploy files refuse to start without them.)
+
+**Each service has its own MinIO user** (`minio/init.sh`), limited to the
+lake bucket: the control-plane and the worker can write it, the query engine,
+which runs people's SQL, can only read it. Only setup and backups use the
+root account. `scripts/test-lake-users.sh` checks this on a running stack.
 
 Then open `http://<server IP>/` **straight away**: the first visitor creates
 the first account, which owns the first organization and administers the
@@ -380,7 +395,7 @@ sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT
 sudo netfilter-persistent save
 ```
 
-**Updating:** `git pull`, then run the same `up -d --build` command.
+**Updating:** `scripts/backup.sh`, `git pull`, then `scripts/install.sh` again.
 
 **Reaching the internals.** Use an SSH tunnel, e.g.
 `ssh -L 9101:localhost:9101 server` for the MinIO console.
