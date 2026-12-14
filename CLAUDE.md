@@ -23,7 +23,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | Phase | Status |
 | --- | --- |
 | A Finish generic: 4e-2, scope the last global routes | **done** |
-| B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | pending |
+| B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | pending |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | pending |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
@@ -32,6 +32,9 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
 
 ### Known follow-ups
+- Appearance settings are one row for the whole install; any signed-in user can change them.
+- In local dev (Vite proxy) the embedded tools aren't behind forward auth; only the deploy gateway is.
+- No email: invitations and reset links are shown to the admin to pass on.
 - CSV type review (Phase 2's second slice) is not built: inferred types are used as-is.
 - The query engine and worker use the shared MinIO root credentials; give each a scoped
   user (Phase D).
@@ -90,9 +93,18 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase B (identity). Global routes left on purpose: `/api/system-health`, `/api/services/*`,
-`/api/container-stats` (install admin, Owner-only in B), `/api/appearance-settings` (per user in B),
-`/api/jobs/catalog` (same for every project).
+Phase C (demo): a seeded demo org, one user per role, 3-4 sample projects, a demo mode.
+
+## Identity (Phase B)
+- `internal/auth` is pure: roles (owner > admin > editor > viewer, per organization, applying to all
+  its projects), `Allowed(role, action)`, `CanChangeMember`, argon2id, tokens (stored as sha256).
+- Every `/api` route but `/api/auth/*` sits behind `requireUser`; `ProjectsHandler.Middleware` 404s
+  non-members and puts the role in the context; routes add `require(auth.ActWrite)` etc. A new
+  project route must state its role the same way. The frontend mirrors the rules in
+  `shared/auth/rules.ts` and hides controls via `useCanWrite()`; the server is what enforces.
+- The first account (setup) is the instance admin: Jupyter and container controls.
+- Still global on purpose: `/api/system-health`, `/api/container-stats`, `/api/jobs/catalog`,
+  `/api/appearance-settings` (one row for the install; per-user is a follow-up).
 
 ## Conventions
 - Commit messages: imperative subject, body says *why*. One commit per slice, straight to `main`

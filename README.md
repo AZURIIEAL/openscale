@@ -93,8 +93,8 @@ use OpenScale, see [Deploying](#deploying), not these ports.
 
 | Service | URL / address | Login |
 |---|---|---|
-| **OpenScale console** | http://localhost:5173 | none |
-| Control-plane API | http://localhost:8080 (`/healthz`, `/metrics`, `/api/*`) | none |
+| **OpenScale console** | http://localhost:5173 | your OpenScale account (the first visit creates it) |
+| Control-plane API | http://localhost:8080 (`/healthz`, `/metrics`, `/api/*`) | session cookie or `Authorization: Bearer osk_…` API token |
 | Grafana | http://localhost:3000/grafana/ | `admin` / `admin`; anonymous users can view |
 | Prometheus | http://localhost:9090/prometheus/ | none |
 | MinIO console | http://localhost:9101 | `minioadmin` / `minioadmin` |
@@ -141,8 +141,7 @@ embedded real service, not mock data. The caveats are the real limits.
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
 
 **Not built yet:** branching pipelines and schedules,
-scheduling, the assistant,
-and auth. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+the assistant, single sign-on. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
 
 ## Architecture
 
@@ -232,7 +231,7 @@ scripts/         Helper scripts (build-images.sh)
 ideas/           Vision, roadmap, and tech-stack decision records
 etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
 docs/            README assets
-gateway/         Caddy config + image for deployments: the built console, every UI under one origin, one password
+gateway/         Caddy config + image for deployments: the built console, every UI under one origin, forward auth for the tools
 docker-compose.yml          The whole stack as one "openscale" compose project
 docker-compose.deploy.yml   Layered on top to deploy: adds the gateway, keeps every other port on 127.0.0.1
 ```
@@ -325,7 +324,9 @@ listening on the network:
 - it puts the API, MLflow, Jupyter, Grafana and Prometheus under the same
   address (`/api`, `/mlflow/`, `/jupyter/`, `/grafana/`, `/prometheus/`), so
   every screen and link works on any domain or IP;
-- it asks for one shared user name and password before anything loads.
+- it lets people into MLflow, Grafana and Prometheus only when they are
+  signed in to OpenScale, and into Jupyter only when they administer the
+  install (it asks the control-plane, `/api/auth/check`, on every request).
 
 Every other service's port is bound to `127.0.0.1`, so Postgres, Redis,
 MinIO and the rest are reachable only from the server itself.
@@ -335,12 +336,14 @@ and the stack wants about 8 GB of RAM, or more for big Spark jobs):
 
 ```bash
 git clone https://github.com/AZURIIEAL/openscale.git && cd openscale
-cp .env.example .env        # set OPENSCALE_PASSWORD (and OPENSCALE_SITE, below)
+cp .env.example .env        # set GRAFANA_ADMIN_PASSWORD and JUPYTER_TOKEN (and OPENSCALE_SITE, below)
 docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d --build
 ```
 
-Then open `http://<server IP>/` and sign in as `openscale` with your
-password. Anyone you give the password to can use it.
+Then open `http://<server IP>/` **straight away**: the first visitor creates
+the first account, which owns the first organization and administers the
+install. Invite everyone else from **Members**; each invitation is a link
+you send yourself (OpenScale sends no email).
 
 **A domain.** Two ways, set by `OPENSCALE_SITE` in `.env`:
 
@@ -369,23 +372,38 @@ sudo netfilter-persistent save
 
 ## Security
 
-OpenScale has **no accounts** yet (Phase 9). Locally, it assumes the only
-person who can reach it is the one running it. The console can start and
-stop containers (it mounts the Docker socket), wipe the lake, and run code
-through Jupyter, and every bundled service uses a default password.
+**Accounts.** Everyone signs in with their own account. An install holds
+organizations; each person is a member of one or more with a role that
+applies to every project in it:
 
-So everyone who can get past the deploy gateway's password can do all of
-that. Share the password only with people you'd trust with a shell on the
-server. Also:
+| Role | Can |
+|---|---|
+| Viewer | browse projects, run read-only SQL, see dashboards |
+| Editor | also add data, edit rules, queries and pipelines, run jobs |
+| Admin | also archive projects, invite people, change roles, make reset links |
+| Owner | also everything about the organization; admins can't touch owners |
 
-1. Pick a long `OPENSCALE_PASSWORD`. It also becomes Grafana's admin
-   password on a fresh install.
-2. Use HTTPS (Cloudflare or `OPENSCALE_SITE`); Basic auth over plain HTTP
-   sends the password readable to anyone on the path.
-3. Don't publish the infrastructure ports (5432, 6379, 9000, 29092, …) to
+People outside an organization can't tell its projects exist. The first
+account also **administers the install**: it alone can open Jupyter (a shell
+next to every project's data) and start or stop containers.
+
+Passwords are hashed with argon2id; sessions, API tokens and invitation and
+reset links are random and stored only as hashes. Sign-ins are rate
+limited, cross-site writes are refused, and each organization has an audit
+log (Members screen).
+
+**Still to do for a hardened install** (Phase D): the query engine and
+worker share MinIO's root credentials, and the bundled services use default
+passwords on the internal network. So:
+
+1. Use HTTPS (Cloudflare or `OPENSCALE_SITE`) and set
+   `OPENSCALE_COOKIE_SECURE=true`.
+2. Don't publish the infrastructure ports (5432, 6379, 9000, 29092, …) to
    the internet. The deploy file keeps them on `127.0.0.1`.
-4. Change the default Postgres, MinIO and Jupyter credentials if anything
-   other than this stack can reach those services.
+3. Change the default Postgres and MinIO credentials if anything other than
+   this stack can reach those services.
+4. Set `OPENSCALE_INFRA_CONTROLS=false` if someone else operates the
+   containers.
 
 ## Design principles
 

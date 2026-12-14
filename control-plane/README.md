@@ -37,6 +37,7 @@ the binary and applied automatically on startup.
 cmd/server/          main: wires config, clients, hubs and the router; graceful shutdown
 internal/
   api/               HTTP handlers + router.go (every route lives here). Thin: decode, call, encode
+  auth/              Identity domain: roles and what they allow, passwords (argon2id), tokens, origin check, login limiter (pure, tested)
   config/            Env-var config (caarlos0/env)
   db/                The only pgx user: projects, datasets, job_runs, pipelines, saved queries, home stats, settings, migrations
   docker/            The only Docker SDK user: container inspect/stats/start/stop/restart
@@ -64,6 +65,34 @@ its SDK. Handlers and domain packages work with plain structs from
 Every route is registered in
 [`internal/api/router.go`](internal/api/router.go).
 
+**Who may call what.** Everything under `/api` except `/api/auth/*` needs a
+session cookie (`openscale_session`, from sign-in) or an API token
+(`Authorization: Bearer osk_…`, made on the Account screen). Project routes
+also need membership in the project's organization, else `404`; each states
+the least role it needs: reads are open to viewers, changes need an editor,
+`PATCH`/`DELETE` of the project an admin. Cookie-borne writes must come from
+this origin or `FRONTEND_ORIGIN`. Container actions need an instance admin
+and `OPENSCALE_INFRA_CONTROLS=true`.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/auth/status` | `{setupRequired, user, orgs[{id,slug,name,role}], infraControls}` |
+| POST | `/api/auth/setup` | First run only (`409` after): `{email, name, password, orgName}` creates the instance admin, owner of the first organization, and signs in |
+| POST | `/api/auth/login` · `/api/auth/logout` | `{email, password}`; 5 failures per address and email in 15 minutes answer `429` |
+| PATCH | `/api/auth/me` · POST `/api/auth/password` | Rename; change password (ends the user's other sessions) |
+| GET/POST/DELETE | `/api/auth/tokens[/{id}]` | The caller's API tokens; the token itself is returned once |
+| GET · POST | `/api/auth/invitations/{token}[/accept]` | See an invitation; accept it (signed in as the invited address, or `{name, password}` to create the account) |
+| POST | `/api/auth/password-resets/{token}` | `{password}` from a reset link; signs the user out everywhere |
+| GET | `/api/auth/check?resource=jupyter\|mlflow\|grafana\|prometheus` | The gateway's forward-auth probe: `200`, `401` (sign in) or `403` (Jupyter is instance-admin only) |
+| GET/POST | `/api/orgs` | The caller's organizations; create one (instance admins, or anyone with `OPENSCALE_ALLOW_ORG_CREATION`) |
+| GET | `/api/orgs/{o}/members` | Members and roles |
+| PATCH/DELETE | `/api/orgs/{o}/members/{userId}` | Change a role / remove (admins; never an owner unless you are one; the last owner stays). Anyone may remove themselves |
+| POST | `/api/orgs/{o}/members/{userId}/password-reset` | A one-time reset link (24 h) |
+| GET/POST/DELETE | `/api/orgs/{o}/invitations[/{id}]` | Pending invitations; `{email, role}` returns the link token (7 days) |
+| GET | `/api/orgs/{o}/audit` | The organization's audit log, newest first |
+
+Project and other routes:
+
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/healthz` | Liveness, returns `ok` |
@@ -71,8 +100,8 @@ Every route is registered in
 | GET | `/api/system-health` | Status of the nine watched containers |
 | POST | `/api/services/{id}/start` · `/stop` · `/restart` | Container control (IDs: `minio`, `kafka`, `postgres`, `redis`, `prometheus`, `grafana`, `worker`, `jupyter`, `mlflow`) |
 | GET | `/api/container-stats` | Per-container CPU/memory plus host totals |
-| GET / POST | `/api/projects` | List projects · create one (`{"name", "slug"?, "description"?}`, slug derived from the name when omitted) |
-| POST | `/api/projects/import` | Create a project from a project file (`internal/bundle`, format `openscale/project@1`): its URL datasets (with rules, each fetch queued) and pipelines, in one transaction. `400` names the bad part, `409` if the slug is taken |
+| GET / POST | `/api/projects` | The caller's projects across their organizations, each with `orgId`, `orgName` and `role` · create one (`{"orgId", "name", "slug"?, "description"?}`; editors and up; `orgId` may be left out by members of one organization) |
+| POST | `/api/projects/import?orgId=` | Create a project in that organization from a project file (`internal/bundle`, format `openscale/project@1`): its URL datasets (with rules, each fetch queued) and pipelines, in one transaction. `400` names the bad part, `409` if the slug is taken |
 | GET | `/api/projects/{p}/export` | The project as a project file (attachment `{slug}.json`) |
 | GET / PATCH / DELETE | `/api/projects/{p}` | One project · rename/describe/`aiSettings` · archive (runs are kept). `{p}` is the id **or the slug** everywhere below |
 | GET | `/api/jobs/catalog` | Every job type the worker publishes: label, description, stage, `listed`, `requiresFeature`, `paramsSchema` |

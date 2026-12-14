@@ -1,14 +1,19 @@
 # Deploying OpenScale where other people can reach it (a cloud VM, a home
 # server). Layer this on top of the main file:
 #
-#   cp .env.example .env        # then set OPENSCALE_PASSWORD
+#   cp .env.example .env        # then set GRAFANA_ADMIN_PASSWORD and JUPYTER_TOKEN
 #   docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d --build
+#
+# Then open the site: the first visitor is asked to create the first
+# account, which administers the install. Do that straight away.
 #
 # What changes from local development:
 # - `gateway` (Caddy) is the only service listening on the network: port 80,
 #   or 80 + 443 with automatic HTTPS when OPENSCALE_SITE is a domain. It
 #   serves a production build of the frontend and proxies the API, MLflow,
-#   Jupyter, Grafana and Prometheus under one origin, behind one password.
+#   Jupyter, Grafana and Prometheus under one origin. OpenScale accounts
+#   guard all of it: the API checks the session itself, and the gateway asks
+#   the control-plane before letting anyone into the embedded tools.
 # - Every other published port is bound to 127.0.0.1, so Postgres, Redis,
 #   MinIO, Kafka and the raw service ports are reachable only from the
 #   machine itself (or through an SSH tunnel), never from the internet.
@@ -29,8 +34,7 @@ services:
       - "443:443/udp"
     environment:
       OPENSCALE_SITE: ${OPENSCALE_SITE:-:80}
-      OPENSCALE_USER: ${OPENSCALE_USER:-openscale}
-      OPENSCALE_PASSWORD: ${OPENSCALE_PASSWORD:?set OPENSCALE_PASSWORD in .env}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?set JUPYTER_TOKEN in .env}
     volumes:
       # Let's Encrypt certificates and account keys, kept across restarts.
       - gateway-data:/data
@@ -62,13 +66,25 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       # Only takes effect when Grafana's database is first created.
-      GF_SECURITY_ADMIN_PASSWORD: ${OPENSCALE_PASSWORD}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
   control-plane:
     ports: !override
       - "127.0.0.1:8080:8080"
+    environment:
+      # Session cookies only travel over HTTPS when the site has a domain
+      # (Caddy's automatic HTTPS) or sits behind a TLS proxy.
+      OPENSCALE_COOKIE_SECURE: ${OPENSCALE_COOKIE_SECURE:-false}
+      OPENSCALE_SESSION_TTL: ${OPENSCALE_SESSION_TTL:-336h}
+      # false on hosted installs, where the operator runs the containers.
+      OPENSCALE_INFRA_CONTROLS: ${OPENSCALE_INFRA_CONTROLS:-true}
+      OPENSCALE_ALLOW_ORG_CREATION: ${OPENSCALE_ALLOW_ORG_CREATION:-false}
   jupyter:
     ports: !override
       - "127.0.0.1:8888:8888"
+    environment:
+      # The gateway already limits Jupyter to instance admins; the token is
+      # a second lock for anyone on the machine itself.
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?set JUPYTER_TOKEN in .env}
   mlflow:
     ports: !override
       - "127.0.0.1:5000:5000"

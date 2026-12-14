@@ -8,29 +8,36 @@
 #   /mlflow/      MLflow UI          /jupyter/     JupyterLab
 #   /grafana/     Grafana            /prometheus/  Prometheus
 #
-# Everything sits behind one password (OPENSCALE_USER / OPENSCALE_PASSWORD,
-# hashed by entrypoint.sh) until Phase 9 adds real accounts: the app has
-# no login of its own, and Jupyter alone is a shell on the server.
+# The app has its own accounts: the control-plane answers 401 to anyone not
+# signed in. The embedded tools have none, so each asks the control-plane
+# first (forward_auth to /api/auth/check): any signed-in user may open
+# MLflow, Grafana and Prometheus; only instance admins may open Jupyter,
+# which is a shell on the server.
 {
 	admin off
+}
+
+# (openscale_check <resource>) lets a request through only when the
+# browser's session may open that resource. Not signed in: back to the
+# app, which shows the sign-in screen.
+(openscale_check) {
+	forward_auth control-plane:8080 {
+		uri /api/auth/check?resource={args[0]}
+		@signin status 401
+		handle_response @signin {
+			redir * / 302
+		}
+	}
 }
 
 # ":80" serves plain HTTP on any host name or IP (put Cloudflare or another
 # TLS proxy in front). A domain such as openscale.example.com makes Caddy
 # fetch and renew a Let's Encrypt certificate and serve HTTPS on 443.
 {$OPENSCALE_SITE::80} {
-	basic_auth {
-		{$OPENSCALE_USER:openscale} {$OPENSCALE_PASSWORD_HASH}
-	}
 	encode zstd gzip
 
-	# header_up -Authorization: the gateway's Basic credentials are for the
-	# gateway only. Grafana in particular would try them as a Grafana login
-	# and answer 401.
 	handle /api/* {
-		reverse_proxy control-plane:8080 {
-			header_up -Authorization
-		}
+		reverse_proxy control-plane:8080
 	}
 
 	# MLflow serves its UI with relative links, so it can live under a
@@ -38,9 +45,9 @@
 	# local Host headers.
 	redir /mlflow /mlflow/
 	handle_path /mlflow/* {
+		import openscale_check mlflow
 		reverse_proxy mlflow:5000 {
 			header_up Host localhost:5000
-			header_up -Authorization
 		}
 	}
 
@@ -48,21 +55,22 @@
 	# prefixes themselves (docker-compose.yml), so paths pass through as-is.
 	redir /jupyter /jupyter/
 	handle /jupyter/* {
+		import openscale_check jupyter
+		# Jupyter's own token, added here so it never reaches the browser
+		# bundle; the check above already limits this to instance admins.
 		reverse_proxy jupyter:8888 {
-			header_up -Authorization
+			header_up Authorization "token {$JUPYTER_TOKEN}"
 		}
 	}
 	redir /grafana /grafana/
 	handle /grafana/* {
-		reverse_proxy grafana:3000 {
-			header_up -Authorization
-		}
+		import openscale_check grafana
+		reverse_proxy grafana:3000
 	}
 	redir /prometheus /prometheus/
 	handle /prometheus/* {
-		reverse_proxy prometheus:9090 {
-			header_up -Authorization
-		}
+		import openscale_check prometheus
+		reverse_proxy prometheus:9090
 	}
 
 	handle {
