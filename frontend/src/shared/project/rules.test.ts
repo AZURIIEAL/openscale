@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Project } from './entities';
-import { hasFeature, isValidSlug, parseProjectPath, pickDefaultProject, projectApiPath, projectPath, slugify } from './rules';
+import { aiAccessAllowed, hasFeature, isValidSlug, parseProjectPath, pickDefaultProject, projectApiPath, projectPath, slugify, withAiAccess } from './rules';
 
 const project = (slug: string, features: Record<string, boolean> = {}): Project => ({
   id: `id-${slug}`,
@@ -103,5 +103,18 @@ describe('slugify / isValidSlug', () => {
     for (const bad of ['', '-lead', 'trail-', 'Upper', 'has space', 'under_score', 'double--hyphen', 'x'.repeat(49)]) {
       expect(isValidSlug(bad)).toBe(false);
     }
+  });
+});
+
+describe('AI access', () => {
+  const base = { aiSettings: {} } as unknown as Project;
+  it('is on unless a project turned it off', () => {
+    expect(aiAccessAllowed(base)).toBe(true);
+    expect(aiAccessAllowed({ ...base, aiSettings: { access: 'none' } })).toBe(false);
+    expect(aiAccessAllowed({ ...base, aiSettings: { access: 'read' } })).toBe(true);
+  });
+  it('switches it without losing other settings', () => {
+    expect(withAiAccess({ model: 'x' }, false)).toEqual({ model: 'x', access: 'none' });
+    expect(withAiAccess({ model: 'x', access: 'none' }, true)).toEqual({ model: 'x', access: 'read' });
   });
 });

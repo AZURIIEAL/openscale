@@ -6,6 +6,7 @@ import { GaugeRow } from './GaugeRow';
 import { StatsRow } from './StatsRow';
 import { RecentRunsTable } from './RecentRunsTable';
 import { ContainerImageTable } from './ContainerImageTable';
+import { AiAccessPanel } from '@/shared/project/AiAccessPanel';
 
 /**
  * Composition root for the Home screen: pulls system-health's read-model
@@ -34,6 +35,7 @@ export function HomeScreen() {
       <HealthStrip />
       {liveStats ? <ContainerImageTable containers={liveStats.containers} /> : null}
       <RecentRunsTable runs={data.recentRuns} />
+      <AiAccessPanel />
     </div>
   );
 }

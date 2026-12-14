@@ -84,6 +84,9 @@ func NewRouter(d Deps) http.Handler {
 	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
 	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)
+	// The MCP tools call this same router as the caller, so they need it.
+	var self http.Handler = r
+	mcpHandler := newMCPHandler(func() http.Handler { return self })
 
 	write := require(auth.ActWrite)
 	admin := require(auth.ActAdminProject)
@@ -129,6 +132,9 @@ func NewRouter(d Deps) http.Handler {
 				r.Post("/services/{id}/stop", actionHandler.Stop)
 				r.Post("/services/{id}/restart", actionHandler.Restart)
 			})
+
+			// Read-only tools for AI assistants, as the token's owner.
+			r.Handle("/mcp", mcpHandler)
 
 			r.Get("/appearance-settings", appearanceHandler.Get)
 			r.Put("/appearance-settings", appearanceHandler.Update)

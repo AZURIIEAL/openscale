@@ -130,6 +130,7 @@ Project and other routes:
 | GET | `/api/projects/{p}/query/catalog` | The project's ready datasets as `{schema:"main", table, columns}` |
 | GET | `/api/projects/{p}/streaming/topics` | The project's Kafka topics (`{slug}.*`, written by `stream_dataset`), `{topics, brokerReachable}` |
 | GET | `/api/projects/{p}/streaming/ws?topic=` | WebSocket: a live tail of one of the project's topics from now on (`streaming.Client.Tail`): `{"type":"message","offset","value"}` per message, `{"type":"window","count","messagesPerSecond"}` every 2 s. `400` for a topic outside the project |
+| POST | `/api/mcp` | MCP server (streamable HTTP, JSON answers, no sessions) for AI assistants, as the caller: read-only tools `list_projects`, `project_overview`, `list_datasets`, `describe_dataset`, `run_query` (200 rows max), `list_saved_queries`, `list_pipelines`, `recent_runs`. Each tool is a request to this API with the caller's credentials. Projects whose `aiSettings.access` is `"none"` are hidden |
 | GET / PUT | `/api/appearance-settings` | The caller's own theme and UI settings (`themeOverride`, `visualMode`, `accentId`, `chartStyle`, `shadowScale`, `uiScale`); the install's default until they choose. Any role; 400 for values out of range |
 
 Every route under `/api/projects/{p}` goes through

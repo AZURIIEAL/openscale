@@ -26,7 +26,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | **done** (schedules, backups, scoped MinIO users, installer, pinned images, per-user appearance) |
-| E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | pending |
+| E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | in progress (MCP read-only tools done) |
 | F Hosted: one stack per customer, billing, SSO | pending |
 
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
@@ -89,7 +89,11 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase D (hardening + self-host packaging) is done; next is Phase E (AI acting as a user).
+Phase E (AI acting as a user). Done: the MCP server at `/api/mcp` (`internal/mcp` is the pure protocol;
+`api/mcp_handler.go` holds the tools). Each tool is an in-process request to the router with the caller's own
+credentials, so permissions are never duplicated; `aiSettings.access = "none"` hides a project. Next:
+suggestions (an agent proposes a change, a person with the right role applies it), then the in-app assistant.
+
 Phase D:
 - Schedules: `pipelines.schedule` is cron in UTC (`internal/schedule`); the orchestrator claims due rows
   with `ClaimDuePipelines` (SKIP LOCKED).

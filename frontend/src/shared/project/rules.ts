@@ -54,3 +54,14 @@ export function slugify(name: string): string {
 export function isValidSlug(slug: string): boolean {
   return slug.length > 0 && slug.length <= 48 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(slug) && !slug.includes('--');
 }
+
+/** Whether AI assistants (the MCP endpoint) may read this project. On
+ * unless a project admin set aiSettings.access to "none". */
+export function aiAccessAllowed(project: Pick<Project, 'aiSettings'> | undefined): boolean {
+  return project?.aiSettings?.access !== 'none';
+}
+
+/** The project's aiSettings with AI access switched, other keys kept. */
+export function withAiAccess(aiSettings: Record<string, unknown>, allowed: boolean): Record<string, unknown> {
+  return { ...aiSettings, access: allowed ? 'read' : 'none' };
+}

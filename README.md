@@ -31,6 +31,7 @@ generic jobs.
 - [Deploying](#deploying)
 - [Demo mode](#demo-mode)
 - [Backups](#backups)
+- [AI assistants (MCP)](#ai-assistants-mcp)
 - [Security](#security)
 - [Design principles](#design-principles)
 
@@ -447,6 +448,27 @@ restores into a newer one: the control-plane migrates it on start. Deployed
 installs run both with `COMPOSE_FILE=docker-compose.yml:docker-compose.deploy.yml`.
 
 `scripts/test-backup.sh` checks the round trip on a dev stack.
+
+## AI assistants (MCP)
+
+OpenScale is an MCP server at `/api/mcp` on its own address, so Claude (or
+any MCP client) can explore your data. It acts as the person whose API token
+it carries: it sees only their projects, with their role, and its tools only
+read: `list_projects`, `project_overview`, `list_datasets`,
+`describe_dataset`, `run_query` (one read-only DuckDB statement, at most 200
+rows back), `list_saved_queries`, `list_pipelines` and `recent_runs`.
+
+Create a token under **Account**, which also shows the setup, e.g. for
+Claude Code:
+
+```bash
+claude mcp add --transport http openscale https://openscale.example.com/api/mcp \
+  --header "Authorization: Bearer osk_..."
+```
+
+A project admin can keep a project out of every assistant's reach with the
+switch on its **Home** screen (`aiSettings.access = "none"`). Revoking the
+token cuts the assistant off.
 
 ## Security
 

@@ -8,6 +8,7 @@ import { AUTH_STATUS_KEY, useIsDemo, useSession } from '../useAuth';
 import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
 import { Field, FormError } from './AuthFrame';
 import { formatDate, inputClass, inputStyle } from './formStyles';
+import { mcpSetup } from '../mcp';
 
 const TOKENS_KEY = ['auth', 'tokens'] as const;
 
@@ -29,10 +30,13 @@ export function SectionTitle({ eyebrow, title, intro }: { eyebrow: string; title
   );
 }
 
-/** /account -- the signed-in user's profile, password and API tokens. */
+/** /account -- the signed-in user's profile, password, API tokens and how
+ * to connect an AI assistant. */
 export function AccountScreen() {
   const { user, orgs } = useSession();
   const demo = useIsDemo();
+  // A token just created: shown once, and filled into the assistant setup.
+  const [newToken, setNewToken] = useState('');
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       {demo ? (
@@ -54,7 +58,8 @@ export function AccountScreen() {
         </ul>
       </Panel>
       {!demo && <PasswordPanel />}
-      <TokensPanel />
+      <TokensPanel shown={newToken} onCreated={setNewToken} />
+      <AssistantPanel token={newToken} />
     </div>
   );
 }
@@ -134,17 +139,16 @@ function PasswordPanel() {
   );
 }
 
-function TokensPanel() {
+function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: string) => void }) {
   const queryClient = useQueryClient();
   const tokens = useQuery({ queryKey: TOKENS_KEY, queryFn: authGateway.listTokens });
   const [name, setName] = useState('');
   const [days, setDays] = useState(90);
-  const [shown, setShown] = useState('');
   const refresh = () => queryClient.invalidateQueries({ queryKey: TOKENS_KEY });
   const create = useMutation({
     mutationFn: () => authGateway.createToken(name.trim(), days),
     onSuccess: (t) => {
-      setShown(t.token);
+      onCreated(t.token);
       setName('');
       void refresh();
     },
@@ -245,5 +249,42 @@ function TokensPanel() {
         </tbody>
       </table>
     </Panel>
+  );
+}
+
+function AssistantPanel({ token }: { token: string }) {
+  const setup = mcpSetup(window.location.origin, token);
+  return (
+    <Panel className="flex flex-col gap-3 p-6">
+      <SectionTitle
+        eyebrow="AI"
+        title="Connect an AI assistant"
+        intro="Claude and other MCP clients can read your projects through OpenScale’s MCP server, as you: only what your roles allow, never a change. Create a token above, then add the server."
+      />
+      <CopyBlock label="Server URL" text={setup.url} />
+      <CopyBlock label="Claude Code" text={setup.claudeCode} />
+      <CopyBlock label="Other clients (mcpServers JSON)" text={setup.json} />
+      <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+        Project admins can keep a project out of reach from its Home screen. Revoking the token cuts the assistant off.
+      </span>
+    </Panel>
+  );
+}
+
+function CopyBlock({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+        {label}
+      </span>
+      <div className="os-well flex items-start gap-2 rounded-lg p-3">
+        <pre className="os-font-mono m-0 min-w-0 flex-1 whitespace-pre-wrap break-all text-[12px]" style={{ color: 'var(--text-heading)' }}>
+          {text}
+        </pre>
+        <button type="button" className="os-icon-btn" aria-label={`Copy ${label}`} onClick={() => void navigator.clipboard?.writeText(text)}>
+          <Copy size={14} />
+        </button>
+      </div>
+    </div>
   );
 }
