@@ -90,7 +90,9 @@ def sql(query: str):
     result = json.loads(_request("query", body={"sql": query}))
     if result.get("error"):
         raise OpenScaleError(result["error"])
-    names = [c["name"] for c in result.get("columns") or []]
+    # The project query route names columns as plain strings; tolerate
+    # {"name": ...} objects too, which other query results use.
+    names = [c["name"] if isinstance(c, dict) else c for c in result.get("columns") or []]
     df = pd.DataFrame(result.get("rows") or [], columns=names)
     if result.get("truncated"):
         warnings.warn(

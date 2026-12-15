@@ -73,7 +73,8 @@ class FakeControlPlane(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if body["sql"].startswith("bad"):
             return self.reply(200, {"error": "Parser Error: syntax error at or near \"bad\""})
-        self.reply(200, {"columns": [{"name": "n", "type": "BIGINT"}, {"name": "s", "type": "VARCHAR"}],
+        # The real shape: /api/projects/{p}/query names its columns as plain strings.
+        self.reply(200, {"columns": ["n", "s"],
                          "rows": [[1, "a"], [2, "b"]], "rowCount": 2, "truncated": body["sql"].endswith("big")})
 
 
