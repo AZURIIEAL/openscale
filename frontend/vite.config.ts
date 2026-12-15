@@ -41,7 +41,13 @@ export default defineConfig({
         headers: { host: 'localhost:5000' },
       },
       // These three serve from their prefix themselves (docker-compose.yml).
-      '/jupyter': { target: upstream('jupyter', 8888), ws: true },
+      // Jupyter's token is added here, as the deploy gateway does, so it
+      // never reaches the browser (the notebook editor calls /jupyter/api).
+      '/jupyter': {
+        target: upstream('jupyter', 8888),
+        ws: true,
+        headers: { Authorization: `token ${process.env.JUPYTER_TOKEN ?? 'openscale-dev'}` },
+      },
       '/grafana': { target: upstream('grafana', 3000), ws: true },
       '/prometheus': { target: upstream('prometheus', 9090) },
     },

@@ -12,9 +12,9 @@ interface QueryEditorProps {
 }
 
 /**
- * Plain <textarea>, not a code-editor library (Monaco/CodeMirror) -- this
- * app hand-rolls every component and a full editor library would be the
- * only third-party UI dependency in the codebase for one screen.
+ * Plain <textarea>. The notebook editor uses CodeMirror
+ * (domains/notebooks/ui/CodeEditor.tsx), which this could switch to for
+ * highlighting and indentation.
  */
 export function QueryEditor({ sql, onChange, onRun, onClear, pending, textareaRef }: QueryEditorProps) {
   const canRun = !pending && sql.trim().length > 0;

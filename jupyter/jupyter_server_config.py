@@ -16,7 +16,9 @@ c.ServerApp.tornado_settings = {
 # single-user dev tool.
 c.ServerApp.disable_check_xsrf = True
 
-# The Notebooks screen drives JupyterLab from the console page (same
-# origin): it opens and creates notebooks, hides JupyterLab's header and
-# side bars, and matches the console's theme through window.jupyterapp.
-c.LabApp.expose_app_in_browser = True
+# OpenScale's notebook editor keeps one kernel per open notebook (so its
+# variables survive switching away and back). Kernels nobody has used for
+# an hour are shut down so they don't pile up.
+c.MappingKernelManager.cull_idle_timeout = 3600
+c.MappingKernelManager.cull_interval = 300
+c.MappingKernelManager.cull_connected = False

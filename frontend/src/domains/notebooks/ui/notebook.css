@@ -1,0 +1,108 @@
+/*
+ * The notebook editor's own styles. Everything reads the console's tokens
+ * (tokens.css), so interface styles, accents and dark mode carry over.
+ * Syntax colours are the only new values: a light and a dark set.
+ */
+:root {
+  --nb-keyword: #a626a4;
+  --nb-string: #2f8a3d;
+  --nb-number: #b5530a;
+  --nb-comment: var(--text-subtle);
+  --nb-function: #2e6be6;
+  --nb-type: #b07d00;
+  --nb-operator: var(--text-muted);
+  /* The accent, faint: works on light and dark surfaces alike. */
+  --nb-accent-soft: color-mix(in srgb, var(--brand) 13%, transparent);
+}
+:root[data-theme='dark'] {
+  --nb-keyword: #d38bf0;
+  --nb-string: #8bd49c;
+  --nb-number: #f5a86b;
+  --nb-function: #82aaff;
+  --nb-type: #f5c46b;
+}
+
+/* ---- cells ---- */
+.nb-cell { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px; padding: 6px 0; }
+.nb-gutter { display: flex; flex-direction: column; align-items: flex-end; padding-top: 9px; padding-right: 8px; }
+.nb-count { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+.nb-run { display: none; width: 26px; height: 26px; border-radius: 999px; border: none; cursor: pointer;
+  align-items: center; justify-content: center; background: var(--brand); color: var(--text-on-brand); }
+.nb-cell:hover .nb-run, .nb-cell[data-selected='true'] .nb-run { display: inline-flex; }
+.nb-cell:hover .nb-count, .nb-cell[data-selected='true'] .nb-count { display: none; }
+.nb-cell[data-running='true'] .nb-run { display: none; }
+.nb-cell[data-running='true'] .nb-count { display: inline; }
+
+.nb-body { min-width: 0; border-radius: 12px; border: 1px solid transparent; transition: border-color .12s, box-shadow .12s; }
+.nb-cell[data-selected='true'] .nb-body { border-color: var(--border-default); box-shadow: inset 3px 0 0 var(--brand); }
+.nb-code { background: var(--surface-sunken); border-radius: 11px; overflow: hidden; }
+.nb-cell[data-selected='true'] .nb-code { border-top-right-radius: 11px; }
+
+.nb-tools { position: absolute; top: -8px; right: 6px; display: none; gap: 2px; padding: 3px; z-index: 2;
+  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: var(--shadow-raised, 0 4px 12px rgba(0,0,0,.08)); }
+.nb-cell:hover .nb-tools, .nb-cell[data-selected='true'] .nb-tools { display: flex; }
+.nb-tool { display: inline-flex; align-items: center; gap: 4px; height: 26px; min-width: 26px; padding: 0 6px; border: none; border-radius: 7px;
+  background: transparent; color: var(--text-muted); cursor: pointer; font-size: 11.5px; font-family: var(--font-core); }
+.nb-tool:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-body); }
+.nb-tool:disabled { opacity: .35; cursor: default; }
+.nb-tool-danger:hover:not(:disabled) { color: var(--danger); }
+
+.nb-runinfo { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); padding: 4px 12px 0; display: flex; gap: 6px; align-items: center; }
+
+/* Insert-between bar: shows on hover. */
+.nb-insert { height: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-left: 56px; opacity: 0; transition: opacity .12s; }
+.nb-insert:hover, .nb-insert:focus-within, .nb-insert[data-always='true'] { opacity: 1; }
+.nb-insert[data-always='true'] { height: auto; padding: 14px 0 28px; }
+.nb-insert-line { flex: 1; height: 1px; background: var(--border-default); }
+.nb-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-default); background: var(--surface-card); color: var(--text-muted); font-size: 12px; font-family: var(--font-core); }
+.nb-pill:hover { color: var(--text-body); border-color: var(--border-strong); }
+
+/* ---- outputs ---- */
+.nb-outputs { padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 6px; overflow-x: auto; }
+.nb-stream { margin: 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--text-body); }
+.nb-stream[data-name='stderr'] { background: var(--warning-tint); padding: 6px 8px; border-radius: 8px; }
+.nb-error { margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  background: var(--danger-tint); color: var(--text-body); padding: 10px 12px; border-radius: 10px; }
+.nb-image { max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.nb-ansi-red { color: var(--danger); } .nb-ansi-green { color: var(--success); } .nb-ansi-yellow { color: #b07d00; }
+.nb-ansi-blue { color: var(--nb-function); } .nb-ansi-magenta { color: var(--nb-keyword); } .nb-ansi-cyan { color: #0e8a9a; }
+:root[data-theme='dark'] .nb-ansi-yellow { color: var(--warning); } :root[data-theme='dark'] .nb-ansi-cyan { color: #6fd3e0; }
+
+/* HTML outputs (pandas tables and the like) */
+.nb-html { font-size: 12.5px; color: var(--text-body); }
+.nb-html table { border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.nb-html th, .nb-html td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.nb-html thead th { color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-default); background: var(--surface-sunken); position: sticky; top: 0; }
+.nb-html tbody th { color: var(--text-muted); font-weight: 500; }
+.nb-html tbody tr:hover { background: var(--surface-hover); }
+
+/* ---- markdown ---- */
+.nb-md { padding: 6px 14px; color: var(--text-body); font-size: 14px; line-height: 1.6; cursor: text; }
+.nb-md > :first-child { margin-top: 0; } .nb-md > :last-child { margin-bottom: 0; }
+.nb-md h1, .nb-md h2, .nb-md h3, .nb-md h4 { color: var(--text-heading); letter-spacing: -0.015em; line-height: 1.25; margin: 1em 0 .45em; }
+.nb-md h1 { font-size: 26px; font-weight: 700; } .nb-md h2 { font-size: 20px; font-weight: 700; } .nb-md h3 { font-size: 16.5px; font-weight: 650; }
+.nb-md p, .nb-md ul, .nb-md ol { margin: .5em 0; } .nb-md ul, .nb-md ol { padding-left: 1.4em; }
+.nb-md a { color: var(--text-link); }
+.nb-md code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-sunken); padding: .1em .35em; border-radius: 5px; }
+.nb-md pre { background: var(--surface-sunken); padding: 10px 12px; border-radius: 10px; overflow-x: auto; }
+.nb-md pre code { background: none; padding: 0; }
+.nb-md blockquote { margin: .5em 0; padding-left: 12px; border-left: 3px solid var(--border-strong); color: var(--text-muted); }
+.nb-md table { border-collapse: collapse; } .nb-md th, .nb-md td { border: 1px solid var(--border-default); padding: 4px 10px; }
+.nb-md img { max-width: 100%; }
+.nb-md-empty { color: var(--text-subtle); font-style: italic; font-size: 13px; }
+
+/* ---- CodeMirror ---- */
+.nb-editor .cm-editor { background: transparent; font-size: 13px; }
+.nb-editor .cm-editor.cm-focused { outline: none; }
+.nb-editor .cm-scroller { font-family: var(--font-mono); line-height: 1.55; padding: 8px 0; }
+.nb-editor .cm-content { caret-color: var(--brand); padding: 0 6px; }
+.nb-editor .cm-cursor { border-left-color: var(--brand); border-left-width: 2px; }
+.nb-editor .cm-selectionBackground, .nb-editor .cm-focused .cm-selectionBackground, .nb-editor .cm-content ::selection { background: var(--nb-accent-soft) !important; }
+.nb-editor .cm-activeLine { background: transparent; }
+.nb-editor .cm-matchingBracket { background: var(--nb-accent-soft); color: inherit !important; outline: 1px solid var(--border-strong); }
+.nb-editor .cm-placeholder { color: var(--text-subtle); }
+.nb-editor .cm-tooltip { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 8px; color: var(--text-body); }
+.nb-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--nb-accent-soft); color: var(--text-body); }
+
+.nb-kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border-default); color: var(--text-muted); background: var(--surface-card); }

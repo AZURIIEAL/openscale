@@ -45,12 +45,13 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
   fresh installs start with no projects.
 - Each Streaming tab opens its own Kafka reader (see the shortcut in `streaming/tail.go`).
 - `etl-exposure/` is the original taxi pipeline, kept as reference only; nothing imports it.
-- ML Workbench and Notebooks are OpenScale screens over MLflow and JupyterLab (agreed 2026-12-15; both go
-  fully native later). ML: `internal/mlflow` reads `openscale/<slug>` runs, `/api/projects/{p}/ml/runs`; the
-  browser never calls MLflow. Notebooks: `domains/notebooks/infrastructure/jupyterBridge.ts` drives the
-  iframe's `window.jupyterapp` (single document, no header/menu/side bars, console theme tokens); each
-  project's notebooks live in `projects/<slug>/` on the notebook server. The bridge uses one private
-  JupyterLab 4.0 field, so check it when the Jupyter image is bumped.
+- ML Workbench and Notebooks are native OpenScale screens; MLflow and Jupyter are only backends. ML:
+  `internal/mlflow` reads `openscale/<slug>` runs, `/api/projects/{p}/ml/runs`; the browser never calls MLflow.
+  Notebooks: our own editor (`domains/notebooks`: pure model + reducer in `domain/notebook.ts`, CodeMirror cells)
+  on Jupyter Server's contents and kernel APIs at `/jupyter/api` (the one place the browser talks to a backend
+  other than the control-plane; the dev proxy and gateway add Jupyter's token, and only instance admins get
+  through). Each project's notebooks live in `projects/<slug>/` on the notebook server; idle kernels stop
+  after an hour. Notebook kernels can't read project datasets yet.
 
 ## Layout
 

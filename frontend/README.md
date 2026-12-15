@@ -42,9 +42,7 @@ their services. That's what makes the console work from another machine.
 |---|---|---|
 | `VITE_API_BASE_URL` | empty (same origin) | every HTTP gateway and WebSocket ([`src/shared/api/httpClient.ts`](src/shared/api/httpClient.ts)); leave empty to go through the dev server's `/api` proxy |
 | `OPENSCALE_PROXY_HOSTS` | unset (`localhost`) | not inlined: where the dev proxy finds the services. `compose` (set in `docker-compose.yml`) uses the compose service names |
-| `VITE_MLFLOW_BASE_URL` | `/mlflow/` | ML Workbench iframe |
-| `VITE_JUPYTER_BASE_URL` | `/jupyter` | Notebooks iframe |
-| `VITE_JUPYTER_TOKEN` | `openscale-dev` | Notebooks iframe |
+| `VITE_JUPYTER_BASE_URL` | `/jupyter` | the notebook editor's Jupyter REST and kernel APIs (the dev proxy and the gateway add Jupyter's token) |
 
 `FRONTEND_ORIGIN` on the control-plane only matters if you point
 `VITE_API_BASE_URL` at a different origin: same-origin requests need no

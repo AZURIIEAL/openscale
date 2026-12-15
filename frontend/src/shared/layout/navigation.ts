@@ -59,7 +59,7 @@ export const NAV_ENTRIES: NavEntry[] = [
     subtitle: 'Upload or fetch datasets, inspect schemas and profiles.',
     scope: 'project',
   },
-  { path: 'notebooks', label: 'Notebooks', icon: NotebooksIcon, subtitle: 'JupyterLab, opened on the example notebooks.', scope: 'project' },
+  { path: 'notebooks', label: 'Notebooks', icon: NotebooksIcon, subtitle: 'Python notebooks: code, results and notes, saved with the project.', scope: 'project' },
   {
     path: 'ml-workbench',
     label: 'ML Workbench',

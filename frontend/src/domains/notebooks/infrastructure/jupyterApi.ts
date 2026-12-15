@@ -1,0 +1,77 @@
+import type { ContentsItem } from '../domain/rules';
+
+/**
+ * Jupyter's REST API, on the page's own origin. The dev proxy and the
+ * deploy gateway add Jupyter's token (and the gateway lets only instance
+ * admins through), so nothing secret is in the browser.
+ */
+export const JUPYTER_API = `${import.meta.env.VITE_JUPYTER_BASE_URL ?? '/jupyter'}/api`;
+
+const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${JUPYTER_API}/${path}`, {
+    method,
+    credentials: 'same-origin',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let message = `${res.status} ${res.statusText}`;
+    try {
+      message = ((await res.json()) as { message?: string }).message || message;
+    } catch {
+      /* not JSON */
+    }
+    throw new JupyterError(res.status, message);
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
+
+export class JupyterError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export const contents = {
+  list: async (dir: string) => (await call<{ content: ContentsItem[] }>('GET', `contents/${encodePath(dir)}?content=1`)).content,
+  read: async (path: string) => (await call<{ content: unknown }>('GET', `contents/${encodePath(path)}?type=notebook&content=1`)).content,
+  write: (path: string, notebook: unknown) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'notebook', format: 'json', content: notebook }),
+  mkdir: (path: string) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'directory' }),
+  rename: (from: string, to: string) => call<ContentsItem>('PATCH', `contents/${encodePath(from)}`, { path: to }),
+  remove: (path: string) => call<void>('DELETE', `contents/${encodePath(path)}`),
+};
+
+/** Makes sure every folder on `dir` exists (looking in each parent's
+ * listing, so a missing folder isn't a 404 in the console). */
+export async function ensureDir(dir: string): Promise<void> {
+  let parent = '';
+  for (const part of dir.split('/')) {
+    const path = parent ? `${parent}/${part}` : part;
+    const siblings = await contents.list(parent);
+    if (!siblings.some((i) => i.name === part && i.type === 'directory')) await contents.mkdir(path);
+    parent = path;
+  }
+}
+
+export interface Session {
+  id: string;
+  kernel: { id: string; execution_state?: string };
+}
+
+/** The notebook's kernel session: Jupyter returns the existing one for a
+ * path, so reopening a notebook finds its kernel (and variables) again. */
+export const sessions = {
+  open: (path: string) =>
+    call<Session>('POST', 'sessions', { path, name: path.split('/').pop(), type: 'notebook', kernel: { name: 'python3' } }),
+  interrupt: (kernelId: string) => call<void>('POST', `kernels/${kernelId}/interrupt`),
+  restart: (kernelId: string) => call<unknown>('POST', `kernels/${kernelId}/restart`),
+};
+
+export function kernelSocketUrl(kernelId: string, clientSession: string): string {
+  const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+  return `${scheme}://${location.host}${JUPYTER_API}/kernels/${kernelId}/channels?session_id=${clientSession}`;
+}

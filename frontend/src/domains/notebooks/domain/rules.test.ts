@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jupyterTheme, jupyterThemeCss, newNotebookPath, notebookEntries, projectNotebookDir } from './rules';
+import { newNotebookPath, notebookEntries, projectNotebookDir } from './rules';
 
 describe('projectNotebookDir', () => {
   it('gives each project its own folder', () => {
@@ -33,37 +33,5 @@ describe('notebookEntries', () => {
     ]);
     expect(entries.map((e) => e.name)).toEqual(['a', 'b']);
     expect(entries[0].path).toBe('p/a.ipynb');
-  });
-});
-
-describe('jupyterTheme', () => {
-  it('follows the console', () => {
-    expect(jupyterTheme(true)).toBe('JupyterLab Dark');
-    expect(jupyterTheme(false)).toBe('JupyterLab Light');
-  });
-});
-
-describe('jupyterThemeCss', () => {
-  const tokens: Record<string, string> = {
-    '--surface-card': '#ffffff',
-    '--surface-sunken': '#f7f7f7',
-    '--brand': '#ef5e2c',
-    '--font-core': "'Plus Jakarta Sans', sans-serif",
-    '--font-mono': "'JetBrains Mono', monospace",
-  };
-  const css = jupyterThemeCss((name) => tokens[name] ?? '');
-
-  it('maps console tokens onto JupyterLab variables', () => {
-    expect(css).toContain('--jp-layout-color0: #ffffff;');
-    expect(css).toContain('--jp-cell-editor-background: #f7f7f7;');
-    expect(css).toContain('--jp-brand-color1: #ef5e2c;');
-    expect(css).toContain("--jp-ui-font-family: 'Plus Jakarta Sans', sans-serif;");
-    expect(css).toContain("--jp-code-font-family: 'JetBrains Mono', monospace;");
-  });
-  it('outranks the JupyterLab theme stylesheet', () => {
-    expect(css.startsWith(':root:root {')).toBe(true);
-  });
-  it('leaves out variables whose token is unset', () => {
-    expect(css).not.toContain('--jp-border-color1:');
   });
 });

@@ -6,7 +6,6 @@ import { SuggestionsScreen } from '@/domains/suggestions/ui/SuggestionsScreen';
 import { PipelinesScreen } from '@/domains/pipelines/ui/PipelinesScreen';
 import { SqlEditorScreen } from '@/domains/sql-editor/ui/SqlEditorScreen';
 import { DataCatalogScreen } from '@/domains/data-catalog/ui/DataCatalogScreen';
-import { NotebooksScreen } from '@/domains/notebooks/ui/NotebooksScreen';
 import { MlWorkbenchScreen } from '@/domains/ml-workbench/ui/MlWorkbenchScreen';
 import { ProjectStreamingScreen } from '@/domains/streaming/ui/ProjectStreamingScreen';
 import { SavedQueriesDashboard } from '@/domains/dashboards/ui/SavedQueriesDashboard';
@@ -52,7 +51,8 @@ export const router = createBrowserRouter([
           { path: 'pipelines', element: <PipelinesScreen /> },
           { path: 'sql-editor', element: <SqlEditorScreen /> },
           { path: 'data-catalog', element: <DataCatalogScreen /> },
-          { path: 'notebooks', element: <NotebooksScreen /> },
+          // Loaded on first visit: the notebook editor brings CodeMirror and markdown.
+          { path: 'notebooks', lazy: async () => ({ Component: (await import('@/domains/notebooks/ui/NotebooksScreen')).NotebooksScreen }) },
           { path: 'ml-workbench', element: <MlWorkbenchScreen /> },
           { path: 'streaming', element: <ProjectStreamingScreen /> },
           { path: 'dashboards', element: <SavedQueriesDashboard /> },
