@@ -70,6 +70,9 @@ type Config struct {
 	// AllowOrgCreation lets any signed-in user create organizations; when
 	// false only instance admins can.
 	AllowOrgCreation bool `env:"OPENSCALE_ALLOW_ORG_CREATION" envDefault:"false"`
+	// AllowSignup lets people create their own account and organization from
+	// the sign-in screen (and through GitHub/Google). Off: invitation only.
+	AllowSignup bool `env:"OPENSCALE_ALLOW_SIGNUP" envDefault:"false"`
 	// PublicURL is the install's address as browsers reach it
 	// (https://data.example.com), for sign-in providers' callbacks. Empty:
 	// the address each request came in on.

@@ -27,13 +27,16 @@ const (
 // caller's account and API tokens, invitations and reset links, and the
 // forward-auth check the gateway asks before proxying an embedded tool.
 type AuthHandler struct {
-	db      *db.DB
-	cfg     AuthConfig
-	limiter *auth.LoginLimiter
+	db            *db.DB
+	cfg           AuthConfig
+	limiter       *auth.LoginLimiter
+	signupLimiter *auth.LoginLimiter
 }
 
 func NewAuthHandler(database *db.DB, cfg AuthConfig) *AuthHandler {
-	return &AuthHandler{db: database, cfg: cfg, limiter: auth.NewLoginLimiter(5, 15*time.Minute, nil)}
+	return &AuthHandler{db: database, cfg: cfg,
+		limiter:       auth.NewLoginLimiter(5, 15*time.Minute, nil),
+		signupLimiter: auth.NewLoginLimiter(5, time.Hour, nil)}
 }
 
 func timeout(r *http.Request) (context.Context, context.CancelFunc) {
@@ -65,12 +68,15 @@ type statusResponse struct {
 	User          *auth.User `json:"user"`
 	Orgs          []auth.Org `json:"orgs"`
 	InfraControls bool       `json:"infraControls"`
+	// SignupAllowed: people may create their own account here.
+	SignupAllowed bool `json:"signupAllowed"`
 	// Demo lists the demo accounts and their password on a demo install.
 	Demo *DemoConfig `json:"demo,omitempty"`
 }
 
 func (h *AuthHandler) status(ctx context.Context, user *auth.User) (statusResponse, error) {
-	st := statusResponse{User: user, Orgs: []auth.Org{}, InfraControls: h.cfg.infraAllowed(), Demo: h.cfg.Demo}
+	st := statusResponse{User: user, Orgs: []auth.Org{}, InfraControls: h.cfg.infraAllowed(), Demo: h.cfg.Demo,
+		SignupAllowed: h.cfg.signupAllowed()}
 	if user == nil {
 		n, err := h.db.CountUsers(ctx)
 		if err != nil {

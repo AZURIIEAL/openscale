@@ -22,6 +22,8 @@ export const authGateway = {
   setup: (input: { email: string; name: string; password: string; orgName: string }) =>
     apiPost<AuthStatus>('/api/auth/setup', input),
   login: (email: string, password: string) => apiPost<AuthStatus>('/api/auth/login', { email, password }),
+  signup: (input: { email: string; name: string; password: string; orgName: string }) =>
+    apiPost<AuthStatus>('/api/auth/signup', input),
   logout: () => apiSend('POST', '/api/auth/logout'),
   ssoProviders: () => apiGet<SsoProvider[]>('/api/auth/sso'),
   identities: () => apiGet<LinkedIdentity[]>('/api/auth/identities'),

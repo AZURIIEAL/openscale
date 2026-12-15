@@ -4,6 +4,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -11,6 +12,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/rs/zerolog/log"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/auth"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/sso"
 )
@@ -129,6 +131,9 @@ func (h *AuthHandler) SSOCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, err := h.db.SSOSignIn(ctx, p.Name, id.Subject, id.Email, id.Name)
+	if errors.Is(err, db.ErrNotFound) && h.cfg.signupAllowed() {
+		user, err = h.ssoSignUp(r, p.Name, id)
+	}
 	if errors.Is(err, db.ErrNotFound) {
 		_ = h.db.RecordAudit(ctx, db.AuditEntry{Action: "auth.sso_refused", Target: p.Name + ":" + id.Email, IP: clientIP(r)})
 		fail("no_account")
@@ -159,4 +164,34 @@ func (h *AuthHandler) Identities(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, list)
+}
+
+// ssoSignUp makes an account for a newcomer who signed in with a provider,
+// where sign-up is on: their own organization, linked to the provider.
+// ErrNotFound when the email belongs to a disabled account.
+func (h *AuthHandler) ssoSignUp(r *http.Request, provider string, id sso.Identity) (auth.User, error) {
+	ctx, cancel := timeout(r)
+	defer cancel()
+	name := strings.TrimSpace(id.Name)
+	if name == "" {
+		name = id.Email
+	}
+	if n := []rune(name); len(n) > maxNameLen {
+		name = string(n[:maxNameLen])
+	}
+	orgName := defaultOrgName(name)
+	user, orgs, err := h.db.SignUp(ctx, id.Email, name, "", orgName, orgSlug(orgName))
+	if errors.Is(err, db.ErrConflict) {
+		return auth.User{}, fmt.Errorf("sso sign-up for a disabled account: %w", db.ErrNotFound)
+	}
+	if err != nil {
+		return auth.User{}, err
+	}
+	if err := h.db.LinkIdentity(ctx, provider, id.Subject, user.ID, id.Email); err != nil {
+		return auth.User{}, err
+	}
+	for _, o := range orgs {
+		_ = h.db.RecordAudit(ctx, db.AuditEntry{OrgID: o.ID, UserID: user.ID, Action: "auth.signup", Target: provider + ":" + id.Email, IP: clientIP(r)})
+	}
+	return user, nil
 }

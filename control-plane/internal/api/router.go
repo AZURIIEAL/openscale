@@ -25,13 +25,13 @@ import (
 // Deps is everything the router needs. Tests fill in only DB, Metrics
 // and Auth; routes that need the rest are not exercised there.
 type Deps struct {
-	Watcher        *docker.Watcher
-	DB             *db.DB
-	Redis          *redis.Client
-	WS             *ws.Handler
-	Streaming      *streaming.Client
-	Lake           *lake.Client
-	Engine         *queryengine.Client
+	Watcher   *docker.Watcher
+	DB        *db.DB
+	Redis     *redis.Client
+	WS        *ws.Handler
+	Streaming *streaming.Client
+	Lake      *lake.Client
+	Engine    *queryengine.Client
 	// MLflow is the tracking store the ML Workbench reads runs from.
 	MLflow         *mlflow.Client
 	Orchestrator   *Orchestrator

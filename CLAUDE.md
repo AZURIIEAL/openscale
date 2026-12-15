@@ -89,7 +89,8 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase F. Done: sign in with GitHub/Google (`internal/sso` pure flow; `api/sso_handler.go`; `db.SSOSignIn`
+Phase F. Done: `/signup` behind `OPENSCALE_ALLOW_SIGNUP` (off: invitation only; `db.SignUp` gives a new
+organization or joins pending invitations; SSO signs newcomers up the same way when on). Sign in with GitHub/Google (`internal/sso` pure flow; `api/sso_handler.go`; `db.SSOSignIn`
 links by provider id, then verified email, then pending invitations; never a stranger; docs/sso.md). Next:
 billing, decided 2026-12-15: editors and up are paid seats, viewers free; self-host pays a yearly signed
 license key checked offline; hosted pays a subscription (base per stack + seats); plans and per-organization

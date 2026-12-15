@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { onUnauthorized } from '@/shared/api/httpClient';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { AUTH_STATUS_KEY, useAuthStatus } from '../useAuth';
-import { LoginScreen, SetupScreen } from './SignInScreens';
+import { LoginScreen, SetupScreen, SignupScreen } from './SignInScreens';
 
 /**
  * Renders children only for a signed-in user. A fresh install shows
@@ -14,6 +15,7 @@ import { LoginScreen, SetupScreen } from './SignInScreens';
 export function AuthGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const status = useAuthStatus();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     onUnauthorized(() => void queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY }));
@@ -38,6 +40,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
   if (status.data.setupRequired) return <SetupScreen />;
-  if (!status.data.user) return <LoginScreen />;
+  if (!status.data.user) {
+    return pathname === '/signup' && status.data.signupAllowed ? <SignupScreen /> : <LoginScreen />;
+  }
   return <>{children}</>;
 }

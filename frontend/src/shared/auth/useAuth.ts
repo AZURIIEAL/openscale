@@ -29,7 +29,13 @@ function useAdoptStatus() {
   const queryClient = useQueryClient();
   return (status: AuthStatus | null) => {
     queryClient.setQueryData<AuthStatus>(AUTH_STATUS_KEY, (prev) =>
-      status ?? { setupRequired: false, infraControls: prev?.infraControls ?? false, user: null, orgs: [] },
+      status ?? {
+        setupRequired: false,
+        infraControls: prev?.infraControls ?? false,
+        signupAllowed: prev?.signupAllowed ?? false,
+        user: null,
+        orgs: [],
+      },
     );
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== AUTH_STATUS_KEY[0] });
     if (!status) void queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY });
@@ -42,6 +48,11 @@ export function useLogin() {
     mutationFn: ({ email, password }: { email: string; password: string }) => authGateway.login(email, password),
     onSuccess: adopt,
   });
+}
+
+export function useSignup() {
+  const adopt = useAdoptStatus();
+  return useMutation({ mutationFn: authGateway.signup, onSuccess: adopt });
 }
 
 export function useSetup() {

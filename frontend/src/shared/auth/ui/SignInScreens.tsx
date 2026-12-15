@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { useAuthStatus, useLogin, useSetup, useSsoProviders } from '../useAuth';
+import { useAuthStatus, useLogin, useSetup, useSignup, useSsoProviders } from '../useAuth';
 import { ROLE_HINTS, apiErrorMessage, passwordProblem, roleLabel, ssoErrorMessage, ssoStartUrl } from '../rules';
 import type { DemoInfo } from '../entities';
 import { AuthFrame, Field, FormError } from './AuthFrame';
@@ -74,10 +75,10 @@ export function SetupScreen() {
 
 export function LoginScreen() {
   const login = useLogin();
-  const demo = useAuthStatus().data?.demo;
+  const status = useAuthStatus().data;
+  const demo = status?.demo;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const providers = useSsoProviders().data ?? [];
   // A sign-in provider sends people back here with ?sso_error= when it fails.
   const [ssoError] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -113,24 +114,13 @@ export function LoginScreen() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </RunButton>
       </form>
-      {providers.length > 0 && (
-        <div className="mt-4 flex flex-col gap-2">
-          <span className="text-center text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-            or
-          </span>
-          {providers.map((p) => (
-            <a
-              key={p.name}
-              href={ssoStartUrl(p.name, window.location.pathname + window.location.search)}
-              className="os-well flex items-center justify-center rounded-xl px-4 py-2.5 text-[14px] font-semibold no-underline"
-              style={{ color: 'var(--text-heading)' }}
-            >
-              Sign in with {p.label}
-            </a>
-          ))}
-        </div>
-      )}
+      <SsoButtons verb="Sign in" next={window.location.pathname + window.location.search} />
       <FormError message={ssoError} />
+      {status?.signupAllowed && (
+        <p className="mt-4 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          New here? <Link to="/signup">Create an account</Link>
+        </p>
+      )}
     </AuthFrame>
   );
 }
@@ -173,6 +163,102 @@ function DemoPicker({ demo }: { demo: DemoInfo }) {
         Or sign in by hand: any address above, password <code className="os-font-mono">{demo.password}</code>.
       </p>
       <FormError message={login.isError ? apiErrorMessage(login.error) : ''} />
+    </AuthFrame>
+  );
+}
+
+/** "Sign in with GitHub" and the like, for each provider set up here. */
+function SsoButtons({ verb, next }: { verb: string; next: string }) {
+  const providers = useSsoProviders().data ?? [];
+  if (providers.length === 0) return null;
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      <span className="text-center text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+        or
+      </span>
+      {providers.map((p) => (
+        <a
+          key={p.name}
+          href={ssoStartUrl(p.name, next)}
+          className="os-well flex items-center justify-center rounded-xl px-4 py-2.5 text-[14px] font-semibold no-underline"
+          style={{ color: 'var(--text-heading)' }}
+        >
+          {verb} with {p.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** /signup, where the install allows it: an account and a new organization
+ * (or the organizations that already invited this email). */
+export function SignupScreen() {
+  const signup = useSignup();
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [orgName, setOrgName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [touched, setTouched] = useState(false);
+  const pwProblem = passwordProblem(password);
+  const mismatch = confirm !== '' && confirm !== password;
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (pwProblem || mismatch || !name.trim()) return;
+    signup.mutate(
+      { name: name.trim(), email: email.trim(), orgName: orgName.trim(), password },
+      { onSuccess: () => navigate('/', { replace: true }) },
+    );
+  }
+
+  return (
+    <AuthFrame
+      eyebrow="Create an account"
+      title="Start with OpenScale"
+      intro="You get your own organization to create projects in and invite your team to. If someone already invited your email, you join them instead."
+    >
+      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+        <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus autoComplete="name" />
+        <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+        <Field
+          label="Organization"
+          hint="Optional: your company or team. You can rename it later."
+          value={orgName}
+          onChange={(e) => setOrgName(e.target.value)}
+          maxLength={80}
+          autoComplete="organization"
+        />
+        <Field
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          hint="At least 10 characters. A passphrase is easiest."
+          error={touched && pwProblem ? pwProblem : ''}
+          required
+        />
+        <Field
+          label="Confirm password"
+          type="password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          autoComplete="new-password"
+          error={mismatch ? 'Passwords don’t match.' : ''}
+          required
+        />
+        <FormError message={signup.isError ? apiErrorMessage(signup.error) : ''} />
+        <RunButton type="submit" disabled={signup.isPending}>
+          {signup.isPending ? 'Creating your account…' : 'Create account'}
+        </RunButton>
+      </form>
+      <SsoButtons verb="Sign up" next="/" />
+      <p className="mt-4 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
+        Already have an account? <Link to="/">Sign in</Link>
+      </p>
     </AuthFrame>
   );
 }

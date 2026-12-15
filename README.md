@@ -508,6 +508,12 @@ applies to every project in it:
 | Admin | also archive projects, invite people, change roles, make reset links |
 | Owner | also everything about the organization; admins can't touch owners |
 
+**Who can get an account.** By default, only people an admin invites (or
+the first-run setup). For a public trial install, `OPENSCALE_ALLOW_SIGNUP=true`
+adds a **Create an account** page at `/signup`: anyone gets an account and
+their own organization, or joins the organizations that invited their email.
+Five attempts an hour per address; never in demo mode.
+
 **Sign in with GitHub or Google** is optional: set an OAuth app's id and
 secret in `.env` ([docs/sso.md](docs/sso.md)). It lets in only people who
 already have an account, or a pending invitation, for the email the

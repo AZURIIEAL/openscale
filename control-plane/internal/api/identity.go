@@ -29,6 +29,9 @@ type AuthConfig struct {
 	AllowOrgCreation bool
 	// Demo, when set, makes this a shared public demo (see DemoConfig).
 	Demo *DemoConfig
+	// AllowSignup lets people create their own account (and organization)
+	// instead of waiting for an invitation. Never in a demo.
+	AllowSignup bool
 	// SSO lists the outside sign-in providers (GitHub, Google) set up.
 	SSO []sso.Provider
 	// PublicURL is the install's address as browsers reach it, for
@@ -38,6 +41,9 @@ type AuthConfig struct {
 
 // infraAllowed is whether container controls are on: never in a demo.
 func (c AuthConfig) infraAllowed() bool { return c.InfraControls && c.Demo == nil }
+
+// signupAllowed is whether people may sign themselves up: never in a demo.
+func (c AuthConfig) signupAllowed() bool { return c.AllowSignup && c.Demo == nil }
 
 // identity is who a request acts as.
 type identity struct {

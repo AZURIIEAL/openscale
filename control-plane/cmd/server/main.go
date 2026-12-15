@@ -98,6 +98,7 @@ func main() {
 		SessionTTL:       cfg.SessionTTL,
 		InfraControls:    cfg.InfraControls,
 		AllowOrgCreation: cfg.AllowOrgCreation,
+		AllowSignup:      cfg.AllowSignup,
 		PublicURL:        cfg.PublicURL,
 		SSO: sso.Enabled(sso.Config{
 			GitHubClientID: cfg.GitHubClientID, GitHubClientSecret: cfg.GitHubClientSecret,

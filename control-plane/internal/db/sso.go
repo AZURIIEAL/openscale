@@ -84,29 +84,48 @@ func (d *DB) SSOSignIn(ctx context.Context, provider, subject, email, name strin
 	return u, commit(ctx, tx)
 }
 
-// joinFromInvitations creates email's account from its pending invitations
-// and accepts them all; ErrNotFound when there are none.
-func joinFromInvitations(ctx context.Context, tx pgx.Tx, email, name string) (auth.User, error) {
+// grant is one membership an invitation promised.
+type grant struct{ org, role string }
+
+// claimInvitations marks every pending invitation for email accepted and
+// returns what they promised.
+func claimInvitations(ctx context.Context, tx pgx.Tx, email string) ([]grant, error) {
 	rows, err := tx.Query(ctx,
 		`UPDATE control_plane.invitations i SET accepted_at = now()
 		  WHERE lower(i.email) = lower($1) AND `+pendingInvitation+`
 		 RETURNING i.org_id::text, i.role`, email)
 	if err != nil {
-		return auth.User{}, fmt.Errorf("db: sso invitations: %w", err)
+		return nil, fmt.Errorf("db: claim invitations: %w", err)
 	}
-	type grant struct{ org, role string }
+	defer rows.Close()
 	var grants []grant
 	for rows.Next() {
 		var g grant
 		if err := rows.Scan(&g.org, &g.role); err != nil {
-			rows.Close()
-			return auth.User{}, fmt.Errorf("db: sso invitations: %w", err)
+			return nil, fmt.Errorf("db: claim invitations: %w", err)
 		}
 		grants = append(grants, g)
 	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return auth.User{}, fmt.Errorf("db: sso invitations: %w", err)
+	return grants, rows.Err()
+}
+
+func addMemberships(ctx context.Context, tx pgx.Tx, userID string, grants []grant) error {
+	for _, g := range grants {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO control_plane.memberships (org_id, user_id, role) VALUES ($1::uuid, $2::uuid, $3)
+			 ON CONFLICT (org_id, user_id) DO NOTHING`, g.org, userID, g.role); err != nil {
+			return fmt.Errorf("db: add membership: %w", err)
+		}
+	}
+	return nil
+}
+
+// joinFromInvitations creates email's account from its pending invitations
+// and accepts them all; ErrNotFound when there are none.
+func joinFromInvitations(ctx context.Context, tx pgx.Tx, email, name string) (auth.User, error) {
+	grants, err := claimInvitations(ctx, tx, email)
+	if err != nil {
+		return auth.User{}, err
 	}
 	if len(grants) == 0 {
 		return auth.User{}, fmt.Errorf("db: no account or invitation for %s: %w", email, ErrNotFound)
@@ -118,14 +137,18 @@ func joinFromInvitations(ctx context.Context, tx pgx.Tx, email, name string) (au
 	if err != nil {
 		return auth.User{}, err
 	}
-	for _, g := range grants {
-		if _, err := tx.Exec(ctx,
-			`INSERT INTO control_plane.memberships (org_id, user_id, role) VALUES ($1::uuid, $2::uuid, $3)
-			 ON CONFLICT (org_id, user_id) DO NOTHING`, g.org, u.ID, g.role); err != nil {
-			return auth.User{}, fmt.Errorf("db: sso membership: %w", err)
-		}
+	return u, addMemberships(ctx, tx, u.ID, grants)
+}
+
+// LinkIdentity ties a provider's account to userID.
+func (d *DB) LinkIdentity(ctx context.Context, provider, subject, userID, email string) error {
+	_, err := d.pool.Exec(ctx,
+		`INSERT INTO control_plane.user_identities (provider, subject, user_id, email) VALUES ($1, $2, $3::uuid, $4)
+		 ON CONFLICT (provider, subject) DO NOTHING`, provider, subject, userID, auth.NormalizeEmail(email))
+	if err != nil {
+		return fmt.Errorf("db: link identity: %w", err)
 	}
-	return u, nil
+	return nil
 }
 
 func commit(ctx context.Context, tx pgx.Tx) error {

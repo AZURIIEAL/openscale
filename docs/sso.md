@@ -16,7 +16,9 @@ address and that address:
   it joins every organization that invited the address, with the invited
   role).
 
-Anyone else is sent back to the sign-in screen with an explanation.
+Anyone else is sent back to the sign-in screen with an explanation, unless
+the install allows sign-up (`OPENSCALE_ALLOW_SIGNUP=true`): then they get an
+account and their own organization, as on the `/signup` page.
 Disabled accounts can't sign in this way either.
 
 ## 1. Set the install's public address

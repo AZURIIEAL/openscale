@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { AppShellContainer } from './AppShellContainer';
 import { HomeScreen } from '@/domains/home/ui/HomeScreen';
 import { AssistantScreen } from '@/domains/assistant/ui/AssistantScreen';
@@ -41,6 +41,8 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: '/', element: <ProjectRedirect /> },
+      // Signed in already: sign-up has nothing to offer.
+      { path: '/signup', element: <Navigate to="/" replace /> },
       { path: '/projects/new', element: <NewProjectScreen /> },
       {
         path: '/p/:projectSlug',

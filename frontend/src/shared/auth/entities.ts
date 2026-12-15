@@ -30,6 +30,8 @@ export interface AuthStatus {
   orgs: Org[];
   /** Whether instance admins may start/stop containers on this install. */
   infraControls: boolean;
+  /** Whether people may create their own account (the /signup page). */
+  signupAllowed: boolean;
   /** Set on a shared demo install: the accounts to try and their password. */
   demo?: DemoInfo;
 }

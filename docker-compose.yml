@@ -238,6 +238,8 @@ services:
       OPENSCALE_ASSISTANT_API_KEY: ${OPENSCALE_ASSISTANT_API_KEY:-}
       OPENSCALE_ASSISTANT_MODEL: ${OPENSCALE_ASSISTANT_MODEL:-claude-opus-5-5}
       OPENSCALE_ASSISTANT_BASE_URL: ${OPENSCALE_ASSISTANT_BASE_URL:-}
+      # People may create their own account and organization (off: invitation only).
+      OPENSCALE_ALLOW_SIGNUP: ${OPENSCALE_ALLOW_SIGNUP:-false}
       # Sign in with GitHub / Google (each on when its id and secret are set).
       OPENSCALE_PUBLIC_URL: ${OPENSCALE_PUBLIC_URL:-}
       OPENSCALE_GITHUB_CLIENT_ID: ${OPENSCALE_GITHUB_CLIENT_ID:-}
