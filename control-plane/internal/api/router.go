@@ -135,6 +135,8 @@ func NewRouter(d Deps) http.Handler {
 				r.Get("/tokens", authHandler.ListTokens)
 				r.Post("/tokens", authHandler.CreateToken)
 				r.Delete("/tokens/{id}", authHandler.RevokeToken)
+				// The notebook editor's kernels call the API with this.
+				r.With(requireInstanceAdmin).Post("/notebook-token", authHandler.NotebookToken)
 				r.Get("/identities", authHandler.Identities)
 			})
 		})
