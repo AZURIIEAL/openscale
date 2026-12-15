@@ -10,3 +10,6 @@ __pycache__/
 
 # Backups (scripts/backup.sh); copy them off the machine.
 backups/
+
+# Notebooks people create from the Notebooks screen (one folder per project).
+notebooks/projects/

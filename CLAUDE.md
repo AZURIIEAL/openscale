@@ -45,6 +45,12 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
   fresh installs start with no projects.
 - Each Streaming tab opens its own Kafka reader (see the shortcut in `streaming/tail.go`).
 - `etl-exposure/` is the original taxi pipeline, kept as reference only; nothing imports it.
+- ML Workbench and Notebooks are OpenScale screens over MLflow and JupyterLab (agreed 2026-12-15; both go
+  fully native later). ML: `internal/mlflow` reads `openscale/<slug>` runs, `/api/projects/{p}/ml/runs`; the
+  browser never calls MLflow. Notebooks: `domains/notebooks/infrastructure/jupyterBridge.ts` drives the
+  iframe's `window.jupyterapp` (single document, no header/menu/side bars, console theme tokens); each
+  project's notebooks live in `projects/<slug>/` on the notebook server. The bridge uses one private
+  JupyterLab 4.0 field, so check it when the Jupyter image is bumped.
 
 ## Layout
 

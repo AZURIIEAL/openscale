@@ -15,3 +15,8 @@ c.ServerApp.tornado_settings = {
 # for the same reason auth is skipped platform-wide for v1: a local,
 # single-user dev tool.
 c.ServerApp.disable_check_xsrf = True
+
+# The Notebooks screen drives JupyterLab from the console page (same
+# origin): it opens and creates notebooks, hides JupyterLab's header and
+# side bars, and matches the console's theme through window.jupyterapp.
+c.LabApp.expose_app_in_browser = True

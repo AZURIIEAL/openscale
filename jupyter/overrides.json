@@ -1,0 +1,12 @@
+{
+  "@jupyterlab/application-extension:shell": {
+    "startMode": "single"
+  },
+  "@jupyterlab/statusbar-extension:plugin": {
+    "visible": false
+  },
+  "@jupyterlab/apputils-extension:notification": {
+    "fetchNews": "false",
+    "checkForUpdates": false
+  }
+}
