@@ -76,6 +76,13 @@ type Config struct {
 	Demo bool `env:"OPENSCALE_DEMO" envDefault:"false"`
 	// DemoPassword is every demo account's password; it is shown publicly.
 	DemoPassword string `env:"OPENSCALE_DEMO_PASSWORD" envDefault:"openscale-demo"`
+
+	// AssistantAPIKey turns on the in-app assistant (Claude API). Off when
+	// empty: the assistant sends questions and query results to the API.
+	AssistantAPIKey string `env:"OPENSCALE_ASSISTANT_API_KEY"`
+	AssistantModel  string `env:"OPENSCALE_ASSISTANT_MODEL" envDefault:"claude-opus-5-5"`
+	// AssistantBaseURL overrides the Claude API address (an egress proxy). Empty: the default.
+	AssistantBaseURL string `env:"OPENSCALE_ASSISTANT_BASE_URL"`
 }
 
 // Load reads Config from the process environment, applying defaults for

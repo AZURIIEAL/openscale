@@ -124,6 +124,7 @@ func main() {
 		MaxUploadBytes: cfg.MaxUploadBytes,
 		Auth:           authCfg,
 		Samples:        sampleList,
+		Assistant:      api.AssistantConfig{APIKey: cfg.AssistantAPIKey, Model: cfg.AssistantModel, BaseURL: cfg.AssistantBaseURL},
 	})
 
 	srv := &http.Server{

@@ -38,6 +38,8 @@ type Deps struct {
 	Auth           AuthConfig
 	// Samples are the shipped sample projects new projects can start from.
 	Samples []samples.Sample
+	// Assistant is the in-app chat; off without an API key.
+	Assistant AssistantConfig
 }
 
 // NewRouter builds the full HTTP route tree for the control-plane.
@@ -88,6 +90,7 @@ func NewRouter(d Deps) http.Handler {
 	var self http.Handler = r
 	mcpHandler := newMCPHandler(func() http.Handler { return self })
 	suggestionsHandler := NewSuggestionsHandler(d.DB, func() http.Handler { return self })
+	assistantHandler := NewAssistantHandler(d.Assistant, func() http.Handler { return self })
 
 	write := require(auth.ActWrite)
 	admin := require(auth.ActAdminProject)
@@ -136,6 +139,7 @@ func NewRouter(d Deps) http.Handler {
 
 			// Read-only tools for AI assistants, as the token's owner.
 			r.Handle("/mcp", mcpHandler)
+			r.Get("/assistant", assistantHandler.Status)
 
 			r.Get("/appearance-settings", appearanceHandler.Get)
 			r.Put("/appearance-settings", appearanceHandler.Update)
@@ -208,6 +212,9 @@ func NewRouter(d Deps) http.Handler {
 				r.Post("/suggestions", suggestionsHandler.Create)
 				r.With(write).Post("/suggestions/{id}/apply", suggestionsHandler.Apply)
 				r.Post("/suggestions/{id}/dismiss", suggestionsHandler.Dismiss)
+
+				// The in-app assistant: reads as the caller, proposes, never writes.
+				r.Post("/assistant", assistantHandler.Chat)
 
 				r.Get("/datasets", datasetsHandler.List)
 				r.With(write).Post("/datasets", datasetsHandler.Create)

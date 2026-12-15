@@ -232,6 +232,10 @@ services:
       # projects (see the README's "Demo" section).
       OPENSCALE_DEMO: ${OPENSCALE_DEMO:-false}
       OPENSCALE_DEMO_PASSWORD: ${OPENSCALE_DEMO_PASSWORD:-openscale-demo}
+      # The in-app assistant (Claude API); off while the key is empty.
+      OPENSCALE_ASSISTANT_API_KEY: ${OPENSCALE_ASSISTANT_API_KEY:-}
+      OPENSCALE_ASSISTANT_MODEL: ${OPENSCALE_ASSISTANT_MODEL:-claude-opus-5-5}
+      OPENSCALE_ASSISTANT_BASE_URL: ${OPENSCALE_ASSISTANT_BASE_URL:-}
     volumes:
       - ./samples:/samples:ro
       # Grants access to the host's Docker daemon so internal/docker can

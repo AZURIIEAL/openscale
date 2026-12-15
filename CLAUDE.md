@@ -26,7 +26,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | B Identity: users, organizations, roles, sessions, API tokens, forward-auth for Jupyter/MLflow/Grafana | **done** (API, screens, gateway forward_auth) |
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | **done** (schedules, backups, scoped MinIO users, installer, pinned images, per-user appearance) |
-| E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | in progress (MCP tools and suggestions done) |
+| E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | **done** (MCP at `/api/mcp`, Suggestions, in-app Assistant) |
 | F Hosted: one stack per customer, billing, SSO | pending |
 
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
@@ -68,7 +68,7 @@ frontend/        React + Vite. domains/<name>/{domain,application,infrastructure
   (`ProjectsHandler.Middleware` resolves id *or* slug); lake paths start with `projects/{id}/`.
 - **Rows, not code.** Rules, transforms, charts and pipelines are data. A new Go struct or Python
   module per user artefact means it is not generic yet.
-- **Browser → control-plane only.** `query-engine` and the future `assistant` have no host port.
+- **Browser → control-plane only.** `query-engine` has no host port; the assistant runs inside the control-plane.
 - **Same origin, no `localhost`.** The browser uses paths on the page's own origin (`/api`, `/mlflow/`,
   `/jupyter/`, `/grafana/`, `/prometheus/`); `frontend/vite.config.ts` and `gateway/Caddyfile` route them.
   A new UI-facing service gets a route in both.
@@ -89,13 +89,15 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase E (AI acting as a user). Done: the MCP server at `/api/mcp` (`internal/mcp` is the pure protocol;
+Phase F (hosted: one stack per customer, billing, SSO) is next. Phase E (AI acting as a user) is done: the MCP server at `/api/mcp` (`internal/mcp` is the pure protocol;
 `api/mcp_handler.go` holds the tools). Each tool is an in-process request to the router with the caller's own
 credentials (`api/replay.go`), so permissions are never duplicated; `aiSettings.access = "none"` hides a
 project. Suggestions (`internal/suggestions`, `/api/projects/{p}/suggestions`, Suggestions screen): a proposal
 is a kind + target + the body of the API request that applies it; Apply replays that request as the approver.
-New kinds = a case in `Normalize` and `ApplyRequest`. Next: the in-app assistant (a chat that uses the same
-tools as the signed-in user, via the Claude API; needs an API key setting and the `assistant` service).
+New kinds = a case in `Normalize` and `ApplyRequest`. Assistant (`api/assistant_handler.go`, Assistant screen):
+a manual tool loop on the Claude API (anthropic-sdk-go) inside the control-plane, running the same MCP tools as the
+signed-in user; off unless `OPENSCALE_ASSISTANT_API_KEY` is set, since its traffic leaves the install. Tests use a
+fake Claude server (`assistant_test.go`). Next: Phase F (hosted, billing, SSO).
 
 Phase D:
 - Schedules: `pipelines.schedule` is cron in UTC (`internal/schedule`); the orchestrator claims due rows

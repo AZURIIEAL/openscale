@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShellContainer } from './AppShellContainer';
 import { HomeScreen } from '@/domains/home/ui/HomeScreen';
+import { AssistantScreen } from '@/domains/assistant/ui/AssistantScreen';
 import { SuggestionsScreen } from '@/domains/suggestions/ui/SuggestionsScreen';
 import { PipelinesScreen } from '@/domains/pipelines/ui/PipelinesScreen';
 import { SqlEditorScreen } from '@/domains/sql-editor/ui/SqlEditorScreen';
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
           { path: 'ml-workbench', element: <MlWorkbenchScreen /> },
           { path: 'streaming', element: <ProjectStreamingScreen /> },
           { path: 'dashboards', element: <SavedQueriesDashboard /> },
+          { path: 'assistant', element: <AssistantScreen /> },
           { path: 'suggestions', element: <SuggestionsScreen /> },
         ],
       },

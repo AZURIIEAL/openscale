@@ -156,8 +156,7 @@ embedded real service, not mock data. The caveats are the real limits.
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
 
-**Not built yet:** branching pipelines and schedules,
-the assistant, single sign-on. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+**Not built yet:** branching pipelines, single sign-on. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
 
 ## Architecture
 
@@ -477,6 +476,24 @@ claude mcp add --transport http openscale https://openscale.example.com/api/mcp 
 A project admin can keep a project out of every assistant's reach with the
 switch on its **Home** screen (`aiSettings.access = "none"`). Revoking the
 token cuts the assistant off.
+
+### The in-app assistant
+
+Each project also has an **Assistant** screen: a chat that answers with the
+project's data. It uses the same tools as above, as the signed-in person with
+their role, so a viewer's assistant can read and propose but never apply. It
+runs inside the control-plane and calls the Claude API, so **questions, and the
+data the tools return, leave the install**. It is off until an administrator
+sets a key:
+
+```bash
+OPENSCALE_ASSISTANT_API_KEY=sk-ant-...      # in .env; restart the control-plane
+OPENSCALE_ASSISTANT_MODEL=claude-opus-5-5   # the default
+OPENSCALE_ASSISTANT_BASE_URL=               # only behind an egress proxy
+```
+
+If the model declines a request, the API retries it on another Claude model
+(server-side fallbacks). The conversation is kept in the browser tab only.
 
 ## Security
 
