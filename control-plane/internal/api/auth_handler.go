@@ -31,12 +31,14 @@ type AuthHandler struct {
 	cfg           AuthConfig
 	limiter       *auth.LoginLimiter
 	signupLimiter *auth.LoginLimiter
+	seats         *Licensing
 }
 
 func NewAuthHandler(database *db.DB, cfg AuthConfig) *AuthHandler {
 	return &AuthHandler{db: database, cfg: cfg,
 		limiter:       auth.NewLoginLimiter(5, 15*time.Minute, nil),
-		signupLimiter: auth.NewLoginLimiter(5, time.Hour, nil)}
+		signupLimiter: auth.NewLoginLimiter(5, time.Hour, nil),
+		seats:         newLicensing(database, cfg.License)}
 }
 
 func timeout(r *http.Request) (context.Context, context.CancelFunc) {

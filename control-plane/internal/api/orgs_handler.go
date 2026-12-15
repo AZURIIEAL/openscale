@@ -18,12 +18,13 @@ import (
 // OrgsHandler serves organizations: listing and creating them, their
 // members and roles, invitations, reset links and the audit log.
 type OrgsHandler struct {
-	db  *db.DB
-	cfg AuthConfig
+	db    *db.DB
+	cfg   AuthConfig
+	seats *Licensing
 }
 
 func NewOrgsHandler(database *db.DB, cfg AuthConfig) *OrgsHandler {
-	return &OrgsHandler{db: database, cfg: cfg}
+	return &OrgsHandler{db: database, cfg: cfg, seats: newLicensing(database, cfg.License)}
 }
 
 type orgCtxKey struct{}
@@ -98,6 +99,10 @@ func (h *OrgsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := timeout(r)
 	defer cancel()
+	// Owning an organization is a paid role.
+	if writeSeatErr(w, h.seats.CheckSeat(ctx, id.User.Email)) {
+		return
+	}
 	org, err := h.db.CreateOrg(ctx, id.User.ID, name, slug)
 	if err != nil {
 		if errors.Is(err, db.ErrConflict) {
@@ -168,6 +173,16 @@ func (h *OrgsHandler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 	if !auth.CanChangeMember(org.Role, from, to) {
 		http.Error(w, "your role doesn't allow this change", http.StatusForbidden)
 		return
+	}
+	if !isPaid(from) && isPaid(to) {
+		member, err := h.db.GetUser(ctx, userID)
+		if err != nil {
+			writeAuthErr(w, err)
+			return
+		}
+		if writeSeatErr(w, h.seats.CheckSeat(ctx, member.Email)) {
+			return
+		}
 	}
 	if err := h.db.UpdateMemberRole(ctx, org.ID, userID, to); err != nil {
 		writeAuthErr(w, err)
@@ -256,6 +271,9 @@ func (h *OrgsHandler) CreateInvitation(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, email+" is already a member", http.StatusConflict)
 			return
 		}
+	}
+	if isPaid(role) && writeSeatErr(w, h.seats.CheckSeat(ctx, email)) {
+		return
 	}
 	plain, hash, err := auth.NewToken(auth.LinkTokenPrefix)
 	if err != nil {

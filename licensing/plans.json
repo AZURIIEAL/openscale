@@ -1,0 +1,8 @@
+{
+  "plans": {
+    "starter":    { "label": "Starter",    "seats": 5,   "features": [],                                   "months": 12, "graceDays": 30 },
+    "team":       { "label": "Team",       "seats": 20,  "features": ["assistant"],                        "months": 12, "graceDays": 30 },
+    "business":   { "label": "Business",   "seats": 100, "features": ["assistant", "priority-support"],    "months": 12, "graceDays": 30 },
+    "enterprise": { "label": "Enterprise", "seats": 0,   "features": ["assistant", "priority-support"],    "months": 12, "graceDays": 60 }
+  }
+}

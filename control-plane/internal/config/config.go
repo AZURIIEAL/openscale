@@ -73,6 +73,9 @@ type Config struct {
 	// AllowSignup lets people create their own account and organization from
 	// the sign-in screen (and through GitHub/Google). Off: invitation only.
 	AllowSignup bool `env:"OPENSCALE_ALLOW_SIGNUP" envDefault:"false"`
+	// License is a license key (from OpenScale) used until an instance admin
+	// installs one from Settings. Empty: the free tier (3 paid seats).
+	License string `env:"OPENSCALE_LICENSE"`
 	// PublicURL is the install's address as browsers reach it
 	// (https://data.example.com), for sign-in providers' callbacks. Empty:
 	// the address each request came in on.

@@ -75,6 +75,7 @@ func NewRouter(d Deps) http.Handler {
 	authn := authenticator{db: d.DB, allowedOrigins: []string{d.FrontendOrigin}}
 	authHandler := NewAuthHandler(d.DB, d.Auth)
 	orgsHandler := NewOrgsHandler(d.DB, d.Auth)
+	licenseHandler := NewLicenseHandler(d.DB, d.Auth.License)
 	healthHandler := NewHealthHandler(d.Watcher)
 	actionHandler := NewContainerActionHandler(d.Watcher)
 	statsHandler := NewStatsHandler(d.Watcher)
@@ -137,6 +138,10 @@ func NewRouter(d Deps) http.Handler {
 			// The stack itself: anyone signed in sees its health; only
 			// instance admins act on containers, and only where allowed.
 			r.Get("/system-health", healthHandler.ServeHTTP)
+			// The install's license: anyone sees plan and seats; instance
+			// admins install a key.
+			r.Get("/license", licenseHandler.Get)
+			r.With(requireInstanceAdmin, noDemo).Put("/license", licenseHandler.Put)
 			r.Get("/container-stats", statsHandler.ServeHTTP)
 			r.Group(func(r chi.Router) {
 				r.Use(requireInstanceAdmin)

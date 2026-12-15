@@ -9,6 +9,7 @@ import { ShadowDepthSlider } from './ShadowDepthSlider';
 import { FontSizeStepper } from './FontSizeStepper';
 import { VisualModeSelector } from './VisualModeSelector';
 import { ChartStylePicker } from './ChartStylePicker';
+import { LicensePanel } from '@/shared/license/LicensePanel';
 
 /** Which modes have a scalable depth/glow/blur effect, and what the
  * "Shadow depth" slider (--shadow-scale) should be called for that mode.
@@ -109,6 +110,8 @@ export function ConnectionsScreen() {
             primary meters and chart series.
           </p>
         </Panel>
+
+        <LicensePanel />
       </div>
     </div>
   );

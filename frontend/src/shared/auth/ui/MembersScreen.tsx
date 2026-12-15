@@ -12,6 +12,8 @@ import { ROLE_HINTS, allowed, apiErrorMessage, assignableRoles, canChangeMember,
 import { FormError } from './AuthFrame';
 import { SectionTitle } from './AccountScreen';
 import { formatDate, inputClass, inputStyle } from './formStyles';
+import { useLicense, useRefreshLicense } from '@/shared/license/useLicense';
+import { seatSummary, seatsFull } from '@/shared/license/rules';
 
 /** The org the members screen opens on: the last-used project's. */
 function useDefaultOrgId(orgs: Org[]): string {
@@ -84,7 +86,11 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
   const queryClient = useQueryClient();
   const key = ['orgs', org.id, 'members'];
   const members = useQuery({ queryKey: key, queryFn: () => authGateway.listMembers(org.id) });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+  const refreshLicense = useRefreshLicense();
+  const refresh = () => {
+    refreshLicense();
+    return queryClient.invalidateQueries({ queryKey: key });
+  };
   const [link, setLink] = useState<{ email: string; url: string } | null>(null);
   const demo = useIsDemo();
 
@@ -193,8 +199,13 @@ function InvitationsPanel({ org }: { org: Org }) {
   const queryClient = useQueryClient();
   const key = ['orgs', org.id, 'invitations'];
   const invitations = useQuery({ queryKey: key, queryFn: () => authGateway.listInvitations(org.id) });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+  const refreshLicense = useRefreshLicense();
+  const refresh = () => {
+    refreshLicense();
+    return queryClient.invalidateQueries({ queryKey: key });
+  };
   const roles = assignableRoles(org.role);
+  const lic = useLicense().data;
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('viewer');
   const [link, setLink] = useState<{ email: string; url: string } | null>(null);
@@ -211,6 +222,11 @@ function InvitationsPanel({ org }: { org: Org }) {
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <SectionTitle eyebrow={org.name} title="Invite people" intro="An invitation is a link valid for 7 days. OpenScale doesn’t send email; copy the link and send it yourself." />
+      {lic && (
+        <span className="text-[12.5px]" style={{ color: seatsFull(lic) ? 'var(--status-warn, #b45309)' : 'var(--text-muted)' }}>
+          {seatSummary(lic)} on the {lic.plan} plan{seatsFull(lic) ? ': invite more people as viewers, which are free' : '; viewers are free'}.
+        </span>
+      )}
       {link && <LinkBox label={`Invitation for ${link.email}:`} url={link.url} onClose={() => setLink(null)} />}
       <form
         className="flex flex-wrap items-end gap-3"

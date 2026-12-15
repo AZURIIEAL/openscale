@@ -99,6 +99,7 @@ func main() {
 		InfraControls:    cfg.InfraControls,
 		AllowOrgCreation: cfg.AllowOrgCreation,
 		AllowSignup:      cfg.AllowSignup,
+		License:          api.LicenseConfig{Key: cfg.License},
 		PublicURL:        cfg.PublicURL,
 		SSO: sso.Enabled(sso.Config{
 			GitHubClientID: cfg.GitHubClientID, GitHubClientSecret: cfg.GitHubClientSecret,

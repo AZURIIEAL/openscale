@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/ed25519"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,11 +16,16 @@ import (
 func signupServer(t *testing.T, providers ...sso.Provider) *httptest.Server {
 	t.Helper()
 	d := dbtest.New(t)
+	// A public sign-up install runs on a license with room: unlimited here.
+	pub, priv, _ := ed25519.GenerateKey(nil)
+	now := time.Now()
+	key := signedKey(t, priv, 0, now, now.Add(24*time.Hour))
 	srv := httptest.NewServer(NewRouter(Deps{
 		DB:             d,
 		Metrics:        metrics.New(d),
 		FrontendOrigin: "http://localhost:5173",
-		Auth:           AuthConfig{SessionTTL: time.Hour, AllowSignup: true, SSO: providers},
+		Auth: AuthConfig{SessionTTL: time.Hour, AllowSignup: true, SSO: providers,
+			License: LicenseConfig{PublicKey: pub, Key: key}},
 	}))
 	t.Cleanup(srv.Close)
 	return srv

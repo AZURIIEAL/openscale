@@ -156,7 +156,7 @@ embedded real service, not mock data. The caveats are the real limits.
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
 
-**Not built yet:** branching pipelines, enterprise SSO (SAML), billing. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+**Not built yet:** branching pipelines, enterprise SSO (SAML), the billing portal (licenses are issued with a command for now). See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
 
 ## Architecture
 
@@ -507,6 +507,11 @@ applies to every project in it:
 | Editor | also add data, edit rules, queries and pipelines, run jobs |
 | Admin | also archive projects, invite people, change roles, make reset links |
 | Owner | also everything about the organization; admins can't touch owners |
+
+**Licensing.** Paid seats are people with a role of editor or above;
+viewers are free. Without a license an install runs the free tier (3 paid
+seats). A license key is checked offline and installed on Settings or with
+`OPENSCALE_LICENSE` ([docs/licensing.md](docs/licensing.md)).
 
 **Who can get an account.** By default, only people an admin invites (or
 the first-run setup). For a public trial install, `OPENSCALE_ALLOW_SIGNUP=true`

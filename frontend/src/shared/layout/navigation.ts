@@ -113,7 +113,7 @@ export const NAV_ENTRIES: NavEntry[] = [
     path: '/connections',
     label: 'Settings',
     icon: ConnectionsIcon,
-    subtitle: 'Console appearance and interface preferences.',
+    subtitle: 'Console appearance, and this install’s license.',
     scope: 'system',
   },
   {

@@ -84,6 +84,7 @@ const SSO_ERRORS: Record<string, string> = {
   unverified: 'That account’s email address isn’t verified with the provider. Verify it there, then try again.',
   cancelled: 'Sign-in was cancelled.',
   provider: 'The sign-in provider didn’t confirm who you are. Please try again.',
+  no_seat: 'This install has no free seat for a new organization owner. Ask its administrator.',
 };
 
 /** The sign-in screen's message for ?sso_error=…; "" when there is none. */

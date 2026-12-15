@@ -32,6 +32,8 @@ type AuthConfig struct {
 	// AllowSignup lets people create their own account (and organization)
 	// instead of waiting for an invitation. Never in a demo.
 	AllowSignup bool
+	// License is how license keys are checked (seats for editors and up).
+	License LicenseConfig
 	// SSO lists the outside sign-in providers (GitHub, Google) set up.
 	SSO []sso.Provider
 	// PublicURL is the install's address as browsers reach it, for

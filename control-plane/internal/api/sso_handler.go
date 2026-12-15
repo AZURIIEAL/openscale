@@ -134,6 +134,10 @@ func (h *AuthHandler) SSOCallback(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, db.ErrNotFound) && h.cfg.signupAllowed() {
 		user, err = h.ssoSignUp(r, p.Name, id)
 	}
+	if errors.Is(err, errNoSeat) {
+		fail("no_seat")
+		return
+	}
 	if errors.Is(err, db.ErrNotFound) {
 		_ = h.db.RecordAudit(ctx, db.AuditEntry{Action: "auth.sso_refused", Target: p.Name + ":" + id.Email, IP: clientIP(r)})
 		fail("no_account")
@@ -178,6 +182,9 @@ func (h *AuthHandler) ssoSignUp(r *http.Request, provider string, id sso.Identit
 	}
 	if n := []rune(name); len(n) > maxNameLen {
 		name = string(n[:maxNameLen])
+	}
+	if err := h.newcomerSeat(ctx, id.Email); err != nil {
+		return auth.User{}, err
 	}
 	orgName := defaultOrgName(name)
 	user, orgs, err := h.db.SignUp(ctx, id.Email, name, "", orgName, orgSlug(orgName))

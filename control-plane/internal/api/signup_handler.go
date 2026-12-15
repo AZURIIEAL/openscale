@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -69,6 +70,9 @@ func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		writeAuthErr(w, err)
 		return
 	}
+	if writeSeatErr(w, h.newcomerSeat(ctx, email)) {
+		return
+	}
 	hash, err := auth.HashPassword(in.Password)
 	if err != nil {
 		writeAuthErr(w, err)
@@ -91,4 +95,15 @@ func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		_ = h.db.RecordAudit(ctx, db.AuditEntry{OrgID: o.ID, UserID: user.ID, Action: "auth.signup", Target: email, IP: clientIP(r)})
 	}
 	h.writeStatus(w, r, http.StatusCreated, &user)
+}
+
+// newcomerSeat checks the seat a newcomer takes by owning a new
+// organization. Someone with invitations joins those instead, whose paid
+// roles already hold their seats.
+func (h *AuthHandler) newcomerSeat(ctx context.Context, email string) error {
+	n, err := h.db.CountPendingInvitations(ctx, email)
+	if err != nil || n > 0 {
+		return err
+	}
+	return h.seats.CheckSeat(ctx, email)
 }
