@@ -64,7 +64,7 @@ export const NAV_ENTRIES: NavEntry[] = [
     path: 'ml-workbench',
     label: 'ML Workbench',
     icon: MlWorkbenchIcon,
-    subtitle: 'MLflow experiments and models from the train job.',
+    subtitle: 'Train models on the project’s datasets and compare their runs.',
     scope: 'project',
   },
   {
