@@ -27,7 +27,7 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 | C Demo: seeded demo org, users per role, 3-4 sample projects, demo mode | **done** (`OPENSCALE_DEMO=true`, 4 samples, start-from-sample) |
 | D Hardening + self-host packaging: scoped MinIO users, schedules, backups, installer | **done** (schedules, backups, scoped MinIO users, installer, pinned images, per-user appearance) |
 | E AI: MCP read-only tools (old 6), suggestions (old 7), assistant (old 8), all acting as a user | **done** (MCP at `/api/mcp`, Suggestions, in-app Assistant) |
-| F Hosted: one stack per customer, billing, SSO | pending |
+| F Hosted: one stack per customer, billing, SSO | in progress (GitHub/Google sign-in done; billing next; hosting later) |
 
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
 
@@ -89,7 +89,12 @@ cd frontend && npm install && npm run lint && npx tsc -b && npm test
 ```
 
 ## Where to start
-Phase F (hosted: one stack per customer, billing, SSO) is next. Phase E (AI acting as a user) is done: the MCP server at `/api/mcp` (`internal/mcp` is the pure protocol;
+Phase F. Done: sign in with GitHub/Google (`internal/sso` pure flow; `api/sso_handler.go`; `db.SSOSignIn`
+links by provider id, then verified email, then pending invitations; never a stranger; docs/sso.md). Next:
+billing, decided 2026-12-15: editors and up are paid seats, viewers free; self-host pays a yearly signed
+license key checked offline; hosted pays a subscription (base per stack + seats); plans and per-organization
+deals are data the owner can customise without code; provider Paddle or Stripe (owner leaning to the plan's
+pick, Paddle as merchant of record). Hosting is parked. Phase E (AI acting as a user) is done: the MCP server at `/api/mcp` (`internal/mcp` is the pure protocol;
 `api/mcp_handler.go` holds the tools). Each tool is an in-process request to the router with the caller's own
 credentials (`api/replay.go`), so permissions are never duplicated; `aiSettings.access = "none"` hides a
 project. Suggestions (`internal/suggestions`, `/api/projects/{p}/suggestions`, Suggestions screen): a proposal

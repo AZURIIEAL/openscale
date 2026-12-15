@@ -77,3 +77,13 @@ export function useOrg(orgRef?: string): Org | undefined {
 export function useCanInOrg(orgRef: string | undefined, action: Action): boolean {
   return allowed(useOrg(orgRef)?.role, action);
 }
+
+/** The outside sign-in providers set up on this install (none by default). */
+export function useSsoProviders() {
+  return useQuery({ queryKey: ['auth', 'sso'], queryFn: () => authGateway.ssoProviders(), staleTime: 5 * 60_000 });
+}
+
+/** The outside accounts the signed-in person signs in with. */
+export function useLinkedIdentities() {
+  return useQuery({ queryKey: ['auth', 'identities'], queryFn: () => authGateway.identities() });
+}

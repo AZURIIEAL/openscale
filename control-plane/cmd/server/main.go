@@ -24,6 +24,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queryengine"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/sso"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/streaming"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/ws"
 )
@@ -96,6 +97,11 @@ func main() {
 		SessionTTL:       cfg.SessionTTL,
 		InfraControls:    cfg.InfraControls,
 		AllowOrgCreation: cfg.AllowOrgCreation,
+		PublicURL:        cfg.PublicURL,
+		SSO: sso.Enabled(sso.Config{
+			GitHubClientID: cfg.GitHubClientID, GitHubClientSecret: cfg.GitHubClientSecret,
+			GoogleClientID: cfg.GoogleClientID, GoogleClientSecret: cfg.GoogleClientSecret,
+		}),
 	}
 	if cfg.Demo {
 		plan := demo.DefaultPlan()

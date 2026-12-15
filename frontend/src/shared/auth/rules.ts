@@ -71,3 +71,23 @@ export function apiErrorMessage(err: unknown): string {
   if (!(err instanceof Error)) return 'Something went wrong.';
   return err.message.replace(/^[A-Z]+ \S+ failed: \d+ /, '');
 }
+
+/** Where a "Sign in with …" button goes: the provider's start route, with
+ * the page to come back to. */
+export function ssoStartUrl(provider: string, next: string): string {
+  return `/api/auth/sso/${encodeURIComponent(provider)}?next=${encodeURIComponent(next || '/')}`;
+}
+
+const SSO_ERRORS: Record<string, string> = {
+  no_account:
+    'No account or invitation matches that email. Ask an admin of your organization to invite the address you signed in with.',
+  unverified: 'That account’s email address isn’t verified with the provider. Verify it there, then try again.',
+  cancelled: 'Sign-in was cancelled.',
+  provider: 'The sign-in provider didn’t confirm who you are. Please try again.',
+};
+
+/** The sign-in screen's message for ?sso_error=…; "" when there is none. */
+export function ssoErrorMessage(code: string | null): string {
+  if (!code) return '';
+  return SSO_ERRORS[code] ?? 'Sign-in didn’t complete. Please try again.';
+}

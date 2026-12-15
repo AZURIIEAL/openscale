@@ -27,6 +27,7 @@ for k in $SECRETS; do
 done
 [ "$(val "$TMP/a.env" MINIO_ROOT_USER)" = openscale-root ] || fail "MINIO_ROOT_USER"
 [ "$(val "$TMP/a.env" OPENSCALE_SITE)" = data.example.com ] || fail "OPENSCALE_SITE"
+[ "$(val "$TMP/a.env" OPENSCALE_PUBLIC_URL)" = https://data.example.com ] || fail "OPENSCALE_PUBLIC_URL from --site"
 [ "$(val "$TMP/a.env" OPENSCALE_COOKIE_SECURE)" = true ] || fail "cookies not secure for a domain"
 [ "$(val "$TMP/a.env" COMPOSE_FILE)" = docker-compose.yml:docker-compose.deploy.yml ] || fail "COMPOSE_FILE"
 

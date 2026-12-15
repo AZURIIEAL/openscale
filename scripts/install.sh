@@ -64,7 +64,10 @@ if [ -z "$SITE" ] && [ -z "$(current OPENSCALE_SITE)" ] && [ "$ENV_ONLY" = false
 fi
 if [ -n "$SITE" ]; then
   set_value OPENSCALE_SITE "$SITE"
-  case "$SITE" in :*) set_value OPENSCALE_COOKIE_SECURE false ;; *) set_value OPENSCALE_COOKIE_SECURE true ;; esac
+  case "$SITE" in
+    :*) set_value OPENSCALE_COOKIE_SECURE false ;;
+    *) set_value OPENSCALE_COOKIE_SECURE true; set_value OPENSCALE_PUBLIC_URL "https://$SITE" ;;
+  esac
 fi
 default OPENSCALE_SITE :80
 default OPENSCALE_COOKIE_SECURE false

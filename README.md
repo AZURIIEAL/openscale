@@ -156,7 +156,7 @@ embedded real service, not mock data. The caveats are the real limits.
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
 
-**Not built yet:** branching pipelines, single sign-on. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+**Not built yet:** branching pipelines, enterprise SSO (SAML), billing. See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
 
 ## Architecture
 
@@ -507,6 +507,11 @@ applies to every project in it:
 | Editor | also add data, edit rules, queries and pipelines, run jobs |
 | Admin | also archive projects, invite people, change roles, make reset links |
 | Owner | also everything about the organization; admins can't touch owners |
+
+**Sign in with GitHub or Google** is optional: set an OAuth app's id and
+secret in `.env` ([docs/sso.md](docs/sso.md)). It lets in only people who
+already have an account, or a pending invitation, for the email the
+provider verified.
 
 People outside an organization can't tell its projects exist. The first
 account also **administers the install**: it alone can open Jupyter (a shell

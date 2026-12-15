@@ -79,6 +79,8 @@ and `OPENSCALE_INFRA_CONTROLS=true`.
 | GET | `/api/auth/status` | `{setupRequired, user, orgs[{id,slug,name,role}], infraControls}` |
 | POST | `/api/auth/setup` | First run only (`409` after): `{email, name, password, orgName}` creates the instance admin, owner of the first organization, and signs in |
 | POST | `/api/auth/login` · `/api/auth/logout` | `{email, password}`; 5 failures per address and email in 15 minutes answer `429` |
+| GET | `/api/auth/sso` · `/api/auth/sso/{provider}?next=` · `.../callback` | Providers set up (`[{name, label}]`, GitHub and Google, see [docs/sso.md](../docs/sso.md)) · send the browser to one · its return: signs in the account linked to the provider account, else the one with its verified email, else creates one from pending invitations; otherwise back to `/?sso_error=no_account\|unverified\|state\|provider\|cancelled` |
+| GET | `/api/auth/identities` | The provider accounts linked to the caller |
 | PATCH | `/api/auth/me` · POST `/api/auth/password` | Rename; change password (ends the user's other sessions) |
 | GET/POST/DELETE | `/api/auth/tokens[/{id}]` | The caller's API tokens; the token itself is returned once |
 | GET · POST | `/api/auth/invitations/{token}[/accept]` | See an invitation; accept it (signed in as the invited address, or `{name, password}` to create the account) |

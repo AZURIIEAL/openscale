@@ -111,6 +111,9 @@ func NewRouter(d Deps) http.Handler {
 			r.Get("/invitations/{token}", authHandler.GetInvitation)
 			r.Post("/invitations/{token}/accept", authHandler.AcceptInvitation)
 			r.Post("/password-resets/{token}", authHandler.CompletePasswordReset)
+			r.Get("/sso", authHandler.SSOProviders)
+			r.Get("/sso/{provider}", authHandler.SSOStart)
+			r.Get("/sso/{provider}/callback", authHandler.SSOCallback)
 
 			r.Group(func(r chi.Router) {
 				r.Use(requireUser)
@@ -119,6 +122,7 @@ func NewRouter(d Deps) http.Handler {
 				r.Get("/tokens", authHandler.ListTokens)
 				r.Post("/tokens", authHandler.CreateToken)
 				r.Delete("/tokens/{id}", authHandler.RevokeToken)
+				r.Get("/identities", authHandler.Identities)
 			})
 		})
 

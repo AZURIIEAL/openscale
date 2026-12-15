@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { useAuthStatus, useLogin, useSetup } from '../useAuth';
-import { ROLE_HINTS, apiErrorMessage, passwordProblem, roleLabel } from '../rules';
+import { useAuthStatus, useLogin, useSetup, useSsoProviders } from '../useAuth';
+import { ROLE_HINTS, apiErrorMessage, passwordProblem, roleLabel, ssoErrorMessage, ssoStartUrl } from '../rules';
 import type { DemoInfo } from '../entities';
 import { AuthFrame, Field, FormError } from './AuthFrame';
 
@@ -77,6 +77,18 @@ export function LoginScreen() {
   const demo = useAuthStatus().data?.demo;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const providers = useSsoProviders().data ?? [];
+  // A sign-in provider sends people back here with ?sso_error= when it fails.
+  const [ssoError] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('sso_error');
+    if (code) {
+      params.delete('sso_error');
+      const rest = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+    }
+    return ssoErrorMessage(code);
+  });
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -101,6 +113,24 @@ export function LoginScreen() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </RunButton>
       </form>
+      {providers.length > 0 && (
+        <div className="mt-4 flex flex-col gap-2">
+          <span className="text-center text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+            or
+          </span>
+          {providers.map((p) => (
+            <a
+              key={p.name}
+              href={ssoStartUrl(p.name, window.location.pathname + window.location.search)}
+              className="os-well flex items-center justify-center rounded-xl px-4 py-2.5 text-[14px] font-semibold no-underline"
+              style={{ color: 'var(--text-heading)' }}
+            >
+              Sign in with {p.label}
+            </a>
+          ))}
+        </div>
+      )}
+      <FormError message={ssoError} />
     </AuthFrame>
   );
 }

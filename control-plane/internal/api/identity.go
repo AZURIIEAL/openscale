@@ -10,6 +10,7 @@ import (
 
 	"github.com/AZURIIEAL/openscale/control-plane/internal/auth"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/sso"
 )
 
 // SessionCookie holds the browser's session token.
@@ -28,6 +29,11 @@ type AuthConfig struct {
 	AllowOrgCreation bool
 	// Demo, when set, makes this a shared public demo (see DemoConfig).
 	Demo *DemoConfig
+	// SSO lists the outside sign-in providers (GitHub, Google) set up.
+	SSO []sso.Provider
+	// PublicURL is the install's address as browsers reach it, for
+	// providers' callbacks; empty means the address of the request.
+	PublicURL string
 }
 
 // infraAllowed is whether container controls are on: never in a demo.

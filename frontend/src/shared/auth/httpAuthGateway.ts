@@ -6,9 +6,11 @@ import type {
   CreatedLink,
   Invitation,
   InvitationInfo,
+  LinkedIdentity,
   Member,
   Org,
   Role,
+  SsoProvider,
   User,
 } from './entities';
 
@@ -21,6 +23,8 @@ export const authGateway = {
     apiPost<AuthStatus>('/api/auth/setup', input),
   login: (email: string, password: string) => apiPost<AuthStatus>('/api/auth/login', { email, password }),
   logout: () => apiSend('POST', '/api/auth/logout'),
+  ssoProviders: () => apiGet<SsoProvider[]>('/api/auth/sso'),
+  identities: () => apiGet<LinkedIdentity[]>('/api/auth/identities'),
 
   updateMe: (name: string) => apiPatch<User>('/api/auth/me', { name }),
   changePassword: (currentPassword: string, newPassword: string) =>

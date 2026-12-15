@@ -94,3 +94,17 @@ export interface CreatedLink {
   token: string;
   expiresAt: string;
 }
+
+/** An outside sign-in provider this install has set up. */
+export interface SsoProvider {
+  name: string;
+  label: string;
+}
+
+/** An outside account the signed-in person signs in with. */
+export interface LinkedIdentity {
+  provider: string;
+  email: string;
+  createdAt: string;
+  lastUsedAt: string;
+}

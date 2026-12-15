@@ -66,6 +66,17 @@ type Config struct {
 	// AllowOrgCreation lets any signed-in user create organizations; when
 	// false only instance admins can.
 	AllowOrgCreation bool `env:"OPENSCALE_ALLOW_ORG_CREATION" envDefault:"false"`
+	// PublicURL is the install's address as browsers reach it
+	// (https://data.example.com), for sign-in providers' callbacks. Empty:
+	// the address each request came in on.
+	PublicURL string `env:"OPENSCALE_PUBLIC_URL"`
+	// Sign in with GitHub / Google: each is on when its OAuth app's id and
+	// secret are both set. The app's callback is
+	// {PublicURL}/api/auth/sso/{github|google}/callback.
+	GitHubClientID     string `env:"OPENSCALE_GITHUB_CLIENT_ID"`
+	GitHubClientSecret string `env:"OPENSCALE_GITHUB_CLIENT_SECRET"`
+	GoogleClientID     string `env:"OPENSCALE_GOOGLE_CLIENT_ID"`
+	GoogleClientSecret string `env:"OPENSCALE_GOOGLE_CLIENT_SECRET"`
 
 	// SamplesDir holds the sample projects (the repository's samples/,
 	// mounted into the container). Missing means no samples are offered.

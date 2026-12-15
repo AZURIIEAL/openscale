@@ -4,7 +4,7 @@ import { Copy, Trash2 } from 'lucide-react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { authGateway } from '../httpAuthGateway';
-import { AUTH_STATUS_KEY, useIsDemo, useSession } from '../useAuth';
+import { AUTH_STATUS_KEY, useIsDemo, useLinkedIdentities, useSession, useSsoProviders } from '../useAuth';
 import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
 import { Field, FormError } from './AuthFrame';
 import { formatDate, inputClass, inputStyle } from './formStyles';
@@ -57,6 +57,7 @@ export function AccountScreen() {
           {user.isInstanceAdmin && <li style={{ color: 'var(--text-muted)' }}>You also administer this install (infrastructure, notebooks).</li>}
         </ul>
       </Panel>
+      {!demo && <SignInMethodsPanel />}
       {!demo && <PasswordPanel />}
       <TokensPanel shown={newToken} onCreated={setNewToken} />
       <AssistantPanel token={newToken} />
@@ -91,6 +92,38 @@ function ProfilePanel({ name: initial, email }: { name: string; email: string })
           {save.isSuccess && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Saved.</span>}
         </div>
       </form>
+    </Panel>
+  );
+}
+
+/** Which outside accounts (GitHub, Google) sign this person in. Shown only
+ * where the install has a provider set up or the person has used one. */
+function SignInMethodsPanel() {
+  const providers = useSsoProviders().data ?? [];
+  const linked = useLinkedIdentities().data ?? [];
+  if (providers.length === 0 && linked.length === 0) return null;
+  const label = (name: string) => providers.find((p) => p.name === name)?.label ?? name;
+  return (
+    <Panel className="flex flex-col gap-3 p-6">
+      <SectionTitle
+        eyebrow="Security"
+        title="Sign-in methods"
+        intro="Signing in with GitHub or Google links that account to this one when its verified email matches yours."
+      />
+      {linked.length === 0 ? (
+        <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          None linked yet. Sign out and use “Sign in with {providers.map((p) => p.label).join('” or “')}” to link one.
+        </span>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px]">
+          {linked.map((i) => (
+            <li key={i.provider + i.email} style={{ color: 'var(--text-body)' }}>
+              <span className="font-semibold">{label(i.provider)}</span> · {i.email}{' '}
+              <span style={{ color: 'var(--text-muted)' }}>— last used {formatDate(i.lastUsedAt)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Panel>
   );
 }

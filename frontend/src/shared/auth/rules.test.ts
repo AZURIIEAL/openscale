@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ssoErrorMessage,
+  ssoStartUrl,
   allowed,
   apiErrorMessage,
   assignableRoles,
@@ -79,5 +81,20 @@ describe('apiErrorMessage', () => {
     );
     expect(apiErrorMessage(new Error('plain'))).toBe('plain');
     expect(apiErrorMessage('x')).toBe('Something went wrong.');
+  });
+});
+
+describe('single sign-on', () => {
+  it('starts at the provider route, carrying where to come back to', () => {
+    expect(ssoStartUrl('github', '/p/sales/home')).toBe('/api/auth/sso/github?next=%2Fp%2Fsales%2Fhome');
+    expect(ssoStartUrl('google', '')).toBe('/api/auth/sso/google?next=%2F');
+  });
+  it('explains each way it can fail', () => {
+    expect(ssoErrorMessage('no_account')).toMatch(/invit/i);
+    expect(ssoErrorMessage('unverified')).toMatch(/verif/i);
+    expect(ssoErrorMessage('cancelled')).toMatch(/cancel/i);
+    expect(ssoErrorMessage('state')).toMatch(/try again/i);
+    expect(ssoErrorMessage('whatever')).toMatch(/try again/i);
+    expect(ssoErrorMessage(null)).toBe('');
   });
 });
