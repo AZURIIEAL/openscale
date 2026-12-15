@@ -32,6 +32,8 @@ type Deps struct {
 	Streaming *streaming.Client
 	Lake      *lake.Client
 	Engine    *queryengine.Client
+	// LakeFiles overrides Lake for reading dataset files (tests fake it).
+	LakeFiles lakeFiles
 	// MLflow is the tracking store the ML Workbench reads runs from.
 	MLflow         *mlflow.Client
 	Orchestrator   *Orchestrator
@@ -91,6 +93,11 @@ func NewRouter(d Deps) http.Handler {
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
 	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)
 	mlHandler := NewMLHandler(d.MLflow)
+	var files lakeFiles = d.LakeFiles
+	if files == nil && d.Lake != nil {
+		files = d.Lake
+	}
+	datasetFilesHandler := NewDatasetFilesHandler(d.DB, files)
 	// The MCP tools call this same router as the caller, so they need it.
 	var self http.Handler = r
 	mcpHandler := newMCPHandler(func() http.Handler { return self })
@@ -237,6 +244,9 @@ func NewRouter(d Deps) http.Handler {
 				r.With(write).Post("/datasets/{name}/files", datasetsHandler.AddFile)
 				r.Get("/datasets/{name}/preview", datasetsHandler.Preview)
 				r.Get("/datasets/{name}/profile", datasetsHandler.Profile)
+				// Whole-dataset reads (the notebook helper): the Parquet parts.
+				r.Get("/datasets/{name}/files", datasetFilesHandler.List)
+				r.Get("/datasets/{name}/files/{part}", datasetFilesHandler.Get)
 				r.With(write).Put("/datasets/{name}/rules", datasetsHandler.UpdateRules)
 				// Testing rules and running SQL read data; the engine's
 				// sandbox refuses writes, so viewers may do both.

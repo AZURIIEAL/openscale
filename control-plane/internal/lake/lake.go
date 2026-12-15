@@ -148,3 +148,26 @@ func (c *Client) DeletePrefix(ctx context.Context, prefix string) error {
 	}
 	return nil
 }
+
+// ErrNotFound: no object at that key.
+var ErrNotFound = errors.New("lake: not found")
+
+// GetObject opens one object for streaming; the caller closes it. A
+// missing key is ErrNotFound.
+func (c *Client) GetObject(ctx context.Context, key string) (io.ReadCloser, int64, error) {
+	obj, err := c.mc.GetObject(ctx, bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, 0, fmt.Errorf("lake: get %q: %w", key, err)
+	}
+	// minio-go only talks to the server on first use: Stat surfaces a
+	// missing key before any bytes are written to the response.
+	info, err := obj.Stat()
+	if err != nil {
+		_ = obj.Close()
+		if isNotFound(err) {
+			return nil, 0, ErrNotFound
+		}
+		return nil, 0, fmt.Errorf("lake: stat %q: %w", key, err)
+	}
+	return obj, info.Size, nil
+}
