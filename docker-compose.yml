@@ -351,11 +351,16 @@ services:
   jupyter:
     build:
       context: ./jupyter
+      # The shared openscale library, for openscale.dataset() / .sql().
+      additional_contexts:
+        libs: ./libs
     container_name: openscale-jupyter
     ports:
       - "8888:8888"
     environment:
       JUPYTER_TOKEN: "openscale-dev"
+      # Where openscale.dataset() and openscale.sql() reach the control-plane.
+      OPENSCALE_API_URL: "http://control-plane:8080"
     volumes:
       # rw: notebook 03 writes real output files.
       - ./notebooks:/home/jovyan/notebooks

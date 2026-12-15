@@ -31,9 +31,11 @@ declare -A DOCKERFILE=(
   [gateway]=gateway/Dockerfile
 )
 # The gateway (docker-compose.deploy.yml) builds the frontend as its context
-# and pulls its Caddy config from a second, named context.
+# and pulls its Caddy config from a second, named context; jupyter pulls the
+# shared libs/openscale the same way.
 declare -A EXTRA=(
   [gateway]="--build-context gateway=./gateway"
+  [jupyter]="--build-context libs=./libs"
 )
 
 services=("$@")
