@@ -21,6 +21,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/docker"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/lake"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/metrics"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/mlflow"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queryengine"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
@@ -124,6 +125,7 @@ func main() {
 		Streaming:      streamingClient,
 		Lake:           lakeClient,
 		Engine:         engine,
+		MLflow:         mlflow.NewClient(cfg.MLflowURL),
 		Orchestrator:   orchestrator,
 		Metrics:        m,
 		FrontendOrigin: cfg.FrontendOrigin,

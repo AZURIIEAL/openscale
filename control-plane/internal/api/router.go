@@ -14,6 +14,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/docker"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/lake"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/metrics"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/mlflow"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/queryengine"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
@@ -31,6 +32,8 @@ type Deps struct {
 	Streaming      *streaming.Client
 	Lake           *lake.Client
 	Engine         *queryengine.Client
+	// MLflow is the tracking store the ML Workbench reads runs from.
+	MLflow         *mlflow.Client
 	Orchestrator   *Orchestrator
 	Metrics        *metrics.Metrics
 	FrontendOrigin string
@@ -86,6 +89,7 @@ func NewRouter(d Deps) http.Handler {
 	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
 	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)
+	mlHandler := NewMLHandler(d.MLflow)
 	// The MCP tools call this same router as the caller, so they need it.
 	var self http.Handler = r
 	mcpHandler := newMCPHandler(func() http.Handler { return self })
@@ -106,6 +110,7 @@ func NewRouter(d Deps) http.Handler {
 			r.Get("/status", authHandler.Status)
 			r.Post("/setup", authHandler.Setup)
 			r.Post("/login", authHandler.Login)
+			r.Post("/signup", authHandler.Signup)
 			r.Post("/logout", authHandler.Logout)
 			r.Get("/check", authHandler.Check)
 			r.Get("/invitations/{token}", authHandler.GetInvitation)
@@ -235,6 +240,10 @@ func NewRouter(d Deps) http.Handler {
 				// The project's own SQL editor backend: DuckDB over its datasets.
 				r.Post("/query", projectQueryHandler.Run)
 				r.Get("/query/catalog", projectQueryHandler.Catalog)
+
+				// The ML Workbench: the project's training runs (read-only).
+				r.Get("/ml/runs", mlHandler.ListRuns)
+				r.Get("/ml/runs/{runId}", mlHandler.GetRun)
 			})
 		})
 	})

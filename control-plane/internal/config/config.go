@@ -51,6 +51,10 @@ type Config struct {
 	// when run directly.
 	QueryEngineURL string `env:"QUERY_ENGINE_URL" envDefault:"http://localhost:8090"`
 
+	// MLflowURL is the MLflow tracking server the ML Workbench reads runs
+	// from. Like the query engine, only the control-plane calls it.
+	MLflowURL string `env:"MLFLOW_URL" envDefault:"http://localhost:5000"`
+
 	// MaxUploadBytes caps one dataset file upload. Uploads stream straight
 	// to MinIO, so this bounds lake usage, not memory.
 	MaxUploadBytes int64 `env:"MAX_UPLOAD_BYTES" envDefault:"2147483648"`
