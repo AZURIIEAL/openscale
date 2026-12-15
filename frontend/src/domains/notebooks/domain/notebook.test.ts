@@ -108,6 +108,12 @@ describe('notebookReducer', () => {
     expect(s.notebook.cells.map((c) => c.id)).toEqual(['fresh']);
   });
 
+  it('can insert a cell that already has code', () => {
+    let s = load();
+    s = notebookReducer(s, { type: 'insert', after: 'c1', cellType: 'code', id: 'd1', source: 'df = 1' });
+    expect(s.notebook.cells[2]).toMatchObject({ id: 'd1', source: 'df = 1' });
+  });
+
   it('turning code into text drops its outputs', () => {
     let s = load();
     s = notebookReducer(s, { type: 'setType', id: 'c1', cellType: 'markdown' });

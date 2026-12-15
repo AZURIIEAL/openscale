@@ -3,7 +3,16 @@ import { notebookEntries, projectNotebookDir } from '../domain/rules';
 import { contents, ensureDir } from '../infrastructure/jupyterApi';
 
 const EMPTY_NOTEBOOK = {
-  cells: [{ cell_type: 'code', id: 'first', source: [], metadata: {}, outputs: [], execution_count: null }],
+  cells: [
+    {
+      cell_type: 'code',
+      id: 'first',
+      source: ["# This project's datasets. Load one with openscale.dataset(\"name\"), or pick it under Datasets.\n", 'openscale.datasets()'],
+      metadata: {},
+      outputs: [],
+      execution_count: null,
+    },
+  ],
   metadata: { kernelspec: { name: 'python3', display_name: 'Python 3', language: 'python' }, language_info: { name: 'python' } },
   nbformat: 4,
   nbformat_minor: 5,

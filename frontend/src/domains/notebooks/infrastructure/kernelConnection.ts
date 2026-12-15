@@ -42,15 +42,16 @@ export class KernelConnection {
     return () => this.statusListeners.delete(f);
   }
 
-  /** Sends an execute_request; its id is the `parent` of every reply. */
-  execute(code: string): string {
+  /** Sends an execute_request; its id is the `parent` of every reply.
+   * Silent runs (setup) don't count or show up in history. */
+  execute(code: string, { silent = false } = {}): string {
     const msgId = crypto.randomUUID();
     this.send({
       header: { msg_id: msgId, username: 'openscale', session: this.clientSession, msg_type: 'execute_request', version: '5.3', date: new Date().toISOString() },
       parent_header: {},
       metadata: {},
       channel: 'shell',
-      content: { code, silent: false, store_history: true, user_expressions: {}, allow_stdin: false, stop_on_error: true },
+      content: { code, silent, store_history: !silent, user_expressions: {}, allow_stdin: false, stop_on_error: true },
     });
     return msgId;
   }

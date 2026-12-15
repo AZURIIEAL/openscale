@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpen, FileCode2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Database, FileCode2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useSession } from '@/shared/auth/useAuth';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
+import { useDatasets } from '@/domains/datasets/application/useDatasets';
 import { useNotebookFiles, useNotebookList } from '../application/useNotebookList';
-import { newNotebookPath, type NotebookEntry } from '../domain/rules';
+import { datasetSnippet, newNotebookPath, type NotebookEntry } from '../domain/rules';
 import { NotebookEditor, type EditorControls } from './NotebookEditor';
 import './notebook.css';
 
@@ -43,6 +44,7 @@ export function NotebooksScreen() {
 function NotebookWorkspace() {
   const { slug } = useCurrentProject();
   const list = useNotebookList(slug);
+  const datasets = useDatasets();
   const files = useNotebookFiles(slug);
   const [params, setParams] = useSearchParams();
   const current = params.get('notebook') ?? undefined;
@@ -111,6 +113,38 @@ function NotebookWorkspace() {
           ))}
           <NewNotebook disabled={!list.isSuccess} onCreate={create} />
         </Section>
+        {(datasets.data?.length ?? 0) > 0 && (
+          <Section title="Datasets">
+            {datasets.data!.map((d) => {
+              const ready = d.status === 'ready';
+              const usable = ready && !!current;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  disabled={!usable}
+                  onClick={() => editor.current?.insertCode(datasetSnippet(d.name))}
+                  title={!ready ? `${d.name} is ${d.status}` : current ? `Add a cell that loads ${d.name}` : 'Open a notebook first'}
+                  className="nb-dataset flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
+                  style={{ border: 'none', background: 'transparent', cursor: usable ? 'pointer' : 'default', opacity: ready ? 1 : 0.5 }}
+                >
+                  <Database size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} />
+                  <span className="flex-1 truncate text-[13px]" style={{ color: 'var(--text-body)' }}>
+                    {d.name}
+                  </span>
+                  {usable && (
+                    <span className="nb-dataset-add text-[11px] font-semibold" style={{ color: 'var(--brand)' }}>
+                      + Insert
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            <span className="px-2.5 text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
+              {current ? 'Click one to load it into the notebook.' : 'Open a notebook to load one.'}
+            </span>
+          </Section>
+        )}
         {(list.data?.examples.length ?? 0) > 0 && (
           <Section title="Examples">
             {list.data!.examples.map((n) => (
@@ -122,7 +156,7 @@ function NotebookWorkspace() {
 
       <Panel className="relative min-h-0 overflow-hidden p-0">
         {current ? (
-          <NotebookEditor key={current} path={current} title={nameOf(current)} register={register} onRename={(to) => rename(current, to)} />
+          <NotebookEditor key={current} path={current} projectSlug={slug} title={nameOf(current)} register={register} onRename={(to) => rename(current, to)} />
         ) : (
           <Welcome recent={own.slice(0, 4)} onOpen={open} onCreate={() => void create(untitledName(takenIn(dir)))} ready={list.isSuccess} />
         )}

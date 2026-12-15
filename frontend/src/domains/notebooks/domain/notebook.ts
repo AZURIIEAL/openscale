@@ -179,7 +179,7 @@ export type NotebookAction =
   | { type: 'load'; notebook: Notebook }
   | { type: 'select'; id: string }
   | { type: 'edit'; id: string; source: string }
-  | { type: 'insert'; after: string | null; cellType: CellType; id: string }
+  | { type: 'insert'; after: string | null; cellType: CellType; id: string; source?: string }
   | { type: 'delete'; id: string; replacementId?: string }
   | { type: 'move'; id: string; by: -1 | 1 }
   | { type: 'setType'; id: string; cellType: CellType }
@@ -212,7 +212,7 @@ export function notebookReducer(s: NotebookState, a: NotebookAction): NotebookSt
       return mapCell(s, a.id, (c) => (c.source === a.source ? c : { ...c, source: a.source }));
     case 'insert': {
       const at = a.after === null ? 0 : cells.findIndex((c) => c.id === a.after) + 1;
-      const next = [...cells.slice(0, at), emptyCell(a.id, a.cellType), ...cells.slice(at)];
+      const next = [...cells.slice(0, at), { ...emptyCell(a.id, a.cellType), source: a.source ?? '' }, ...cells.slice(at)];
       return { ...s, version: s.version + 1, selected: a.id, notebook: { ...s.notebook, cells: next } };
     }
     case 'delete': {

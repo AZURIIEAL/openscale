@@ -106,3 +106,8 @@
 .nb-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--nb-accent-soft); color: var(--text-body); }
 
 .nb-kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border-default); color: var(--text-muted); background: var(--surface-card); }
+
+/* Sidebar datasets: "+ Insert" shows on hover. */
+.nb-dataset:hover:not(:disabled) { background: var(--surface-hover) !important; }
+.nb-dataset .nb-dataset-add { visibility: hidden; }
+.nb-dataset:hover .nb-dataset-add, .nb-dataset:focus-visible .nb-dataset-add { visibility: visible; }

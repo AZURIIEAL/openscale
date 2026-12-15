@@ -12,10 +12,13 @@ export interface EditorControls {
   flush: () => Promise<void>;
   /** Drops pending edits (before a delete), so nothing writes the file back. */
   discard: () => void;
+  /** Adds a code cell with `source` below the selected cell and focuses it. */
+  insertCode: (source: string) => void;
 }
 
 interface NotebookEditorProps {
   path: string;
+  projectSlug: string;
   title: string;
   onRename: (to: string) => Promise<string | undefined>;
   register: (controls: EditorControls | null) => void;
@@ -34,19 +37,27 @@ const KERNEL: Record<KernelStatus, { label: string; tone: 'success' | 'info' | '
 const SAVE_LABEL: Record<SaveState, string> = { saved: 'Saved', unsaved: 'Unsaved changes', saving: 'Saving…', failed: 'Couldn’t save — retrying on next change' };
 
 /** The notebook itself: a toolbar, then the cells. */
-export function NotebookEditor({ path, title, onRename, register }: NotebookEditorProps) {
-  const doc = useNotebookDocument(path);
+export function NotebookEditor({ path, projectSlug, title, onRename, register }: NotebookEditorProps) {
+  const doc = useNotebookDocument(path, projectSlug);
   const { state, dispatch } = doc;
   const cells = state.notebook.cells;
   const [editingText, setEditingText] = useState<Set<string>>(new Set());
   const [focus, setFocus] = useState<{ id: string; token: number }>();
   const [undo, setUndo] = useState<{ cell: Cell; index: number }>();
   const [confirmRestart, setConfirmRestart] = useState(false);
-  const live = useRef({ cells, doc, editingText });
-  live.current = { cells, doc, editingText };
+  const live = useRef({ cells, doc, editingText, selected: state.selected });
+  live.current = { cells, doc, editingText, selected: state.selected };
 
   useEffect(() => {
-    register({ flush: () => live.current.doc.save(), discard: () => dispatch({ type: 'discard' }) });
+    register({
+      flush: () => live.current.doc.save(),
+      discard: () => dispatch({ type: 'discard' }),
+      insertCode: (source) => {
+        const { doc: d, selected, cells: list } = live.current;
+        const id = d.insert(selected ?? list.at(-1)?.id ?? null, 'code', source);
+        setFocus({ id, token: Date.now() });
+      },
+    });
     return () => register(null);
   }, [register, dispatch]);
 

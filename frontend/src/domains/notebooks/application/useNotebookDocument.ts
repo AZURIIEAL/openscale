@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { emptyCell, fromIpynb, initialState, isDirty, notebookReducer, toIpynb, type CellType } from '../domain/notebook';
 import { contents } from '../infrastructure/jupyterApi';
+import { kernelSetupCode } from '../domain/rules';
 import { KernelConnection, type KernelStatus } from '../infrastructure/kernelConnection';
+import { notebookToken } from '../infrastructure/notebookToken';
 
 const AUTOSAVE_MS = 1500;
 export const newCellId = () => crypto.randomUUID().slice(0, 8);
@@ -12,7 +14,7 @@ export type SaveState = 'saved' | 'unsaved' | 'saving' | 'failed';
  * One open notebook: its document (loaded from and autosaved to the
  * notebook server), its kernel, and the commands the editor offers.
  */
-export function useNotebookDocument(path: string) {
+export function useNotebookDocument(path: string, projectSlug: string) {
   const [state, dispatch] = useReducer(notebookReducer, initialState);
   const [loadError, setLoadError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -46,9 +48,24 @@ export function useNotebookDocument(path: string) {
         if (cancelled) return k.dispose();
         conn = k;
         kernel.current = k;
+        // Connect the kernel to the project (openscale.dataset / .sql) each
+        // time it's ready after connecting or restarting.
+        let needsSetup = true;
+        let freshToken = false;
         k.onStatus((s) => {
           setKernelStatus(s);
-          if (s === 'restarting' || s === 'dead') dispatch({ type: 'kernelReset' });
+          if (s === 'restarting' || s === 'dead') {
+            dispatch({ type: 'kernelReset' });
+            needsSetup = true;
+            freshToken = s === 'restarting';
+          }
+          if (s === 'idle' && needsSetup) {
+            needsSetup = false;
+            notebookToken(freshToken)
+              .then((token) => !cancelled && k.execute(kernelSetupCode(projectSlug, token), { silent: true }))
+              .catch(() => undefined); // the helper explains itself if it's used unconfigured
+            freshToken = false;
+          }
         });
         k.onMessage((msg) => dispatch({ type: 'kernel', msg, now: performance.now() }));
       })
@@ -62,7 +79,7 @@ export function useNotebookDocument(path: string) {
       const s = latest.current;
       if (isDirty(s) && s.notebook.cells.length) void contents.write(path, toIpynb(s.notebook));
     };
-  }, [path]);
+  }, [path, projectSlug]);
 
   const save = useCallback(async () => {
     const s = latest.current;
@@ -105,9 +122,9 @@ export function useNotebookDocument(path: string) {
     }
   }, []);
 
-  const insert = useCallback((after: string | null, cellType: CellType = 'code') => {
+  const insert = useCallback((after: string | null, cellType: CellType = 'code', source?: string) => {
     const id = newCellId();
-    dispatch({ type: 'insert', after, cellType, id });
+    dispatch({ type: 'insert', after, cellType, id, source });
     return id;
   }, []);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newNotebookPath, notebookEntries, projectNotebookDir } from './rules';
+import { datasetSnippet, kernelSetupCode, newNotebookPath, notebookEntries, projectNotebookDir, pythonName } from './rules';
 
 describe('projectNotebookDir', () => {
   it('gives each project its own folder', () => {
@@ -33,5 +33,29 @@ describe('notebookEntries', () => {
     ]);
     expect(entries.map((e) => e.name)).toEqual(['a', 'b']);
     expect(entries[0].path).toBe('p/a.ipynb');
+  });
+});
+
+describe('pythonName', () => {
+  it('turns a dataset name into a variable name', () => {
+    expect(pythonName('penguins')).toBe('penguins');
+    expect(pythonName('Fare training-2024')).toBe('fare_training_2024');
+    expect(pythonName('2024 trips')).toBe('df_2024_trips');
+    expect(pythonName('class')).toBe('class_df');
+    expect(pythonName('***')).toBe('df');
+  });
+});
+
+describe('datasetSnippet', () => {
+  it('loads the dataset and shows its first rows', () => {
+    expect(datasetSnippet('fare training')).toBe('fare_training = openscale.dataset("fare training")\nfare_training.head()');
+  });
+});
+
+describe('kernelSetupCode', () => {
+  it('connects the kernel to the project, with values safely quoted', () => {
+    const code = kernelSetupCode('sales', 'osk_"x\\');
+    expect(code).toContain('import openscale.notebook as openscale');
+    expect(code).toContain('openscale.configure(project="sales", token="osk_\\"x\\\\")');
   });
 });
