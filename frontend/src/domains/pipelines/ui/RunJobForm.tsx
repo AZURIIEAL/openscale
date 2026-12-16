@@ -5,6 +5,7 @@ import { useDatasets } from '@/domains/datasets/application/useDatasets';
 import type { Dataset } from '@/domains/datasets/domain/entities';
 import type { ParamSpec, ParamValues } from '../domain/entities';
 import { initialParamValues, paramErrors, paramsFromValues, valuesFromParams } from '../domain/rules';
+import { NotebookField, PythonCodeField } from './CodeFields';
 
 interface RunJobFormProps {
   /** The job's params schema from the catalog; the form renders one field per entry. */
@@ -208,6 +209,8 @@ interface ParamInputProps {
 
 function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamInputProps) {
   const value = typeof rawValue === 'string' ? rawValue : '';
+  if (spec.format === 'python') return <PythonCodeField value={value} onChange={onChange} />;
+  if (spec.format === 'notebook') return <NotebookField value={value} onChange={onChange} className={inputClass} style={inputStyle} />;
   switch (spec.type) {
     case 'month':
       return <MonthYearField spec={spec} value={value} onChange={onChange} />;

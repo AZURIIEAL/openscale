@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Well } from '@/shared/design-system/Well';
+import { useSession } from '@/shared/auth/useAuth';
 import { ActionButton } from '@/domains/datasets/ui/ActionButton';
 import { useSavePipeline } from '../application/usePipelines';
 import type { JobDefinition, Pipeline, PipelineParameter, PipelineStep } from '../domain/entities';
@@ -16,7 +17,7 @@ import {
   suggestedEdges,
   undeclaredReferences,
 } from '../domain/graph';
-import { initialParamValues, paramsFromValues } from '../domain/rules';
+import { codeStepsFor, initialParamValues, paramsFromValues } from '../domain/rules';
 import { SCHEDULE_PRESETS, presetFor } from '../domain/schedule';
 import { PipelineCanvas } from './PipelineCanvas';
 import { ParametersEditor } from './ParametersEditor';
@@ -50,6 +51,11 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
   const [selected, setSelected] = useState<string | null>(null);
   const [edgeError, setEdgeError] = useState<string | null>(null);
   const save = useSavePipeline();
+  const isInstanceAdmin = useSession().user.isInstanceAdmin;
+  // Code steps run with whatever the notebook server can reach: only
+  // instance admins add them (the control-plane refuses anyone else).
+  const offered = (keep?: string) => jobs.filter((j) => !j.adminOnly || isInstanceAdmin || j.type === keep);
+  const lockedSteps = isInstanceAdmin ? [] : codeStepsFor(steps, jobs);
 
   const schemaOf = (type: string) => jobs.find((j) => j.type === type)?.paramsSchema ?? [];
   const defaults = (type: string) => paramsFromValues(schemaOf(type), initialParamValues(schemaOf(type)));
@@ -164,7 +170,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
             onChange={(e) => e.target.value && addStep(e.target.value)}
           >
             <option value="">{selected ? `+ Add a step after ${selected}…` : '+ Add a step…'}</option>
-            {jobs.map((j) => (
+            {offered().map((j) => (
               <option key={j.type} value={j.type}>
                 {j.stage ? `${j.label} (${j.stage})` : j.label}
               </option>
@@ -194,7 +200,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
           </p>
         )}
 
-        <div className="grid gap-4" style={{ gridTemplateColumns: current ? 'minmax(0, 1fr) minmax(18rem, 24rem)' : 'minmax(0, 1fr)' }}>
+        <div className="grid gap-4" style={{ gridTemplateColumns: !current ? 'minmax(0, 1fr)' : schemaOf(current.jobType).some((p) => p.format === 'python') ? 'minmax(0, 1fr) minmax(24rem, 38rem)' : 'minmax(0, 1fr) minmax(18rem, 24rem)' }}>
           <div className="relative min-w-0">
             <PipelineCanvas
               steps={steps}
@@ -216,7 +222,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
               key={current.id}
               step={current}
               steps={steps}
-              jobs={jobs}
+              jobs={offered(current.jobType)}
               otherOutputs={pipelineOutputs(steps, schemaOf, current.id)}
               onRename={(to) => {
                 setSteps((all) => renameStep(all, current.id, to));
@@ -239,10 +245,19 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
           Steps use {undeclared.map((u) => `{{params.${u}}}`).join(', ')}, but there is no such parameter. Add it above or fix the step.
         </p>
       )}
+      {lockedSteps.length > 0 && (
+        <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
+          {lockedSteps.join(', ')} {lockedSteps.length === 1 ? 'runs' : 'run'} code on the notebook server, so only an instance admin can save this
+          pipeline. Remove {lockedSteps.length === 1 ? 'it' : 'them'} or ask an instance admin.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-1" />
         <ActionButton onClick={onDone}>Cancel</ActionButton>
-        <ActionButton onClick={onSave} disabled={save.isPending || !name.trim() || steps.length === 0 || paramProblems || undeclared.length > 0}>
+        <ActionButton
+          onClick={onSave}
+          disabled={save.isPending || !name.trim() || steps.length === 0 || paramProblems || undeclared.length > 0 || lockedSteps.length > 0}
+        >
           {save.isPending ? 'Saving…' : pipeline ? 'Save pipeline' : 'Create pipeline'}
         </ActionButton>
       </div>

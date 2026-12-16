@@ -50,7 +50,7 @@ func Definitions() []jobs.Definition {
 			Description: "Run Python on the notebook server: read datasets, compute anything, save the result as a dataset.",
 			ParamsSchema: []jobs.ParamSpec{
 				{
-					Name: "code", Type: "text", Label: "Code", Required: true,
+					Name: "code", Type: "text", Label: "Code", Required: true, Format: "python",
 					Description: "openscale.dataset('name') reads a dataset, openscale.sql('...') queries them, " +
 						"openscale.save(df, 'name') saves a DataFrame as a dataset, and params['x'] holds the run's parameters.",
 				},
@@ -62,7 +62,7 @@ func Definitions() []jobs.Definition {
 			Description: "Run one of the project's notebooks from top to bottom; it stops at the first cell that fails.",
 			ParamsSchema: []jobs.ParamSpec{
 				{
-					Name: "notebook", Type: "string", Label: "Notebook", Required: true,
+					Name: "notebook", Type: "string", Label: "Notebook", Required: true, Format: "notebook",
 					Description: "Its path in the project's notebooks, e.g. clean_trips.ipynb.",
 				},
 				timeoutParam(),

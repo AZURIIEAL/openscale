@@ -23,6 +23,10 @@ func TestDefinitionsAreAdminOnlyPipelineSteps(t *testing.T) {
 	if err := defs[0].ValidateParams(map[string]any{"code": "print(1)"}); err != nil {
 		t.Errorf("python step refused: %v", err)
 	}
+	// The forms edit these with a code editor and a notebook picker.
+	if defs[0].ParamsSchema[0].Format != "python" || defs[1].ParamsSchema[0].Format != "notebook" {
+		t.Errorf("formats: %+v / %+v", defs[0].ParamsSchema[0], defs[1].ParamsSchema[0])
+	}
 	if !IsCodeJob(JobNotebook) || IsCodeJob("validate") {
 		t.Error("IsCodeJob")
 	}

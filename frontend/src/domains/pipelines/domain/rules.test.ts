@@ -7,7 +7,9 @@ import {
   formatRunDuration,
   formatRunRows,
   initialParamValues,
+  codeStepsFor,
   listedJobs,
+  stepJobs,
   paramErrors,
   paramsFromValues,
   stateLabel,
@@ -85,6 +87,31 @@ describe('listedJobs', () => {
   it("hides jobs whose feature the project doesn't have", () => {
     expect(listedJobs(catalog, () => false).map((j) => j.type)).toEqual(['validate']);
     expect(listedJobs(catalog, (f) => f === 'legacy_taxi').map((j) => j.type)).toEqual(['ingest', 'validate']);
+  });
+});
+
+describe('jobs that only run in pipelines', () => {
+  const catalog = [
+    { type: 'validate', listed: true },
+    { type: 'python', listed: true, adminOnly: true, pipelineOnly: true },
+    { type: 'dataset_ingest', listed: false },
+  ] as JobDefinition[];
+
+  it("stay out of the catalog's run list", () => {
+    expect(listedJobs(catalog).map((j) => j.type)).toEqual(['validate']);
+  });
+
+  it('are offered as pipeline steps', () => {
+    expect(stepJobs(catalog).map((j) => j.type)).toEqual(['validate', 'python']);
+  });
+
+  it('names the steps only an instance admin may save', () => {
+    const steps = [
+      { id: 'check', jobType: 'validate', params: {}, dependsOn: [] },
+      { id: 'clean', jobType: 'python', params: {}, dependsOn: ['check'] },
+    ];
+    expect(codeStepsFor(steps, catalog)).toEqual(['clean']);
+    expect(codeStepsFor(steps.slice(0, 1), catalog)).toEqual([]);
   });
 });
 

@@ -51,6 +51,9 @@ export interface ParamSpec {
   max?: number | string;
   gte?: string;
   of?: string;
+  /** How to edit the value: 'python' (a code editor) or 'notebook' (a
+   * picker of the project's notebooks). */
+  format?: string;
 }
 
 /** One job type from GET /api/jobs/catalog. The worker publishes the
@@ -68,6 +71,11 @@ export interface JobDefinition {
   /** A project feature flag the job needs; the control-plane refuses it in
    * projects without the flag. */
   requiresFeature?: string;
+  /** Only instance admins may save a pipeline with this step (code steps:
+   * they run with whatever the notebook server can reach). */
+  adminOnly?: boolean;
+  /** Runs only as a pipeline step, not from the catalog's run list. */
+  pipelineOnly?: boolean;
   paramsSchema: ParamSpec[];
 }
 

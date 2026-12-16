@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentsItem } from './rules';
-import { ancestorFolders, buildTree, deleteOrder, isTaken, moveTarget, notebookToReopen, namesIn, newFolderPath, notebooksNewestFirst, rebasePath, type TreeNode } from './tree';
+import { ancestorFolders, buildTree, deleteOrder, isTaken, moveTarget, notebookToReopen, namesIn, newFolderPath, notebooksNewestFirst, projectNotebookPaths, rebasePath, type TreeNode } from './tree';
 
 const nb = (path: string, modified = '2026-01-01T00:00:00Z'): ContentsItem => ({ name: path.split('/').pop()!, path, type: 'notebook', last_modified: modified });
 const dir = (path: string): ContentsItem => ({ name: path.split('/').pop()!, path, type: 'directory', last_modified: '2026-01-01T00:00:00Z' });
@@ -33,6 +33,10 @@ describe('buildTree', () => {
     expect(namesIn(tree, 'projects/p', 'projects/p')).toEqual(['eda', 'models', 'Alpha.ipynb', 'zeta.ipynb']);
     expect(namesIn(tree, 'projects/p', 'projects/p/models')).toEqual(['old', 'churn.ipynb']);
     expect(namesIn(tree, 'projects/p', 'projects/p/nope')).toEqual([]);
+  });
+
+  it("gives each notebook's path inside the project folder, by path (a pipeline step names it so)", () => {
+    expect(projectNotebookPaths(tree, 'projects/p')).toEqual(['Alpha.ipynb', 'models/churn.ipynb', 'zeta.ipynb']);
   });
 
   it('deletes a folder bottom up: contents before the folder', () => {

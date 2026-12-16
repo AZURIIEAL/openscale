@@ -1,5 +1,5 @@
 import type { Status } from '@/shared/types/status';
-import type { JobDefinition, JobState, ParamSpec, ParamValues, PipelineRun } from './entities';
+import type { JobDefinition, JobState, ParamSpec, ParamValues, PipelineRun, PipelineStep } from './entities';
 
 /**
  * Frontend mirror of the Go control-plane's jobs.DisplayStatus -- maps a
@@ -60,7 +60,19 @@ export function formatRunDuration(
  * sorts by each job's declared order): listed ones whose required feature,
  * if any, the project has. */
 export function listedJobs(catalog: JobDefinition[], hasFeature: (feature: string) => boolean = () => true): JobDefinition[] {
+  return stepJobs(catalog, hasFeature).filter((job) => !job.pipelineOnly);
+}
+
+/** The jobs a pipeline step can be: the listed ones, including those that
+ * only run in pipelines (code steps). */
+export function stepJobs(catalog: JobDefinition[], hasFeature: (feature: string) => boolean = () => true): JobDefinition[] {
   return catalog.filter((job) => job.listed && (!job.requiresFeature || hasFeature(job.requiresFeature)));
+}
+
+/** The ids of steps whose job only an instance admin may save. */
+export function codeStepsFor(steps: PipelineStep[], catalog: JobDefinition[]): string[] {
+  const adminOnly = new Set(catalog.filter((j) => j.adminOnly).map((j) => j.type));
+  return steps.filter((s) => adminOnly.has(s.jobType)).map((s) => s.id);
 }
 
 /** A form's starting values: each field's default, as the string the

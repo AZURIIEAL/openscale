@@ -38,6 +38,9 @@ type ParamSpec struct {
 	Max         any      `json:"max,omitempty"`
 	Gte         string   `json:"gte,omitempty"`
 	Of          string   `json:"of,omitempty"`
+	// Format tells the form how to edit the value: "python" (a code
+	// editor) or "notebook" (a picker of the project's notebooks).
+	Format string `json:"format,omitempty"`
 }
 
 // Definition is one job type from control_plane.job_definitions: the job

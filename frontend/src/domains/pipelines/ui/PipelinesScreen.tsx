@@ -5,7 +5,7 @@ import { Well } from '@/shared/design-system/Well';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { hasFeature, useCurrentProject } from '@/shared/project';
-import { listedJobs } from '../domain/rules';
+import { listedJobs, stepJobs } from '../domain/rules';
 import { useCancelAllRuns, useClearRuns, useJobRunsPage } from '../application/useJobRuns';
 import { useJobCatalog } from '../application/useJobCatalog';
 import { useTriggerJob } from '../application/useTriggerJob';
@@ -36,6 +36,7 @@ export function PipelinesScreen() {
   const demo = useIsDemo();
   const catalogQuery = useJobCatalog();
   const jobs = listedJobs(catalogQuery.data ?? [], (feature) => hasFeature(project, feature));
+  const pipelineJobs = stepJobs(catalogQuery.data ?? [], (feature) => hasFeature(project, feature));
   const [historyPage, setHistoryPage] = useState(0);
   // Always-page-0 query for "is any job currently running" (catalog
   // spinners, reselect-on-refresh) -- independent of whichever history page
@@ -65,7 +66,7 @@ export function PipelinesScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PipelinesPanel jobs={jobs} onSelectRun={selectRun} />
+      <PipelinesPanel jobs={pipelineJobs} onSelectRun={selectRun} />
 
       <Panel>
         <header className="flex flex-wrap items-start justify-between gap-3">

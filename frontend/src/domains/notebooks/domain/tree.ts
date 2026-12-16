@@ -50,6 +50,15 @@ export function notebooksNewestFirst(tree: TreeNode[]): Notebook[] {
   return out.sort((a, b) => b.modified.localeCompare(a.modified));
 }
 
+/** Every notebook's path inside the project folder `root`, sorted: how a
+ * pipeline's notebook step names it. */
+export function projectNotebookPaths(tree: TreeNode[], root: string): string[] {
+  const prefix = root.endsWith('/') ? root : `${root}/`;
+  return notebooksNewestFirst(tree)
+    .map((n) => (n.path.startsWith(prefix) ? n.path.slice(prefix.length) : n.path))
+    .sort((a, b) => a.localeCompare(b));
+}
+
 /** Paths to delete, contents before their folder (the server only deletes
  * empty folders). */
 export function deleteOrder(node: TreeNode): string[] {
