@@ -364,11 +364,11 @@ function TreeRows({ nodes, dir, depth, tools }: { nodes: TreeNode[]; dir: string
   const notebooks = nodes.filter((n) => n.kind === 'notebook');
   return (
     <>
-      {creatingHere?.kind === 'folder' && <NameInput depth={depth} icon={<Folder size={14} />} placeholder="Folder name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {creatingHere?.kind === 'folder' && <NameInput depth={depth} icon={<Folder size={14} />} placeholder="New folder name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
       {folders.map((n) => (
         <FolderRow key={n.path} node={n as FolderNode} depth={depth} tools={tools} />
       ))}
-      {creatingHere?.kind === 'notebook' && <NameInput depth={depth} icon={<FileCode2 size={14} />} placeholder="Notebook name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {creatingHere?.kind === 'notebook' && <NameInput depth={depth} icon={<FileCode2 size={14} />} placeholder="New notebook name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
       {notebooks.map((n) => (
         <TreeRow key={n.path} node={n} depth={depth} tools={tools} />
       ))}
@@ -547,7 +547,7 @@ function Welcome({ root, recent, onOpen, onCreate, ready }: { root: string; rece
           Explore with Python
         </h2>
         <p className="m-0 text-[13.5px]" style={{ color: 'var(--text-muted)' }}>
-          Mix code, results and notes in one place. Notebooks are saved in this project’s folder as you type, and each keeps its own Python
+          Mix code, results and notes in one place. Notebooks are kept in this project, in folders if you like, and saved as you type. Each keeps its own Python
           session.
         </p>
       </div>

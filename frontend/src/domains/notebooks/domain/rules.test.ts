@@ -20,7 +20,7 @@ describe('newNotebookPath', () => {
   });
   it('refuses a name already taken', () => {
     expect(newNotebookPath('projects/p', 'eda', ['eda.ipynb'])).toHaveProperty('error');
-    expect(newNotebookPath('projects/p', 'test', ['Test.ipynb'])).toHaveProperty('error');
+    expect(newNotebookPath('projects/p', 'test', ['Test.ipynb'])).toEqual({ error: 'Test is already here (names ignore case). Open it, or pick another name.' });
   });
 });
 

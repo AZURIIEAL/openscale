@@ -1,5 +1,3 @@
-import { isTaken } from './tree';
-
 /** Each project's notebooks live in their own folder of the notebook server. */
 export function projectNotebookDir(slug: string): string {
   return `projects/${slug}`;
@@ -11,7 +9,11 @@ export function newNotebookPath(dir: string, name: string, taken: string[] = [])
   if (!trimmed) return { error: 'Give the notebook a name.' };
   if (/[/\\]/.test(trimmed) || trimmed.startsWith('.')) return { error: 'Names can’t contain slashes or start with a dot.' };
   const file = trimmed.endsWith('.ipynb') ? trimmed : `${trimmed}.ipynb`;
-  if (isTaken(file, taken)) return { error: `There’s already a notebook called ${file.replace(/\.ipynb$/, '')}.` };
+  const existing = taken.find((t) => t.toLowerCase() === file.toLowerCase());
+  if (existing) {
+    const shown = existing.replace(/\.ipynb$/, '');
+    return { error: existing === file ? `${shown} is already here. Open it, or pick another name.` : `${shown} is already here (names ignore case). Open it, or pick another name.` };
+  }
   return { path: `${dir}/${file}` };
 }
 

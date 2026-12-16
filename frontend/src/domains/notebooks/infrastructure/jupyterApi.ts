@@ -39,15 +39,14 @@ export class JupyterError extends Error {
 export const contents = {
   list: async (dir: string) => (await call<{ content: ContentsItem[] }>('GET', `contents/${encodePath(dir)}?content=1`)).content,
   read: async (path: string) => (await call<{ content: unknown }>('GET', `contents/${encodePath(path)}?type=notebook&content=1`)).content,
-  /** Whether something is at `path` (on a case-insensitive disk, in any case). */
+  /** Whether something is at `path`, in any case (on Windows and macOS disks
+   * "test.ipynb" and "Test.ipynb" are one file). Looks in the folder's listing,
+   * so a free name isn't a 404 in the console. */
   exists: async (path: string) => {
-    try {
-      await call('GET', `contents/${encodePath(path)}?content=0`);
-      return true;
-    } catch (e) {
-      if (e instanceof JupyterError && e.status === 404) return false;
-      throw e;
-    }
+    const slash = path.lastIndexOf('/');
+    const name = path.slice(slash + 1).toLowerCase();
+    const items = await contents.list(slash < 0 ? '' : path.slice(0, slash));
+    return items.some((i) => i.name.toLowerCase() === name);
   },
   write: (path: string, notebook: unknown) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'notebook', format: 'json', content: notebook }),
   mkdir: (path: string) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'directory' }),
