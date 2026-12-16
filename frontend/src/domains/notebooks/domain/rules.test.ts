@@ -20,6 +20,7 @@ describe('newNotebookPath', () => {
   });
   it('refuses a name already taken', () => {
     expect(newNotebookPath('projects/p', 'eda', ['eda.ipynb'])).toHaveProperty('error');
+    expect(newNotebookPath('projects/p', 'test', ['Test.ipynb'])).toHaveProperty('error');
   });
 });
 

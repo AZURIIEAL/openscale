@@ -14,6 +14,7 @@ import {
   moveTarget,
   namesIn,
   newFolderPath,
+  notebookToReopen,
   notebooksNewestFirst,
   rebasePath,
   type Folder as FolderNode,
@@ -94,10 +95,25 @@ function NotebookWorkspace() {
     if (root && current) expand(...ancestorFolders(root, current));
   }, [root, current]);
 
+  // Coming back to Notebooks reopens the notebook that was open.
+  const lastKey = `openscale.notebooks.last.${slug}`;
+  useEffect(() => {
+    if (current) localStorage.setItem(lastKey, current);
+  }, [current, lastKey]);
+  useEffect(() => {
+    if (!list.isSuccess) return;
+    const again = notebookToReopen(current, localStorage.getItem(lastKey), tree);
+    if (again) setParams((p) => (p.set('notebook', again), p), { replace: true });
+  }, [list.isSuccess]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const create = async (dir: string, name: string): Promise<string | undefined> => {
     const result = newNotebookPath(dir, name, taken(dir));
     if ('error' in result) return result.error;
-    await files.create.mutateAsync(result.path);
+    try {
+      await files.create.mutateAsync(result.path);
+    } catch (e) {
+      return e instanceof Error ? e.message : 'Couldn’t make the notebook.';
+    }
     expand(dir);
     open(result.path);
   };

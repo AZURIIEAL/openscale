@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentsItem } from './rules';
-import { ancestorFolders, buildTree, deleteOrder, moveTarget, namesIn, newFolderPath, notebooksNewestFirst, rebasePath, type TreeNode } from './tree';
+import { ancestorFolders, buildTree, deleteOrder, isTaken, moveTarget, notebookToReopen, namesIn, newFolderPath, notebooksNewestFirst, rebasePath, type TreeNode } from './tree';
 
 const nb = (path: string, modified = '2026-01-01T00:00:00Z'): ContentsItem => ({ name: path.split('/').pop()!, path, type: 'notebook', last_modified: modified });
 const dir = (path: string): ContentsItem => ({ name: path.split('/').pop()!, path, type: 'directory', last_modified: '2026-01-01T00:00:00Z' });
@@ -82,5 +82,29 @@ describe('ancestorFolders', () => {
     expect(ancestorFolders('projects/p', 'projects/p/a/b/c.ipynb')).toEqual(['projects/p/a', 'projects/p/a/b']);
     expect(ancestorFolders('projects/p', 'projects/p/c.ipynb')).toEqual([]);
     expect(ancestorFolders('projects/p', 'elsewhere/c.ipynb')).toEqual([]);
+  });
+});
+
+describe('isTaken', () => {
+  it('ignores case, as Windows and macOS disks do', () => {
+    expect(isTaken('test.ipynb', ['Test.ipynb'])).toBe(true);
+    expect(isTaken('Models', ['models'])).toBe(true);
+    expect(isTaken('other.ipynb', ['Test.ipynb'])).toBe(false);
+  });
+  it('makes new names and moves refuse a name that differs only in case', () => {
+    expect(newFolderPath('projects/p', 'EDA', ['eda'])).toHaveProperty('error');
+    expect(moveTarget('projects/p/A.ipynb', 'projects/p/m', ['a.ipynb'])).toHaveProperty('error');
+  });
+});
+
+describe('notebookToReopen', () => {
+  const tree = buildTree('projects/p', listings);
+  it('reopens the last notebook when none is asked for and it still exists', () => {
+    expect(notebookToReopen(undefined, 'projects/p/models/churn.ipynb', tree)).toBe('projects/p/models/churn.ipynb');
+  });
+  it('does nothing when one is asked for, none was open, or it is gone', () => {
+    expect(notebookToReopen('projects/p/Alpha.ipynb', 'projects/p/zeta.ipynb', tree)).toBeUndefined();
+    expect(notebookToReopen(undefined, null, tree)).toBeUndefined();
+    expect(notebookToReopen(undefined, 'projects/p/deleted.ipynb', tree)).toBeUndefined();
   });
 });

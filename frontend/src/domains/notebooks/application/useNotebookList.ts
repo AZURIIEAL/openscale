@@ -39,7 +39,14 @@ export function useNotebookFiles(projectSlug: string) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: notebookListKey(projectSlug) });
   return {
-    create: useMutation({ mutationFn: (path: string) => contents.write(path, EMPTY_NOTEBOOK), onSettled: refresh }),
+    /** Creates a notebook; never writes over one that's there (a PUT would). */
+    create: useMutation({
+      mutationFn: async (path: string) => {
+        if (await contents.exists(path)) throw new Error(`There’s already a notebook called ${path.split('/').pop()!.replace(/\.ipynb$/, '')}.`);
+        return contents.write(path, EMPTY_NOTEBOOK);
+      },
+      onSettled: refresh,
+    }),
     mkdir: useMutation({ mutationFn: (path: string) => contents.mkdir(path), onSettled: refresh }),
     /** Rename or move a notebook or folder. */
     rename: useMutation({ mutationFn: ({ from, to }: { from: string; to: string }) => contents.rename(from, to), onSettled: refresh }),

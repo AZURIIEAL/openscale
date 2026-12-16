@@ -57,6 +57,20 @@ export function deleteOrder(node: TreeNode): string[] {
   return [...node.children.flatMap(deleteOrder), node.path];
 }
 
+/** Whether `name` is in `taken`, ignoring case: on Windows and macOS disks
+ * "test.ipynb" and "Test.ipynb" are one file, so writing one replaces the other. */
+export function isTaken(name: string, taken: string[]): boolean {
+  const n = name.toLowerCase();
+  return taken.some((t) => t.toLowerCase() === n);
+}
+
+/** The notebook to reopen on coming back: the last one open, if none is
+ * asked for in the address and it still exists. */
+export function notebookToReopen(asked: string | undefined, last: string | null, tree: TreeNode[]): string | undefined {
+  if (asked || !last) return undefined;
+  return notebooksNewestFirst(tree).some((n) => n.path === last) ? last : undefined;
+}
+
 /** Why `name` can't be a file or folder name, if it can't. */
 export function nameProblem(name: string): string | undefined {
   if (!name) return 'Give it a name.';
@@ -69,7 +83,7 @@ export function newFolderPath(dir: string, name: string, taken: string[] = []): 
   const trimmed = name.trim();
   const problem = nameProblem(trimmed);
   if (problem) return { error: problem };
-  if (taken.includes(trimmed)) return { error: `There’s already something called ${trimmed} here.` };
+  if (isTaken(trimmed, taken)) return { error: `There’s already something called ${trimmed} here.` };
   return { path: `${dir}/${trimmed}` };
 }
 
@@ -79,7 +93,7 @@ export function moveTarget(from: string, toDir: string, taken: string[]): { path
   if (parentOf(from) === toDir) return null;
   if (toDir === from || toDir.startsWith(`${from}/`)) return { error: 'A folder can’t go inside itself.' };
   const name = baseName(from);
-  if (taken.includes(name)) return { error: `There’s already a ${name.replace(/\.ipynb$/, '')} in that folder.` };
+  if (isTaken(name, taken)) return { error: `There’s already a ${name.replace(/\.ipynb$/, '')} in that folder.` };
   return { path: `${toDir}/${name}` };
 }
 
