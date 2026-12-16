@@ -45,6 +45,9 @@ type Deps struct {
 	Samples []samples.Sample
 	// Assistant is the in-app chat; off without an API key.
 	Assistant AssistantConfig
+	// Code runs Python and notebook pipeline steps; nil without a notebook
+	// server. The Orchestrator's dispatcher must use the same one.
+	Code *CodeRunner
 }
 
 // NewRouter builds the full HTTP route tree for the control-plane.
@@ -82,13 +85,14 @@ func NewRouter(d Deps) http.Handler {
 	actionHandler := NewContainerActionHandler(d.Watcher)
 	statsHandler := NewStatsHandler(d.Watcher)
 	jobsHandler := NewJobsHandler(d.DB, d.Redis)
+	jobsHandler.codeSteps = d.Code != nil
 	homeHandler := NewHomeHandler(d.DB)
 	appearanceHandler := NewAppearanceHandler(d.DB)
 	streamingHandler := NewStreamingHandler(d.Streaming, d.FrontendOrigin)
-	dispatcher := NewDispatcher(d.DB, d.Redis)
+	dispatcher := NewDispatcher(d.DB, d.Redis).WithCode(d.Code)
 	projectsHandler := NewProjectsHandler(d.DB, dispatcher)
 	savedQueriesHandler := NewSavedQueriesHandler(d.DB)
-	pipelinesHandler := NewPipelinesHandler(d.DB, d.Redis, d.Orchestrator)
+	pipelinesHandler := NewPipelinesHandler(d.DB, d.Redis, d.Orchestrator, d.Code != nil)
 	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
 	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)

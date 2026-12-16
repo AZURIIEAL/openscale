@@ -13,7 +13,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 )
 
-const pipelineColumns = `id::text, project_id::text, name, description, steps, parameters, coalesce(schedule, ''), next_run_at, created_at, updated_at`
+const pipelineColumns = `id::text, project_id::text, name, description, steps, parameters, coalesce(schedule, ''), next_run_at, coalesce(saved_by::text, ''), created_at, updated_at`
 
 // PipelineSchedule is a pipeline's schedule as stored: the cron expression
 // ("" for none) and the next run time it gives.
@@ -25,7 +25,7 @@ type PipelineSchedule struct {
 func scanPipeline(row pgx.Row) (pipelines.Pipeline, error) {
 	var p pipelines.Pipeline
 	var steps, params []byte
-	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &params, &p.Schedule, &p.NextRunAt, &p.CreatedAt, &p.UpdatedAt); err != nil {
+	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &params, &p.Schedule, &p.NextRunAt, &p.SavedBy, &p.CreatedAt, &p.UpdatedAt); err != nil {
 		return p, err
 	}
 	if err := json.Unmarshal(params, &p.Parameters); err != nil {
@@ -83,9 +83,9 @@ func (d *DB) CreatePipeline(ctx context.Context, projectID string, def PipelineD
 	}
 	name := def.Name
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
-		`INSERT INTO control_plane.pipelines (project_id, name, description, steps, parameters, schedule, next_run_at)
-		 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb, NULLIF($6, ''), $7) RETURNING `+pipelineColumns,
-		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt))
+		`INSERT INTO control_plane.pipelines (project_id, name, description, steps, parameters, schedule, next_run_at, saved_by)
+		 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb, NULLIF($6, ''), $7, NULLIF($8, '')::uuid) RETURNING `+pipelineColumns,
+		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt, def.SavedBy))
 	if err != nil {
 		if isUniqueViolation(err) {
 			return p, fmt.Errorf("db: create pipeline: name %q: %w", name, ErrConflict)
@@ -102,6 +102,8 @@ type PipelineDef struct {
 	Description string
 	Steps       []pipelines.Step
 	Parameters  []pipelines.Parameter
+	// SavedBy is the user saving it; its code steps run as them.
+	SavedBy string
 }
 
 func (def PipelineDef) marshal() (steps, params []byte, err error) {
@@ -126,9 +128,10 @@ func (d *DB) UpdatePipeline(ctx context.Context, projectID string, def PipelineD
 	name := def.Name
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
 		`UPDATE control_plane.pipelines
-		    SET description = $3, steps = $4::jsonb, parameters = $5::jsonb, schedule = NULLIF($6, ''), next_run_at = $7, updated_at = now()
+		    SET description = $3, steps = $4::jsonb, parameters = $5::jsonb, schedule = NULLIF($6, ''), next_run_at = $7,
+		        saved_by = NULLIF($8, '')::uuid, updated_at = now()
 		  WHERE project_id = $1::uuid AND name = $2 RETURNING `+pipelineColumns,
-		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt))
+		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt, def.SavedBy))
 	if err != nil {
 		return p, notFound(err, "pipeline "+name)
 	}
@@ -211,10 +214,10 @@ func (d *DB) StartPipelineRun(ctx context.Context, p pipelines.Pipeline, steps [
 	}
 	r, err := scanPipelineRun(d.pool.QueryRow(ctx,
 		`WITH r AS (
-		   INSERT INTO control_plane.pipeline_runs (project_id, pipeline_id, pipeline_name, steps, params)
-		   VALUES ($1::uuid, $2::uuid, $3, $4::jsonb, $5::jsonb) RETURNING *)
+		   INSERT INTO control_plane.pipeline_runs (project_id, pipeline_id, pipeline_name, steps, params, run_as)
+		   VALUES ($1::uuid, $2::uuid, $3, $4::jsonb, $5::jsonb, NULLIF($6, '')::uuid) RETURNING *)
 		 SELECT `+pipelineRunColumns+` FROM r`,
-		p.ProjectID, p.ID, p.Name, stepsJSON, paramsJSON))
+		p.ProjectID, p.ID, p.Name, stepsJSON, paramsJSON, p.SavedBy))
 	if err != nil {
 		return r, fmt.Errorf("db: start pipeline run: %w", err)
 	}

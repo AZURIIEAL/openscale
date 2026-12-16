@@ -54,7 +54,8 @@ type runState struct {
 	CurrentStep int    `json:"currentStep"`
 	Error       string `json:"error"`
 	Jobs        []struct {
-		StepIndex int `json:"stepIndex"`
+		StepIndex int    `json:"stepIndex"`
+		RunID     string `json:"runId"`
 	} `json:"jobs"`
 }
 

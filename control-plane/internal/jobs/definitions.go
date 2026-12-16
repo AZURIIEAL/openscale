@@ -53,6 +53,11 @@ type Definition struct {
 	Listed bool `json:"listed"`
 	// RequiresFeature, when set, is a project feature flag the job needs.
 	RequiresFeature string `json:"requiresFeature,omitempty"`
+	// AdminOnly: only instance admins may add the job to a pipeline (the
+	// code steps, which run code on the notebook server).
+	AdminOnly bool `json:"adminOnly,omitempty"`
+	// PipelineOnly: the job runs as a pipeline step, not on its own.
+	PipelineOnly bool `json:"pipelineOnly,omitempty"`
 }
 
 // CheckAvailable refuses a job whose required feature the project lacks.

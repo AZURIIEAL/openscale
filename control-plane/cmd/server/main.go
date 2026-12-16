@@ -15,6 +15,7 @@ import (
 	"github.com/rs/zerolog"
 
 	"github.com/AZURIIEAL/openscale/control-plane/internal/api"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/coderun"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/config"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/demo"
@@ -82,7 +83,17 @@ func main() {
 
 	engine := queryengine.NewClient(cfg.QueryEngineURL)
 
-	orchestrator := api.NewOrchestrator(database, api.NewDispatcher(database, redisClient), logger)
+	// Python and notebook steps run on the notebook server, driven from here.
+	var code *api.CodeRunner
+	if cfg.JupyterURL != "" {
+		code = api.NewCodeRunner(database, redisClient, cfg.JupyterURL, cfg.JupyterToken, logger)
+		if n, err := database.FailOrphanedRuns(ctx, []string{coderun.JobPython, coderun.JobNotebook}); err != nil {
+			logger.Warn().Err(err).Msg("code steps: fail orphaned runs")
+		} else if n > 0 {
+			logger.Info().Int64("runs", n).Msg("code steps: failed runs a restart interrupted")
+		}
+	}
+	orchestrator := api.NewOrchestrator(database, api.NewDispatcher(database, redisClient).WithCode(code), logger)
 	go orchestrator.Run(ctx)
 
 	go cleanExpiredSessions(ctx, database, logger)
@@ -129,6 +140,7 @@ func main() {
 		Engine:         engine,
 		MLflow:         mlflow.NewClient(cfg.MLflowURL),
 		Orchestrator:   orchestrator,
+		Code:           code,
 		Metrics:        m,
 		FrontendOrigin: cfg.FrontendOrigin,
 		MaxUploadBytes: cfg.MaxUploadBytes,

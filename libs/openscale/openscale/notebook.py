@@ -4,10 +4,12 @@ Project data from inside an OpenScale notebook.
     penguins = openscale.dataset("penguins")      # the whole dataset, as a DataFrame
     openscale.datasets()                          # what this project has
     openscale.sql("SELECT species, avg(mass_g) FROM penguins GROUP BY 1")
+    openscale.save(summary, "penguin_summary")    # a DataFrame back as a dataset
 
 The notebook editor imports this module as `openscale` and calls
 `configure()` in every new kernel, with the project and a short-lived token
-of the person using the notebook. Every read goes through the control-plane
+of the person using the notebook (a pipeline's code step does the same, as
+the person who saved the pipeline). Every read and write goes through the control-plane
 as that person, so the project's roles apply; the kernel never gets lake or
 database credentials.
 
@@ -20,18 +22,21 @@ from __future__ import annotations
 import io
 import json
 import os
+import time
+import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
 from typing import Any
 
-__all__ = ["OpenScaleError", "configure", "dataset", "datasets", "sql"]
+__all__ = ["OpenScaleError", "configure", "dataset", "datasets", "save", "sql"]
 
 _config: dict[str, Any] = {
     "url": os.environ.get("OPENSCALE_API_URL", "http://control-plane:8080"),
     "token": None,
     "project": None,
+    "poll_seconds": 1.0,
 }
 
 
@@ -102,6 +107,56 @@ def sql(query: str):
     return df
 
 
+def save(df, name: str, layer: str | None = None, wait: bool = True, timeout: float = 1800) -> dict:
+    """Write the DataFrame `df` to the dataset `name`: a new uploaded dataset,
+    or the same uploaded dataset with its data replaced. Datasets that come
+    from a URL or a job aren't overwritten. With `wait` (the default) it
+    returns once the dataset is ingested and ready to query."""
+    import pandas as pd
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    if not isinstance(df, pd.DataFrame):
+        raise OpenScaleError(f"save() takes a pandas DataFrame, not {type(df).__name__}")
+    buf = io.BytesIO()
+    pq.write_table(pa.Table.from_pandas(df, preserve_index=False), buf)
+    file = (f"{name}.parquet", buf.getvalue())
+
+    existing = _dataset_or_none(name)
+    if existing is None:
+        fields = [("name", name)] + ([("layer", layer)] if layer else [])
+        _request("datasets", form=(fields, file))
+    else:
+        kind = (existing.get("source") or {}).get("kind")
+        if kind == "url":
+            raise OpenScaleError(f"dataset {name!r} is downloaded from a URL; save to a new name instead")
+        if kind == "derived":
+            raise OpenScaleError(f"dataset {name!r} is written by a job; save to a new name instead")
+        _request(f"datasets/{_quote(name)}/files", form=([("replace", "true")], file))
+
+    if not wait:
+        return _dataset_or_none(name) or {"name": name}
+    deadline = time.monotonic() + timeout
+    while True:
+        ds = _dataset_or_none(name) or {}
+        if ds.get("status") == "ready":
+            return ds
+        if ds.get("status") == "failed":
+            raise OpenScaleError(f"dataset {name!r} failed to load: {ds.get('error') or 'no reason given'}")
+        if time.monotonic() > deadline:
+            raise OpenScaleError(f"dataset {name!r} still isn't ready after {timeout:.0f}s; it may finish later")
+        time.sleep(_config["poll_seconds"])
+
+
+def _dataset_or_none(name: str) -> dict | None:
+    try:
+        return _get_json(f"datasets/{_quote(name)}", missing="missing")
+    except OpenScaleError as e:
+        if str(e) == "missing":
+            return None
+        raise
+
+
 # ---- HTTP ----
 
 
@@ -126,14 +181,41 @@ def _get_json(path: str, missing: str | None = None) -> Any:
     return json.loads(_get(path, missing=missing))
 
 
-def _request(path: str, body: Any = None, missing: str | None = None) -> bytes:
+def _multipart(fields: list[tuple[str, str]], file: tuple[str, bytes]) -> tuple[bytes, str]:
+    """A multipart body: the fields first (the server reads them before the
+    file), then the file part."""
+    boundary = uuid.uuid4().hex
+    out = io.BytesIO()
+    for key, value in fields:
+        out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode())
+    filename, payload = file
+    out.write(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+        "Content-Type: application/vnd.apache.parquet\r\n\r\n".encode()
+    )
+    out.write(payload)
+    out.write(f"\r\n--{boundary}--\r\n".encode())
+    return out.getvalue(), f"multipart/form-data; boundary={boundary}"
+
+
+def _request(
+    path: str,
+    body: Any = None,
+    missing: str | None = None,
+    form: tuple[list[tuple[str, str]], tuple[str, bytes]] | None = None,
+) -> bytes:
     project = _project()
     url = f"{_config['url']}/api/projects/{_quote(project)}/{path}"
-    data = json.dumps(body).encode() if body is not None else None
+    content_type = None
+    data = None
+    if form is not None:
+        data, content_type = _multipart(*form)
+    elif body is not None:
+        data, content_type = json.dumps(body).encode(), "application/json"
     req = urllib.request.Request(url, data=data, method="POST" if data else "GET")
     req.add_header("Authorization", f"Bearer {_config['token']}")
-    if data:
-        req.add_header("Content-Type", "application/json")
+    if content_type:
+        req.add_header("Content-Type", content_type)
     try:
         with urllib.request.urlopen(req, timeout=300) as resp:
             return resp.read()

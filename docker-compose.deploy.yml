@@ -90,6 +90,7 @@ services:
       # false on hosted installs, where the operator runs the containers.
       OPENSCALE_INFRA_CONTROLS: ${OPENSCALE_INFRA_CONTROLS:-true}
       OPENSCALE_ALLOW_ORG_CREATION: ${OPENSCALE_ALLOW_ORG_CREATION:-false}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?set JUPYTER_TOKEN in .env}
   jupyter:
     ports: !override
       - "127.0.0.1:8888:8888"

@@ -50,8 +50,10 @@ type Pipeline struct {
 	Schedule string `json:"schedule,omitempty"`
 	// NextRunAt is when the scheduler starts it next.
 	NextRunAt *time.Time `json:"nextRunAt,omitempty"`
-	CreatedAt time.Time  `json:"createdAt"`
-	UpdatedAt time.Time  `json:"updatedAt"`
+	// SavedBy is the user who last saved it: its code steps run as them.
+	SavedBy   string    `json:"savedBy,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 // StepJob is the job run queued for one step of a pipeline run.

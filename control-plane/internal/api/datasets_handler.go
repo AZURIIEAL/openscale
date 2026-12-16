@@ -88,7 +88,9 @@ func (h *DatasetsHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 // AddFile handles POST /api/projects/{p}/datasets/{name}/files: another raw
 // file for an existing dataset (next month's export, say). The dataset is
-// re-ingested so data/ and the stored schema cover every file.
+// re-ingested so data/ and the stored schema cover every file. With a
+// `replace=true` field before the file, the new file replaces the old ones
+// (openscale.save() in a notebook or Python step).
 func (h *DatasetsHandler) AddFile(w http.ResponseWriter, r *http.Request) {
 	ds, ok := h.load(w, r)
 	if !ok {
@@ -212,6 +214,16 @@ func (h *DatasetsHandler) createFromUpload(w http.ResponseWriter, r *http.Reques
 			return
 		}
 
+		if existingName != "" && fields["replace"] == "true" {
+			if ds.Source.Kind != datasets.SourceUpload {
+				http.Error(w, "only an uploaded dataset can be replaced; this one is "+ds.Source.Kind, http.StatusConflict)
+				return
+			}
+			if err := h.lake.DeletePrefix(ctx, datasets.RawPrefix(projectID, ds.ID)); err != nil {
+				http.Error(w, "couldn't clear the dataset's old files: "+err.Error(), http.StatusBadGateway)
+				return
+			}
+		}
 		key := datasets.RawObjectKey(projectID, ds.ID, filename)
 		if _, err := h.lake.PutObject(ctx, key, part, -1, part.Header.Get("Content-Type")); err != nil {
 			reason := "upload to lake failed: " + err.Error()

@@ -118,7 +118,7 @@ func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run, i int) (st
 	if err != nil {
 		return false, err
 	}
-	def, err := o.db.GetJobDefinition(ctx, s.JobType)
+	def, err := lookupJob(ctx, o.db, o.dispatcher.code != nil, s.JobType)
 	if err == nil {
 		err = def.CheckAvailable(project.HasFeature)
 	}

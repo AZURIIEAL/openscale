@@ -55,6 +55,12 @@ type Config struct {
 	// from. Like the query engine, only the control-plane calls it.
 	MLflowURL string `env:"MLFLOW_URL" envDefault:"http://localhost:5000"`
 
+	// JupyterURL is the notebook server's base URL (with its base path,
+	// e.g. http://jupyter:8888/jupyter) and JupyterToken its token. Python
+	// and notebook pipeline steps run there; empty turns them off.
+	JupyterURL   string `env:"JUPYTER_URL"`
+	JupyterToken string `env:"JUPYTER_TOKEN"`
+
 	// MaxUploadBytes caps one dataset file upload. Uploads stream straight
 	// to MinIO, so this bounds lake usage, not memory.
 	MaxUploadBytes int64 `env:"MAX_UPLOAD_BYTES" envDefault:"2147483648"`

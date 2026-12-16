@@ -228,6 +228,9 @@ services:
       QUERY_ENGINE_URL: "http://query-engine:8090"
       # The ML Workbench reads runs from MLflow through the control-plane.
       MLFLOW_URL: "http://mlflow:5000"
+      # Python and notebook pipeline steps run on the notebook server's kernels.
+      JUPYTER_URL: "http://jupyter:8888/jupyter"
+      JUPYTER_TOKEN: "openscale-dev"
       # The sample projects new projects can start from (and the demo uses).
       OPENSCALE_SAMPLES_DIR: /samples
       # OPENSCALE_DEMO=true seeds a fresh database with demo accounts and

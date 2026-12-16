@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/coderun"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
@@ -30,10 +31,13 @@ type PipelinesHandler struct {
 	db           *db.DB
 	redis        *redis.Client
 	orchestrator *Orchestrator
+	// codeSteps: a notebook server is configured, so Python and notebook
+	// steps can run.
+	codeSteps bool
 }
 
-func NewPipelinesHandler(database *db.DB, redisClient *redis.Client, orchestrator *Orchestrator) *PipelinesHandler {
-	return &PipelinesHandler{db: database, redis: redisClient, orchestrator: orchestrator}
+func NewPipelinesHandler(database *db.DB, redisClient *redis.Client, orchestrator *Orchestrator, codeSteps bool) *PipelinesHandler {
+	return &PipelinesHandler{db: database, redis: redisClient, orchestrator: orchestrator, codeSteps: codeSteps}
 }
 
 type pipelineBody struct {
@@ -90,6 +94,13 @@ func (h *PipelinesHandler) readPipeline(w http.ResponseWriter, r *http.Request) 
 		return body, def, err
 	}
 	def.Description = strings.TrimSpace(body.Description)
+	if err := checkCodeStepsAllowed(r.Context(), def.Steps); err != nil {
+		return body, def, err
+	}
+	// The saver is who the pipeline's code steps run as.
+	if id, ok := identityFrom(r.Context()); ok {
+		def.SavedBy = id.User.ID
+	}
 	return body, def, h.checkSteps(r.Context(), pipelines.Substitute(def.Steps, pipelines.Defaults(def.Parameters), time.Now()))
 }
 
@@ -112,20 +123,48 @@ func parseDefinition(rawSteps, rawParams json.RawMessage) (db.PipelineDef, error
 
 func (h *PipelinesHandler) checkSteps(ctx context.Context, steps []pipelines.Step) error {
 	project, _ := ProjectFromContext(ctx)
-	return checkSteps(ctx, h.db, steps, project.HasFeature)
+	return checkSteps(ctx, h.db, h.codeSteps, steps, project.HasFeature)
 }
 
 // checkSteps checks steps against the job catalog for a project with the
 // given features.
-func checkSteps(ctx context.Context, database *db.DB, steps []pipelines.Step, hasFeature func(string) bool) error {
+func checkSteps(ctx context.Context, database *db.DB, codeSteps bool, steps []pipelines.Step, hasFeature func(string) bool) error {
 	lookup := func(jobType string) (jobs.Definition, error) {
-		def, err := database.GetJobDefinition(ctx, jobType)
+		def, err := lookupJob(ctx, database, codeSteps, jobType)
 		if errors.Is(err, db.ErrNotFound) {
 			return def, fmt.Errorf("unknown job type")
 		}
 		return def, err
 	}
 	return pipelines.CheckSteps(steps, lookup, hasFeature)
+}
+
+// lookupJob finds a job type in the catalog: the control-plane's own code
+// steps, then what the worker published.
+func lookupJob(ctx context.Context, database *db.DB, codeSteps bool, jobType string) (jobs.Definition, error) {
+	if def, ok := coderun.Lookup(jobType); ok {
+		if !codeSteps {
+			return def, fmt.Errorf("%w: Python and notebook steps need the notebook server, which isn't configured", jobs.ErrUnavailable)
+		}
+		return def, nil
+	}
+	return database.GetJobDefinition(ctx, jobType)
+}
+
+// errCodeStepsAdminOnly: only instance admins add code steps, because
+// they run code on the notebook server (as notebooks do).
+var errCodeStepsAdminOnly = errors.New("only instance admins can add Python or notebook steps: they run code on the notebook server")
+
+// checkCodeStepsAllowed refuses code steps from anyone but an instance admin.
+func checkCodeStepsAllowed(ctx context.Context, steps []pipelines.Step) error {
+	for _, s := range steps {
+		if coderun.IsCodeJob(s.JobType) {
+			if id, ok := identityFrom(ctx); !ok || !id.User.IsInstanceAdmin {
+				return errCodeStepsAdminOnly
+			}
+		}
+	}
+	return nil
 }
 
 // List handles GET /api/projects/{p}/pipelines.
@@ -310,6 +349,8 @@ func writePipelineErr(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, pipelines.ErrInvalid):
 		http.Error(w, err.Error(), http.StatusBadRequest)
+	case errors.Is(err, errCodeStepsAdminOnly):
+		http.Error(w, err.Error(), http.StatusForbidden)
 	case errors.Is(err, db.ErrNotFound):
 		http.Error(w, "pipeline not found", http.StatusNotFound)
 	case errors.Is(err, db.ErrConflict):

@@ -227,8 +227,14 @@ func (h *ProjectsHandler) Import(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// A new project has no features, so feature-gated jobs are refused here.
+	// Imported pipelines record no saver, so their code steps wait for an
+	// instance admin to save them before they run.
 	for _, p := range b.Pipelines {
-		if err := checkSteps(ctx, h.db, p.Steps, projects.Project{}.HasFeature); err != nil {
+		if err := checkCodeStepsAllowed(ctx, p.Steps); err != nil {
+			http.Error(w, fmt.Sprintf("pipeline %s: %v", p.Name, err), http.StatusForbidden)
+			return
+		}
+		if err := checkSteps(ctx, h.db, h.dispatcher.code != nil, p.Steps, projects.Project{}.HasFeature); err != nil {
 			writeProjectErr(w, fmt.Errorf("pipeline %s: %w", p.Name, err))
 			return
 		}

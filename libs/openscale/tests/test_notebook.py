@@ -136,3 +136,104 @@ def test_unconfigured_kernel_explains_itself():
     notebook.configure(project=None, token=None)
     with pytest.raises(notebook.OpenScaleError, match="OpenScale notebook editor"):
         notebook.dataset("penguins")
+
+
+# ---- save() ----
+
+
+class FakeLake(FakeControlPlane):
+    """Datasets save() writes to: `fresh` doesn't exist yet, `mine` is an
+    upload, `feed` comes from a URL, `clean` is written by a job."""
+
+    datasets = {}
+    uploads = []
+    ingest = ("ready", None)
+
+    def do_GET(self):
+        if not self.authorised():
+            return
+        name = self.path.rsplit("/", 1)[1]
+        ds = FakeLake.datasets.get(name)
+        if ds is None:
+            return self.reply(404, b"dataset not found", "text/plain")
+        # Ingest finishes on the second look.
+        ds["looks"] = ds.get("looks", 0) + 1
+        status = ds["final"] if ds["looks"] > 1 and ds["status"] == "pending" else ds["status"]
+        self.reply(200, {"name": name, "status": status, "rowCount": 2, "error": ds.get("error"),
+                         "source": {"kind": ds["kind"]}})
+
+    def do_POST(self):
+        if not self.authorised():
+            return
+        import email.parser
+        import email.policy
+
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
+        msg = email.parser.BytesParser(policy=email.policy.default).parsebytes(
+            b"Content-Type: " + self.headers["Content-Type"].encode() + b"\r\n\r\n" + raw)
+        parts = [(p.get_param("name", header="content-disposition"), p.get_filename(), p.get_payload(decode=True))
+                 for p in msg.iter_parts()]
+        FakeLake.uploads.append((self.path, parts))
+        file_part = parts[-1]
+        assert file_part[0] == "file", "fields must come before the file"
+        table = pq.read_table(io.BytesIO(file_part[2]))
+        name = self.path.rsplit("/", 2)[1] if self.path.endswith("/files") else dict((p[0], p[2]) for p in parts)["name"].decode()
+        final, error = FakeLake.ingest
+        FakeLake.datasets[name] = {"kind": "upload", "status": "pending", "final": final, "error": error,
+                                   "rows": table.num_rows}
+        self.reply(202, {"name": name, "status": "pending"})
+
+
+@pytest.fixture()
+def lake():
+    FakeLake.datasets = {
+        "mine": {"kind": "upload", "status": "ready"},
+        "feed": {"kind": "url", "status": "ready"},
+        "clean": {"kind": "derived", "status": "ready"},
+    }
+    FakeLake.uploads = []
+    FakeLake.ingest = ("ready", None)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeLake)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    notebook.configure(project="sales", token=TOKEN, url=f"http://127.0.0.1:{srv.server_port}")
+    notebook._config["poll_seconds"] = 0
+    yield srv
+    srv.shutdown()
+    notebook.configure(project=None, token=None)
+
+
+FRAME = pd.DataFrame({"region": ["us", "eu"], "total": [10, 20]})
+
+
+def test_save_makes_a_new_dataset_and_waits_for_it(lake):
+    saved = notebook.save(FRAME, "fresh")
+    path, parts = FakeLake.uploads[0]
+    assert path == "/api/projects/sales/datasets"
+    assert [(n, f) for n, f, _ in parts] == [("name", None), ("file", "fresh.parquet")]
+    assert FakeLake.datasets["fresh"]["rows"] == 2
+    assert saved["status"] == "ready"
+
+
+def test_save_replaces_an_uploaded_dataset(lake):
+    notebook.save(FRAME, "mine")
+    path, parts = FakeLake.uploads[0]
+    assert path == "/api/projects/sales/datasets/mine/files"
+    assert [(n, v) for n, _, v in parts[:-1]] == [("replace", b"true")]
+
+
+@pytest.mark.parametrize("name, says", [("feed", "downloaded from a URL"), ("clean", "written by a job")])
+def test_save_wont_overwrite_datasets_it_doesnt_own(lake, name, says):
+    with pytest.raises(notebook.OpenScaleError, match=says):
+        notebook.save(FRAME, name)
+    assert FakeLake.uploads == []
+
+
+def test_save_reports_a_failed_ingest(lake):
+    FakeLake.ingest = ("failed", "bad column")
+    with pytest.raises(notebook.OpenScaleError, match="bad column"):
+        notebook.save(FRAME, "mine")
+
+
+def test_save_needs_a_dataframe(lake):
+    with pytest.raises(notebook.OpenScaleError, match="DataFrame"):
+        notebook.save([1, 2], "fresh")

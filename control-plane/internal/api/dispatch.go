@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/coderun"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
@@ -18,10 +19,20 @@ import (
 type Dispatcher struct {
 	db    *db.DB
 	redis *redis.Client
+	// code runs Python and notebook steps; nil when no notebook server is
+	// configured.
+	code *CodeRunner
 }
 
 func NewDispatcher(database *db.DB, redisClient *redis.Client) *Dispatcher {
 	return &Dispatcher{db: database, redis: redisClient}
+}
+
+// WithCode hands code steps (internal/coderun) to runner instead of the
+// worker.
+func (d *Dispatcher) WithCode(runner *CodeRunner) *Dispatcher {
+	d.code = runner
+	return d
 }
 
 // Dispatch queues one job for a project. params is the JSON the DB row
@@ -45,6 +56,14 @@ func (d *Dispatcher) DispatchStep(ctx context.Context, pipelineRunID string, ste
 	run, ok, err := d.db.InsertStepJobRun(ctx, pipelineRunID, stepIndex, jobType, params)
 	if err != nil || !ok {
 		return run, ok, err
+	}
+	if coderun.IsCodeJob(jobType) {
+		// The control-plane runs these itself, on the notebook server.
+		if d.code == nil {
+			return d.failRun(ctx, run, "Python and notebook steps need the notebook server, which isn't configured"), true, nil
+		}
+		d.code.Start(run, pipelineRunID, variables)
+		return run, true, nil
 	}
 	return d.enqueue(ctx, run, params, variables), true, nil
 }

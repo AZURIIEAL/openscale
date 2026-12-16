@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/coderun"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/redis"
@@ -25,6 +27,8 @@ type JobsHandler struct {
 	db         *db.DB
 	redis      *redis.Client
 	dispatcher *Dispatcher
+	// codeSteps lists the control-plane's Python and notebook steps too.
+	codeSteps bool
 }
 
 func NewJobsHandler(database *db.DB, redisClient *redis.Client) *JobsHandler {
@@ -41,6 +45,9 @@ func (h *JobsHandler) Catalog(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJobErr(w, err)
 		return
+	}
+	if h.codeSteps {
+		defs = append(defs, coderun.Definitions()...)
 	}
 	writeJSON(w, http.StatusOK, defs)
 }
@@ -65,7 +72,10 @@ func (h *JobsHandler) Run(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	def, err := h.db.GetJobDefinition(ctx, jobType)
+	def, err := lookupJob(ctx, h.db, h.codeSteps, jobType)
+	if err == nil && def.PipelineOnly {
+		err = fmt.Errorf("%w: %s runs only as a pipeline step", jobs.ErrUnavailable, def.Label)
+	}
 	if err == nil {
 		err = def.CheckAvailable(project.HasFeature)
 	}
@@ -187,6 +197,10 @@ func (h *JobsHandler) CancelAll(w http.ResponseWriter, r *http.Request) {
 // signalCancelled tells the worker to stop each cancelled run that was
 // already running, and every live-log socket that the run ended.
 func signalCancelled(ctx context.Context, redisClient *redis.Client, cancelled []db.CancelledRun) error {
+	if redisClient == nil {
+		// No queue, so no worker to tell. Code steps watch their own rows.
+		return nil
+	}
 	for _, c := range cancelled {
 		if c.WasRunning {
 			if err := redisClient.SetJobControlField(ctx, c.Run.ID, "cancelled", "true"); err != nil {
