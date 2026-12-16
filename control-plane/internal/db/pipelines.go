@@ -31,6 +31,8 @@ func scanPipeline(row pgx.Row) (pipelines.Pipeline, error) {
 	if err := json.Unmarshal(steps, &p.Steps); err != nil {
 		return p, fmt.Errorf("db: pipeline %s: bad steps json: %w", p.ID, err)
 	}
+	// Pipelines saved before steps had ids and dependencies are chains.
+	p.Steps = pipelines.Normalize(p.Steps)
 	return p, nil
 }
 
@@ -138,6 +140,7 @@ func scanPipelineRun(row pgx.Row) (pipelines.Run, error) {
 	if err := json.Unmarshal(steps, &r.Steps); err != nil {
 		return r, fmt.Errorf("db: pipeline run %s: bad steps json: %w", r.ID, err)
 	}
+	r.Steps = pipelines.Normalize(r.Steps)
 	if err := json.Unmarshal(stepJobs, &r.Jobs); err != nil {
 		return r, fmt.Errorf("db: pipeline run %s: bad jobs json: %w", r.ID, err)
 	}
@@ -203,16 +206,16 @@ func (d *DB) RunningPipelineRuns(ctx context.Context) ([]pipelines.Run, error) {
 	return d.queryPipelineRuns(ctx, `r.status = 'running' ORDER BY r.submitted_at`)
 }
 
-// AdvancePipelineRun moves a running run from step `from` to the next one.
-// It is a no-op when the run already moved or stopped.
-func (d *DB) AdvancePipelineRun(ctx context.Context, id string, from int) (bool, error) {
-	tag, err := d.pool.Exec(ctx,
-		`UPDATE control_plane.pipeline_runs SET current_step = current_step + 1
-		 WHERE id = $1::uuid AND status = 'running' AND current_step = $2`, id, from)
+// SetPipelineRunProgress records how many of a running run's steps are
+// done (current_step). A run that already stopped is left alone.
+func (d *DB) SetPipelineRunProgress(ctx context.Context, id string, completed int) error {
+	_, err := d.pool.Exec(ctx,
+		`UPDATE control_plane.pipeline_runs SET current_step = $2
+		 WHERE id = $1::uuid AND status = 'running'`, id, completed)
 	if err != nil {
-		return false, fmt.Errorf("db: advance pipeline run: %w", err)
+		return fmt.Errorf("db: set pipeline run progress: %w", err)
 	}
-	return tag.RowsAffected() == 1, nil
+	return nil
 }
 
 // FinishPipelineRun ends a running run with status (and an error message

@@ -8,34 +8,6 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/jobs"
 )
 
-func status(s jobs.Status) *jobs.Status { return &s }
-
-func TestNext(t *testing.T) {
-	cases := []struct {
-		name       string
-		steps, cur int
-		job        *jobs.Status
-		want       Action
-		wantStatus jobs.Status
-	}{
-		{"no job yet", 3, 0, nil, Dispatch, jobs.StatusRunning},
-		{"queued", 3, 0, status(jobs.StatusQueued), Wait, jobs.StatusRunning},
-		{"running", 3, 1, status(jobs.StatusRunning), Wait, jobs.StatusRunning},
-		{"succeeded mid", 3, 1, status(jobs.StatusSucceeded), Advance, jobs.StatusRunning},
-		{"partial mid", 3, 0, status(jobs.StatusPartial), Advance, jobs.StatusRunning},
-		{"succeeded last", 3, 2, status(jobs.StatusSucceeded), Finish, jobs.StatusSucceeded},
-		{"partial last", 1, 0, status(jobs.StatusPartial), Finish, jobs.StatusSucceeded},
-		{"failed", 3, 1, status(jobs.StatusFailed), Finish, jobs.StatusFailed},
-		{"cancelled", 3, 0, status(jobs.StatusCancelled), Finish, jobs.StatusCancelled},
-	}
-	for _, c := range cases {
-		got, gotStatus := Next(c.steps, c.cur, c.job)
-		if got != c.want || gotStatus != c.wantStatus {
-			t.Errorf("%s: got (%v, %s), want (%v, %s)", c.name, got, gotStatus, c.want, c.wantStatus)
-		}
-	}
-}
-
 func TestParseSteps(t *testing.T) {
 	steps, err := ParseSteps([]byte(`[{"jobType":" silver "},{"jobType":"gold","params":{"x":1}}]`))
 	if err != nil {

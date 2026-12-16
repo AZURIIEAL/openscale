@@ -78,50 +78,45 @@ func (o *Orchestrator) reconcile(ctx context.Context) {
 	}
 }
 
-// step moves one run forward as far as it can go right now.
+// step moves one run forward: queue every step whose dependencies are
+// done, record progress, and finish the run once nothing is left to do.
 func (o *Orchestrator) step(ctx context.Context, r pipelines.Run) error {
-	for {
-		action, status := pipelines.Next(len(r.Steps), r.CurrentStep, currentJobStatus(r))
-		switch action {
-		case pipelines.Wait:
-			return nil
-		case pipelines.Advance:
-			ok, err := o.db.AdvancePipelineRun(ctx, r.ID, r.CurrentStep)
-			if err != nil || !ok {
-				return err
-			}
-			r.CurrentStep++
-		case pipelines.Finish:
-			var msg *string
-			if status != jobs.StatusSucceeded {
-				m := fmt.Sprintf("step %d (%s) %s", r.CurrentStep+1, r.Steps[r.CurrentStep].JobType, status)
-				msg = &m
-			}
-			_, err := o.db.FinishPipelineRun(ctx, r.ID, status, msg)
+	statuses := make(map[int]jobs.Status, len(r.Jobs))
+	for _, j := range r.Jobs {
+		statuses[j.StepIndex] = j.Status
+	}
+	plan := pipelines.PlanRun(r.Steps, statuses)
+	if plan.Completed != r.CurrentStep {
+		if err := o.db.SetPipelineRunProgress(ctx, r.ID, plan.Completed); err != nil {
 			return err
-		case pipelines.Dispatch:
-			return o.dispatch(ctx, r)
 		}
 	}
-}
-
-func currentJobStatus(r pipelines.Run) *jobs.Status {
-	for _, j := range r.Jobs {
-		if j.StepIndex == r.CurrentStep {
-			return &j.Status
+	if plan.Done {
+		var msg *string
+		if plan.Status != jobs.StatusSucceeded {
+			m := fmt.Sprintf("step %d (%s) %s", plan.FailedStep+1, r.Steps[plan.FailedStep].JobType, plan.Status)
+			msg = &m
+		}
+		_, err := o.db.FinishPipelineRun(ctx, r.ID, plan.Status, msg)
+		return err
+	}
+	for _, i := range plan.Dispatch {
+		stopped, err := o.dispatch(ctx, r, i)
+		if err != nil || stopped {
+			return err
 		}
 	}
 	return nil
 }
 
-// dispatch queues the current step's job. The catalog is checked again
-// because it may have changed since the run started; a step that no longer
-// validates fails the run instead of being retried forever.
-func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run) error {
-	s := r.Steps[r.CurrentStep]
+// dispatch queues step i's job. The catalog is checked again because it
+// may have changed since the run started; a step that no longer validates
+// fails the run (stopped) instead of being retried forever.
+func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run, i int) (stopped bool, err error) {
+	s := r.Steps[i]
 	project, err := o.db.GetProject(ctx, r.ProjectID)
 	if err != nil {
-		return err
+		return false, err
 	}
 	def, err := o.db.GetJobDefinition(ctx, s.JobType)
 	if err == nil {
@@ -131,19 +126,19 @@ func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run) error {
 		err = def.ValidateParams(s.Params)
 	}
 	if errors.Is(err, db.ErrNotFound) || errors.Is(err, jobs.ErrUnavailable) || errors.Is(err, jobs.ErrInvalidParams) {
-		msg := fmt.Sprintf("step %d (%s) can't run: %v", r.CurrentStep+1, s.JobType, err)
+		msg := fmt.Sprintf("step %d (%s) can't run: %v", i+1, s.JobType, err)
 		_, err = o.db.FinishPipelineRun(ctx, r.ID, jobs.StatusFailed, &msg)
-		return err
+		return true, err
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	params, err := json.Marshal(s.Params)
 	if err != nil {
-		return err
+		return false, err
 	}
-	_, _, err = o.dispatcher.DispatchStep(ctx, r.ID, r.CurrentStep, s.JobType, params)
-	return err
+	_, _, err = o.dispatcher.DispatchStep(ctx, r.ID, i, s.JobType, params)
+	return false, err
 }
 
 // runDueSchedules starts a run of every scheduled pipeline that is due at

@@ -208,7 +208,9 @@ func (h *PipelinesHandler) Run(w http.ResponseWriter, r *http.Request) {
 	}
 	steps := p.Steps
 	if body.Params != nil {
-		steps = append([]pipelines.Step{{JobType: steps[0].JobType, Params: body.Params}}, steps[1:]...)
+		first := steps[0]
+		first.Params = body.Params
+		steps = append([]pipelines.Step{first}, steps[1:]...)
 	}
 	// The catalog may have changed since the pipeline was saved.
 	if err := h.checkSteps(ctx, steps); err != nil {
