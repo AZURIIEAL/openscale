@@ -66,6 +66,7 @@ function NotebookWorkspace() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState<{ dir: string; kind: 'notebook' | 'folder' } | null>(null);
   const [notice, setNotice] = useState('');
+  const [rootOpen, setRootOpen] = useState(true);
 
   const open = (path?: string) =>
     setParams(
@@ -161,7 +162,7 @@ function NotebookWorkspace() {
     creating,
     open,
     toggle,
-    startCreate: (dir, kind) => (expand(dir), setNotice(''), setCreating({ dir, kind })),
+    startCreate: (dir, kind) => (expand(dir), setRootOpen(true), setNotice(''), setCreating({ dir, kind })),
     finishCreate: async (name) => {
       if (!creating) return;
       const problem = await (creating.kind === 'notebook' ? create(creating.dir, name) : mkdir(creating.dir, name));
@@ -180,7 +181,7 @@ function NotebookWorkspace() {
         <DropZone onDrop={(from) => void drop(from, root)} className="flex flex-col gap-1.5 rounded-lg">
           <div className="flex items-center justify-between">
             <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
-              This project
+              Explorer
             </h3>
             <span className="flex gap-0.5">
               <button type="button" className="nb-tool" title="New notebook" aria-label="New notebook" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'notebook')}>
@@ -191,17 +192,31 @@ function NotebookWorkspace() {
               </button>
             </span>
           </div>
+          {list.isSuccess && (
+            <div
+              className="flex items-center gap-1.5 rounded-lg py-1.5 pr-1.5"
+              style={{ ...indent(0), cursor: 'pointer' }}
+              onClick={() => setRootOpen((o) => !o)}
+              title={`${slug}: this project’s notebooks`}
+            >
+              <ChevronRight size={12} style={{ color: 'var(--text-subtle)', flex: '0 0 auto', transform: rootOpen ? 'rotate(90deg)' : undefined, transition: 'transform .12s' }} />
+              {rootOpen ? <FolderOpen size={14} style={{ color: 'var(--brand)', flex: '0 0 auto' }} /> : <Folder size={14} style={{ color: 'var(--brand)', flex: '0 0 auto' }} />}
+              <span className="flex-1 truncate text-[13px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+                {slug}
+              </span>
+            </div>
+          )}
           {list.isError && (
             <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
               The notebook server isn’t responding. Check openscale-jupyter on Infrastructure.
             </span>
           )}
-          {list.isSuccess && tree.length === 0 && !creating && (
-            <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-              No notebooks yet. Make one, or a folder to keep them in.
+          {rootOpen && list.isSuccess && tree.length === 0 && !creating && (
+            <span className="text-[12px]" style={{ color: 'var(--text-subtle)', paddingLeft: 10 + 14 + 20 }}>
+              Empty. Make a notebook or a folder.
             </span>
           )}
-          <TreeRows nodes={tree} dir={root} depth={0} tools={tools} />
+          {rootOpen && <TreeRows nodes={tree} dir={root} depth={1} tools={tools} />}
           {notice && (
             <span className="flex items-start justify-between gap-2 text-[12px]" style={{ color: 'var(--danger)' }}>
               {notice}
