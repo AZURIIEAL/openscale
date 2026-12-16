@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { emptyCell, fromIpynb, initialState, isDirty, notebookReducer, toIpynb, type CellType } from '../domain/notebook';
 import { contents } from '../infrastructure/jupyterApi';
-import { kernelSetupCode } from '../domain/rules';
+import { kernelConfigureCode, kernelImportCode } from '../domain/rules';
 import { KernelConnection, type KernelStatus } from '../infrastructure/kernelConnection';
 import { notebookToken } from '../infrastructure/notebookToken';
 
@@ -61,8 +61,10 @@ export function useNotebookDocument(path: string, projectSlug: string) {
           }
           if (s === 'idle' && needsSetup) {
             needsSetup = false;
+            // The import goes first, before any cell the person runs next.
+            k.execute(kernelImportCode(), { silent: true });
             notebookToken(freshToken)
-              .then((token) => !cancelled && k.execute(kernelSetupCode(projectSlug, token), { silent: true }))
+              .then((token) => !cancelled && k.execute(kernelConfigureCode(projectSlug, token), { silent: true }))
               .catch(() => undefined); // the helper explains itself if it's used unconfigured
             freshToken = false;
           }

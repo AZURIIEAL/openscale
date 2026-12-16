@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datasetSnippet, kernelSetupCode, newNotebookPath, notebookEntries, projectNotebookDir, pythonName } from './rules';
+import { datasetSnippet, kernelConfigureCode, kernelImportCode, newNotebookPath, notebookEntries, projectNotebookDir, pythonName } from './rules';
 
 describe('projectNotebookDir', () => {
   it('gives each project its own folder', () => {
@@ -52,10 +52,12 @@ describe('datasetSnippet', () => {
   });
 });
 
-describe('kernelSetupCode', () => {
+describe('kernel setup', () => {
+  it('imports the helper on its own, so it exists even before a token arrives', () => {
+    expect(kernelImportCode()).toBe('import openscale.notebook as openscale');
+  });
+
   it('connects the kernel to the project, with values safely quoted', () => {
-    const code = kernelSetupCode('sales', 'osk_"x\\');
-    expect(code).toContain('import openscale.notebook as openscale');
-    expect(code).toContain('openscale.configure(project="sales", token="osk_\\"x\\\\")');
+    expect(kernelConfigureCode('sales', 'osk_"x\\')).toBe('openscale.configure(project="sales", token="osk_\\"x\\\\")');
   });
 });

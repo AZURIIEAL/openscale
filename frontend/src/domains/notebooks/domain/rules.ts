@@ -55,8 +55,14 @@ export function datasetSnippet(datasetName: string): string {
   return `${v} = openscale.dataset(${JSON.stringify(datasetName)})\n${v}.head()`;
 }
 
-/** Run silently in every new kernel: `openscale` reads the project's data
+/** Run silently in every new kernel, at once: `openscale` then exists even
+ * if the token can't be fetched, and says so itself when used. */
+export function kernelImportCode(): string {
+  return 'import openscale.notebook as openscale';
+}
+
+/** Run silently once the token arrives: `openscale` reads the project's data
  * as the person using the notebook. JSON strings are valid Python literals. */
-export function kernelSetupCode(projectSlug: string, token: string): string {
-  return `import openscale.notebook as openscale\nopenscale.configure(project=${JSON.stringify(projectSlug)}, token=${JSON.stringify(token)})`;
+export function kernelConfigureCode(projectSlug: string, token: string): string {
+  return `openscale.configure(project=${JSON.stringify(projectSlug)}, token=${JSON.stringify(token)})`;
 }
