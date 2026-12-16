@@ -35,27 +35,33 @@ func (d *Dispatcher) Dispatch(ctx context.Context, projectID, jobType string, pa
 	if err != nil {
 		return jobs.Run{}, err
 	}
-	return d.enqueue(ctx, run, params), nil
+	return d.enqueue(ctx, run, params, nil), nil
 }
 
-// DispatchStep queues one step of a running pipeline run. ok is false when
-// nothing was queued: the run stopped, or the step already has its job.
-func (d *Dispatcher) DispatchStep(ctx context.Context, pipelineRunID string, stepIndex int, jobType string, params []byte) (jobs.Run, bool, error) {
+// DispatchStep queues one step of a running pipeline run, with the run's
+// parameter values as run variables. ok is false when nothing was queued:
+// the run stopped, or the step already has its job.
+func (d *Dispatcher) DispatchStep(ctx context.Context, pipelineRunID string, stepIndex int, jobType string, params []byte, variables map[string]string) (jobs.Run, bool, error) {
 	run, ok, err := d.db.InsertStepJobRun(ctx, pipelineRunID, stepIndex, jobType, params)
 	if err != nil || !ok {
 		return run, ok, err
 	}
-	return d.enqueue(ctx, run, params), true, nil
+	return d.enqueue(ctx, run, params, variables), true, nil
 }
 
-// enqueue puts an inserted run on the Redis stream.
-func (d *Dispatcher) enqueue(ctx context.Context, run jobs.Run, params []byte) jobs.Run {
+// enqueue puts an inserted run on the Redis stream. variables, if any,
+// travel beside the params as run_variables: the worker makes them
+// readable as getvariable('name') in rules and SQL.
+func (d *Dispatcher) enqueue(ctx context.Context, run jobs.Run, params []byte, variables map[string]string) jobs.Run {
 	var paramsMap map[string]any
 	if err := json.Unmarshal(params, &paramsMap); err != nil || paramsMap == nil {
 		paramsMap = map[string]any{}
 	}
 	paramsMap["job_id"] = run.ID
 	paramsMap["project_id"] = run.ProjectID
+	if len(variables) > 0 {
+		paramsMap["run_variables"] = variables
+	}
 	enqueueParams, err := json.Marshal(paramsMap)
 	if err != nil {
 		return d.failRun(ctx, run, "failed to encode enqueue params: "+err.Error())

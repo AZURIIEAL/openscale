@@ -13,7 +13,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 )
 
-const pipelineColumns = `id::text, project_id::text, name, description, steps, coalesce(schedule, ''), next_run_at, created_at, updated_at`
+const pipelineColumns = `id::text, project_id::text, name, description, steps, parameters, coalesce(schedule, ''), next_run_at, created_at, updated_at`
 
 // PipelineSchedule is a pipeline's schedule as stored: the cron expression
 // ("" for none) and the next run time it gives.
@@ -24,9 +24,12 @@ type PipelineSchedule struct {
 
 func scanPipeline(row pgx.Row) (pipelines.Pipeline, error) {
 	var p pipelines.Pipeline
-	var steps []byte
-	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &p.Schedule, &p.NextRunAt, &p.CreatedAt, &p.UpdatedAt); err != nil {
+	var steps, params []byte
+	if err := row.Scan(&p.ID, &p.ProjectID, &p.Name, &p.Description, &steps, &params, &p.Schedule, &p.NextRunAt, &p.CreatedAt, &p.UpdatedAt); err != nil {
 		return p, err
+	}
+	if err := json.Unmarshal(params, &p.Parameters); err != nil {
+		return p, fmt.Errorf("db: pipeline %s: bad parameters json: %w", p.ID, err)
 	}
 	if err := json.Unmarshal(steps, &p.Steps); err != nil {
 		return p, fmt.Errorf("db: pipeline %s: bad steps json: %w", p.ID, err)
@@ -73,15 +76,16 @@ func (d *DB) GetPipeline(ctx context.Context, projectID, name string) (pipelines
 }
 
 // CreatePipeline inserts a pipeline; a taken name is ErrConflict.
-func (d *DB) CreatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step, sched PipelineSchedule) (pipelines.Pipeline, error) {
-	stepsJSON, err := json.Marshal(steps)
+func (d *DB) CreatePipeline(ctx context.Context, projectID string, def PipelineDef, sched PipelineSchedule) (pipelines.Pipeline, error) {
+	stepsJSON, paramsJSON, err := def.marshal()
 	if err != nil {
 		return pipelines.Pipeline{}, err
 	}
+	name := def.Name
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
-		`INSERT INTO control_plane.pipelines (project_id, name, description, steps, schedule, next_run_at)
-		 VALUES ($1::uuid, $2, $3, $4::jsonb, NULLIF($5, ''), $6) RETURNING `+pipelineColumns,
-		projectID, name, description, stepsJSON, sched.Expr, sched.NextRunAt))
+		`INSERT INTO control_plane.pipelines (project_id, name, description, steps, parameters, schedule, next_run_at)
+		 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb, NULLIF($6, ''), $7) RETURNING `+pipelineColumns,
+		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt))
 	if err != nil {
 		if isUniqueViolation(err) {
 			return p, fmt.Errorf("db: create pipeline: name %q: %w", name, ErrConflict)
@@ -91,18 +95,40 @@ func (d *DB) CreatePipeline(ctx context.Context, projectID, name, description st
 	return p, nil
 }
 
-// UpdatePipeline replaces a pipeline's description, steps and schedule.
-// Runs already going keep the steps they started with.
-func (d *DB) UpdatePipeline(ctx context.Context, projectID, name, description string, steps []pipelines.Step, sched PipelineSchedule) (pipelines.Pipeline, error) {
-	stepsJSON, err := json.Marshal(steps)
+// PipelineDef is what a person defines of a pipeline: everything but its
+// schedule's next run time and bookkeeping.
+type PipelineDef struct {
+	Name        string
+	Description string
+	Steps       []pipelines.Step
+	Parameters  []pipelines.Parameter
+}
+
+func (def PipelineDef) marshal() (steps, params []byte, err error) {
+	if steps, err = json.Marshal(def.Steps); err != nil {
+		return nil, nil, err
+	}
+	if def.Parameters == nil {
+		def.Parameters = []pipelines.Parameter{}
+	}
+	params, err = json.Marshal(def.Parameters)
+	return steps, params, err
+}
+
+// UpdatePipeline replaces a pipeline's description, steps, parameters and
+// schedule (def.Name picks the pipeline). Runs already going keep the
+// steps they started with.
+func (d *DB) UpdatePipeline(ctx context.Context, projectID string, def PipelineDef, sched PipelineSchedule) (pipelines.Pipeline, error) {
+	stepsJSON, paramsJSON, err := def.marshal()
 	if err != nil {
 		return pipelines.Pipeline{}, err
 	}
+	name := def.Name
 	p, err := scanPipeline(d.pool.QueryRow(ctx,
 		`UPDATE control_plane.pipelines
-		    SET description = $3, steps = $4::jsonb, schedule = NULLIF($5, ''), next_run_at = $6, updated_at = now()
+		    SET description = $3, steps = $4::jsonb, parameters = $5::jsonb, schedule = NULLIF($6, ''), next_run_at = $7, updated_at = now()
 		  WHERE project_id = $1::uuid AND name = $2 RETURNING `+pipelineColumns,
-		projectID, name, description, stepsJSON, sched.Expr, sched.NextRunAt))
+		projectID, name, def.Description, stepsJSON, paramsJSON, sched.Expr, sched.NextRunAt))
 	if err != nil {
 		return p, notFound(err, "pipeline "+name)
 	}
@@ -123,7 +149,7 @@ func (d *DB) DeletePipeline(ctx context.Context, projectID, name string) error {
 }
 
 // pipelineRunColumns reads a run from alias r, with its step jobs.
-const pipelineRunColumns = `r.id::text, r.project_id::text, r.pipeline_id::text, r.pipeline_name, r.steps, r.status,
+const pipelineRunColumns = `r.id::text, r.project_id::text, r.pipeline_id::text, r.pipeline_name, r.steps, r.params, r.status,
 	r.current_step, r.error, r.submitted_at, r.finished_at,
 	COALESCE((SELECT json_agg(json_build_object('stepIndex', j.step_index, 'runId', j.id::text, 'status', j.status)
 	                          ORDER BY j.step_index)
@@ -131,8 +157,8 @@ const pipelineRunColumns = `r.id::text, r.project_id::text, r.pipeline_id::text,
 
 func scanPipelineRun(row pgx.Row) (pipelines.Run, error) {
 	var r pipelines.Run
-	var steps, stepJobs []byte
-	err := row.Scan(&r.ID, &r.ProjectID, &r.PipelineID, &r.PipelineName, &steps, &r.Status,
+	var steps, params, stepJobs []byte
+	err := row.Scan(&r.ID, &r.ProjectID, &r.PipelineID, &r.PipelineName, &steps, &params, &r.Status,
 		&r.CurrentStep, &r.Error, &r.SubmittedAt, &r.FinishedAt, &stepJobs)
 	if err != nil {
 		return r, err
@@ -141,6 +167,9 @@ func scanPipelineRun(row pgx.Row) (pipelines.Run, error) {
 		return r, fmt.Errorf("db: pipeline run %s: bad steps json: %w", r.ID, err)
 	}
 	r.Steps = pipelines.Normalize(r.Steps)
+	if err := json.Unmarshal(params, &r.Params); err != nil {
+		return r, fmt.Errorf("db: pipeline run %s: bad params json: %w", r.ID, err)
+	}
 	if err := json.Unmarshal(stepJobs, &r.Jobs); err != nil {
 		return r, fmt.Errorf("db: pipeline run %s: bad jobs json: %w", r.ID, err)
 	}
@@ -165,19 +194,27 @@ func (d *DB) queryPipelineRuns(ctx context.Context, where string, args ...any) (
 	return out, rows.Err()
 }
 
-// StartPipelineRun records a new running run of p with the given steps;
-// the orchestrator queues its first job.
-func (d *DB) StartPipelineRun(ctx context.Context, p pipelines.Pipeline, steps []pipelines.Step) (pipelines.Run, error) {
+// StartPipelineRun records a new running run of p with the given steps
+// (parameters already substituted) and the parameter values used; the
+// orchestrator queues its first jobs.
+func (d *DB) StartPipelineRun(ctx context.Context, p pipelines.Pipeline, steps []pipelines.Step, params map[string]string) (pipelines.Run, error) {
 	stepsJSON, err := json.Marshal(steps)
+	if err != nil {
+		return pipelines.Run{}, err
+	}
+	if params == nil {
+		params = map[string]string{}
+	}
+	paramsJSON, err := json.Marshal(params)
 	if err != nil {
 		return pipelines.Run{}, err
 	}
 	r, err := scanPipelineRun(d.pool.QueryRow(ctx,
 		`WITH r AS (
-		   INSERT INTO control_plane.pipeline_runs (project_id, pipeline_id, pipeline_name, steps)
-		   VALUES ($1::uuid, $2::uuid, $3, $4::jsonb) RETURNING *)
+		   INSERT INTO control_plane.pipeline_runs (project_id, pipeline_id, pipeline_name, steps, params)
+		   VALUES ($1::uuid, $2::uuid, $3, $4::jsonb, $5::jsonb) RETURNING *)
 		 SELECT `+pipelineRunColumns+` FROM r`,
-		p.ProjectID, p.ID, p.Name, stepsJSON))
+		p.ProjectID, p.ID, p.Name, stepsJSON, paramsJSON))
 	if err != nil {
 		return r, fmt.Errorf("db: start pipeline run: %w", err)
 	}

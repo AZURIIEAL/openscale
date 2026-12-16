@@ -44,6 +44,8 @@ type Pipeline struct {
 	Name        string           `json:"name"`
 	Description string           `json:"description,omitempty"`
 	Steps       []pipelines.Step `json:"steps"`
+	// Parameters a run can set ({{params.<name>}}); omitted for none.
+	Parameters []pipelines.Parameter `json:"parameters,omitempty"`
 	// Schedule is a cron expression (internal/schedule); omitted for none.
 	Schedule string `json:"schedule,omitempty"`
 }
@@ -129,6 +131,13 @@ func Parse(raw []byte) (Bundle, error) {
 		if p.Steps, err = pipelines.ParseSteps(steps); err != nil {
 			return b, invalid("pipeline %s: %v", p.Name, err)
 		}
+		params, _ := json.Marshal(p.Parameters)
+		if p.Parameters, err = pipelines.ParseParameters(params); err != nil {
+			return b, invalid("pipeline %s: %v", p.Name, err)
+		}
+		if err := pipelines.CheckReferences(p.Steps, p.Parameters); err != nil {
+			return b, invalid("pipeline %s: %v", p.Name, err)
+		}
 		if p.Schedule != "" {
 			s, err := schedule.Parse(p.Schedule)
 			if err != nil {
@@ -176,7 +185,7 @@ func Export(p projects.Project, all []datasets.Dataset, pls []pipelines.Pipeline
 		b.Datasets = append(b.Datasets, Dataset{Name: d.Name, Layer: d.Layer, URL: d.Source.URL, Rules: rules})
 	}
 	for _, p := range pls {
-		b.Pipelines = append(b.Pipelines, Pipeline{Name: p.Name, Description: p.Description, Steps: p.Steps, Schedule: p.Schedule})
+		b.Pipelines = append(b.Pipelines, Pipeline{Name: p.Name, Description: p.Description, Steps: p.Steps, Parameters: p.Parameters, Schedule: p.Schedule})
 	}
 	for _, q := range qs {
 		b.Queries = append(b.Queries, Query{Name: q.Name, SQL: q.SQL, Chart: q.Chart})

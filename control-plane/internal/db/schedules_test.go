@@ -16,14 +16,14 @@ func TestPipelineSchedules(t *testing.T) {
 	p := mustProject(t, d, "sched")
 
 	next := time.Date(2026, 12, 16, 2, 0, 0, 0, time.UTC)
-	nightly, err := d.CreatePipeline(ctx, p.ID, "nightly", "", oneStep, PipelineSchedule{Expr: "0 2 * * *", NextRunAt: &next})
+	nightly, err := d.CreatePipeline(ctx, p.ID, PipelineDef{Name: "nightly", Steps: oneStep}, PipelineSchedule{Expr: "0 2 * * *", NextRunAt: &next})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if nightly.Schedule != "0 2 * * *" || nightly.NextRunAt == nil || !nightly.NextRunAt.Equal(next) {
 		t.Fatalf("created = %+v", nightly)
 	}
-	manual, err := d.CreatePipeline(ctx, p.ID, "manual", "", oneStep, PipelineSchedule{})
+	manual, err := d.CreatePipeline(ctx, p.ID, PipelineDef{Name: "manual", Steps: oneStep}, PipelineSchedule{})
 	if err != nil || manual.Schedule != "" || manual.NextRunAt != nil {
 		t.Fatalf("unscheduled = %+v, %v", manual, err)
 	}
@@ -50,7 +50,7 @@ func TestPipelineSchedules(t *testing.T) {
 	}
 
 	// Removing the schedule clears the next run.
-	updated, err := d.UpdatePipeline(ctx, p.ID, "nightly", "", oneStep, PipelineSchedule{})
+	updated, err := d.UpdatePipeline(ctx, p.ID, PipelineDef{Name: "nightly", Steps: oneStep}, PipelineSchedule{})
 	if err != nil || updated.Schedule != "" || updated.NextRunAt != nil {
 		t.Fatalf("unscheduled = %+v, %v", updated, err)
 	}
@@ -60,14 +60,14 @@ func TestHasRunningRun(t *testing.T) {
 	d := newTestDB(t)
 	ctx := context.Background()
 	p := mustProject(t, d, "busy")
-	pl, err := d.CreatePipeline(ctx, p.ID, "etl", "", oneStep, PipelineSchedule{})
+	pl, err := d.CreatePipeline(ctx, p.ID, PipelineDef{Name: "etl", Steps: oneStep}, PipelineSchedule{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if busy, err := d.HasRunningRun(ctx, pl.ID); err != nil || busy {
 		t.Fatalf("idle pipeline busy=%v err=%v", busy, err)
 	}
-	if _, err := d.StartPipelineRun(ctx, pl, pl.Steps); err != nil {
+	if _, err := d.StartPipelineRun(ctx, pl, pl.Steps, nil); err != nil {
 		t.Fatal(err)
 	}
 	if busy, _ := d.HasRunningRun(ctx, pl.ID); !busy {

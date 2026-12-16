@@ -173,3 +173,10 @@ def test_job_cancelled_is_not_swallowed_by_except_exception():
 
     with pytest.raises(JobCancelled):
         handler(None)
+
+
+def test_run_variables_come_from_the_pipeline_run():
+    ctx, _ = _ctx({"dataset": "x", "run_variables": {"region": "eu", "min_rows": "10"}})
+    assert ctx.variables == {"region": "eu", "min_rows": "10"}
+    # A job queued on its own (not by a pipeline) has none.
+    assert _ctx({"dataset": "x"})[0].variables == {}

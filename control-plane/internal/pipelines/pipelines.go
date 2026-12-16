@@ -43,6 +43,8 @@ type Pipeline struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Steps       []Step `json:"steps"`
+	// Parameters are the values a run can set; see params.go.
+	Parameters []Parameter `json:"parameters"`
 	// Schedule is a cron expression (internal/schedule, UTC); "" means the
 	// pipeline only runs when someone starts it.
 	Schedule string `json:"schedule,omitempty"`
@@ -64,17 +66,20 @@ type StepJob struct {
 // or a person cancels the run (cancelled). CurrentStep counts the steps
 // done so far, for progress.
 type Run struct {
-	ID           string      `json:"id"`
-	ProjectID    string      `json:"projectId"`
-	PipelineID   *string     `json:"pipelineId,omitempty"`
-	PipelineName string      `json:"pipelineName"`
-	Steps        []Step      `json:"steps"`
-	Status       jobs.Status `json:"status"`
-	CurrentStep  int         `json:"currentStep"`
-	Error        *string     `json:"error,omitempty"`
-	SubmittedAt  time.Time   `json:"submittedAt"`
-	FinishedAt   *time.Time  `json:"finishedAt,omitempty"`
-	Jobs         []StepJob   `json:"jobs"`
+	ID           string  `json:"id"`
+	ProjectID    string  `json:"projectId"`
+	PipelineID   *string `json:"pipelineId,omitempty"`
+	PipelineName string  `json:"pipelineName"`
+	Steps        []Step  `json:"steps"`
+	// Params are the parameter values this run used (already substituted
+	// into Steps); jobs get them as run variables.
+	Params      map[string]string `json:"params"`
+	Status      jobs.Status       `json:"status"`
+	CurrentStep int               `json:"currentStep"`
+	Error       *string           `json:"error,omitempty"`
+	SubmittedAt time.Time         `json:"submittedAt"`
+	FinishedAt  *time.Time        `json:"finishedAt,omitempty"`
+	Jobs        []StepJob         `json:"jobs"`
 }
 
 // ValidateName checks a pipeline name.

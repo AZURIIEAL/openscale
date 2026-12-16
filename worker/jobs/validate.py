@@ -67,6 +67,7 @@ def validate(ctx: JobContext) -> None:
                 f"read_parquet('{paths.data_glob(project_id, source['id'])}')",
                 paths.data_part(project_id, out_id, 0),
                 lambda rule: paths.quarantine_part(project_id, out_id, rule.id),
+                variables=ctx.variables,
             )
             for r in run.rules:
                 kept = f", removed {r.assigned}" if r.assigned is not None else ""

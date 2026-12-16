@@ -140,6 +140,12 @@ class JobContext:
     def set_partial(self, error: str) -> None:
         self.partial_error = error
 
+    @property
+    def variables(self) -> dict[str, str]:
+        """The pipeline run's parameter values, readable in rules and SQL as
+        getvariable('name'). Empty for a job not started by a pipeline."""
+        return dict(self.params.get("run_variables") or {})
+
     def is_cancelled(self) -> bool:
         return self._is_cancelled()
 

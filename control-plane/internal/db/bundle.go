@@ -48,6 +48,10 @@ func (d *DB) ImportProject(ctx context.Context, orgID string, b bundle.Bundle) (
 
 	for _, pl := range b.Pipelines {
 		steps, _ := json.Marshal(pl.Steps)
+		params, _ := json.Marshal(pl.Parameters)
+		if pl.Parameters == nil {
+			params = []byte("[]")
+		}
 		// Parse already checked the schedule; its first run counts from now.
 		var next *time.Time
 		if s, err := schedule.Parse(pl.Schedule); err == nil {
@@ -55,9 +59,9 @@ func (d *DB) ImportProject(ctx context.Context, orgID string, b bundle.Bundle) (
 			next = &t
 		}
 		if _, err := tx.Exec(ctx,
-			`INSERT INTO control_plane.pipelines (project_id, name, description, steps, schedule, next_run_at)
-			 VALUES ($1::uuid, $2, $3, $4::jsonb, NULLIF($5, ''), $6)`,
-			p.ID, pl.Name, pl.Description, steps, pl.Schedule, next); err != nil {
+			`INSERT INTO control_plane.pipelines (project_id, name, description, steps, parameters, schedule, next_run_at)
+			 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb, NULLIF($6, ''), $7)`,
+			p.ID, pl.Name, pl.Description, steps, params, pl.Schedule, next); err != nil {
 			return p, nil, fmt.Errorf("db: import pipeline %s: %w", pl.Name, err)
 		}
 	}

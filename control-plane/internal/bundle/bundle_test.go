@@ -115,3 +115,19 @@ func TestSamplesParse(t *testing.T) {
 		}
 	}
 }
+
+func TestPipelineParametersTravel(t *testing.T) {
+	withParams := strings.Replace(valid, `"output": "trips_clean"}}]}]`,
+		`"output": "trips_{{params.region}}"}}], "parameters": [{"name": "region", "default": "eu"}]}]`, 1)
+	b, err := Parse([]byte(withParams))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ps := b.Pipelines[0].Parameters; len(ps) != 1 || ps[0].Name != "region" || ps[0].Default != "eu" {
+		t.Fatalf("parameters = %+v", ps)
+	}
+	undeclared := strings.Replace(valid, `"output": "trips_clean"`, `"output": "trips_{{params.region}}"`, 1)
+	if _, err := Parse([]byte(undeclared)); !errors.Is(err, ErrInvalid) {
+		t.Errorf("an undeclared parameter: want ErrInvalid, got %v", err)
+	}
+}

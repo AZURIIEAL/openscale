@@ -40,6 +40,7 @@ type pipelineBody struct {
 	Name        string          `json:"name"`
 	Description string          `json:"description"`
 	Steps       json.RawMessage `json:"steps"`
+	Parameters  json.RawMessage `json:"parameters"`
 	// Schedule is a cron expression (internal/schedule); "" for none.
 	Schedule string `json:"schedule"`
 }
@@ -74,19 +75,39 @@ func parseSchedule(expr string, now time.Time) (db.PipelineSchedule, error) {
 }
 
 // readPipeline decodes and validates a pipeline definition against the job
-// catalog and the project's features.
-func (h *PipelinesHandler) readPipeline(w http.ResponseWriter, r *http.Request) (pipelineBody, []pipelines.Step, error) {
+// catalog and the project's features. Steps are checked with every
+// parameter at its default, so a default that makes a step invalid (say,
+// an output name with a space) is refused here rather than at run time.
+func (h *PipelinesHandler) readPipeline(w http.ResponseWriter, r *http.Request) (pipelineBody, db.PipelineDef, error) {
 	var body pipelineBody
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPipelineBody))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&body); err != nil {
-		return body, nil, fmt.Errorf("%w: expected {\"name\", \"description\", \"steps\": [...]}", pipelines.ErrInvalid)
+		return body, db.PipelineDef{}, fmt.Errorf("%w: expected {\"name\", \"description\", \"steps\": [...], \"parameters\": [...]}", pipelines.ErrInvalid)
 	}
-	steps, err := pipelines.ParseSteps(body.Steps)
+	def, err := parseDefinition(body.Steps, body.Parameters)
 	if err != nil {
-		return body, nil, err
+		return body, def, err
 	}
-	return body, steps, h.checkSteps(r.Context(), steps)
+	def.Description = strings.TrimSpace(body.Description)
+	return body, def, h.checkSteps(r.Context(), pipelines.Substitute(def.Steps, pipelines.Defaults(def.Parameters), time.Now()))
+}
+
+// parseDefinition reads steps and parameters and checks that every
+// {{params.x}} names a declared parameter.
+func parseDefinition(rawSteps, rawParams json.RawMessage) (db.PipelineDef, error) {
+	steps, err := pipelines.ParseSteps(rawSteps)
+	if err != nil {
+		return db.PipelineDef{}, err
+	}
+	params, err := pipelines.ParseParameters(rawParams)
+	if err != nil {
+		return db.PipelineDef{}, err
+	}
+	if err := pipelines.CheckReferences(steps, params); err != nil {
+		return db.PipelineDef{}, err
+	}
+	return db.PipelineDef{Steps: steps, Parameters: params}, nil
 }
 
 func (h *PipelinesHandler) checkSteps(ctx context.Context, steps []pipelines.Step) error {
@@ -125,7 +146,7 @@ func (h *PipelinesHandler) List(w http.ResponseWriter, r *http.Request) {
 // Create handles POST /api/projects/{p}/pipelines.
 func (h *PipelinesHandler) Create(w http.ResponseWriter, r *http.Request) {
 	project, _ := ProjectFromContext(r.Context())
-	body, steps, err := h.readPipeline(w, r)
+	body, def, err := h.readPipeline(w, r)
 	if err == nil {
 		err = pipelines.ValidateName(body.Name)
 	}
@@ -137,7 +158,8 @@ func (h *PipelinesHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writePipelineErr(w, err)
 		return
 	}
-	p, err := h.db.CreatePipeline(r.Context(), project.ID, body.Name, strings.TrimSpace(body.Description), steps, sched)
+	def.Name = body.Name
+	p, err := h.db.CreatePipeline(r.Context(), project.ID, def, sched)
 	if err != nil {
 		writePipelineErr(w, err)
 		return
@@ -150,7 +172,7 @@ func (h *PipelinesHandler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *PipelinesHandler) Update(w http.ResponseWriter, r *http.Request) {
 	project, _ := ProjectFromContext(r.Context())
 	name := chi.URLParam(r, "name")
-	body, steps, err := h.readPipeline(w, r)
+	body, def, err := h.readPipeline(w, r)
 	if err == nil && body.Name != "" && body.Name != name {
 		err = fmt.Errorf("%w: pipelines can't be renamed", pipelines.ErrInvalid)
 	}
@@ -162,7 +184,8 @@ func (h *PipelinesHandler) Update(w http.ResponseWriter, r *http.Request) {
 		writePipelineErr(w, err)
 		return
 	}
-	p, err := h.db.UpdatePipeline(r.Context(), project.ID, name, strings.TrimSpace(body.Description), steps, sched)
+	def.Name = name
+	p, err := h.db.UpdatePipeline(r.Context(), project.ID, def, sched)
 	if err != nil {
 		writePipelineErr(w, err)
 		return
@@ -182,11 +205,13 @@ func (h *PipelinesHandler) Delete(w http.ResponseWriter, r *http.Request) {
 }
 
 // Run handles POST /api/projects/{p}/pipelines/{name}/run. An optional
-// {"params": {...}} replaces the first step's saved params for this run
-// (e.g. a date range a pipeline should process this time).
+// {"params": {...}} sets the pipeline's parameters for this run (the rest
+// keep their defaults).
 //
-// shortcut: only the first step takes run-time params; give every step a
-// slot ({"steps": [{params}...]}) when a pipeline needs more than one.
+// shortcut: a pipeline that declares no parameters still reads params the
+// old way, as a replacement for its first step's params, because the
+// current run form sends that. Drop it once the editor asks for
+// parameters instead.
 func (h *PipelinesHandler) Run(w http.ResponseWriter, r *http.Request) {
 	project, _ := ProjectFromContext(r.Context())
 	var body struct {
@@ -207,17 +232,25 @@ func (h *PipelinesHandler) Run(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	steps := p.Steps
-	if body.Params != nil {
+	values := map[string]string{}
+	switch {
+	case len(p.Parameters) > 0:
+		if values, err = pipelines.ResolveValues(p.Parameters, body.Params); err != nil {
+			writePipelineErr(w, err)
+			return
+		}
+	case body.Params != nil:
 		first := steps[0]
 		first.Params = body.Params
 		steps = append([]pipelines.Step{first}, steps[1:]...)
 	}
+	steps = pipelines.Substitute(steps, values, time.Now())
 	// The catalog may have changed since the pipeline was saved.
 	if err := h.checkSteps(ctx, steps); err != nil {
 		writePipelineErr(w, err)
 		return
 	}
-	run, err := h.db.StartPipelineRun(ctx, p, steps)
+	run, err := h.db.StartPipelineRun(ctx, p, steps, values)
 	if err != nil {
 		writePipelineErr(w, err)
 		return

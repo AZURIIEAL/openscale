@@ -12,6 +12,7 @@ import (
 	"github.com/AZURIIEAL/openscale/control-plane/internal/datasets"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/demo"
+	"github.com/AZURIIEAL/openscale/control-plane/internal/pipelines"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/samples"
 )
 
@@ -165,7 +166,8 @@ func RunPipelinesWhenReady(ctx context.Context, d *db.DB, orchestrator *Orchestr
 					continue
 				}
 				for _, p := range pls {
-					if _, err := d.StartPipelineRun(ctx, p, p.Steps); err != nil {
+					values := pipelines.Defaults(p.Parameters)
+					if _, err := d.StartPipelineRun(ctx, p, pipelines.Substitute(p.Steps, values, time.Now()), values); err != nil {
 						logger.Warn().Err(err).Str("pipeline", p.Name).Msg("demo: start pipeline")
 					}
 				}

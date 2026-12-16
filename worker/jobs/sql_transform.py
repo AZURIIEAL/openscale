@@ -16,6 +16,7 @@ from datasets.outputs import clear_output_files, derived_source, finish_output
 from jobs.outcome import format_exception
 from openscale import paths
 from openscale.duck import DatasetView, attach_views, connect, lockdown
+from openscale.rules import InvalidRule, set_variables
 from openscale.sqlguard import RejectedSQL, check_single_select, referenced_tables
 from registry import JobCancelled, JobContext, JobFailed, Param, job
 
@@ -69,6 +70,11 @@ def sql_transform(ctx: JobContext) -> None:
         datasets = [d for d in db.list_ready_datasets(conn, project_id) if d["name"] != output]
         con = connect(project_id=project_id, memory_limit=MEMORY_LIMIT)
         attach_views(con, [DatasetView(d["name"], paths.data_glob(project_id, d["id"])) for d in datasets])
+        try:
+            # A pipeline run's parameters, as getvariable('name').
+            set_variables(con, ctx.variables)
+        except InvalidRule as exc:
+            raise JobFailed(str(exc)) from exc
         lockdown(con)
 
         # Everything that can be checked is checked before the output row is

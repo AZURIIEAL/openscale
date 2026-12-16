@@ -137,7 +137,7 @@ func (o *Orchestrator) dispatch(ctx context.Context, r pipelines.Run, i int) (st
 	if err != nil {
 		return false, err
 	}
-	_, _, err = o.dispatcher.DispatchStep(ctx, r.ID, i, s.JobType, params)
+	_, _, err = o.dispatcher.DispatchStep(ctx, r.ID, i, s.JobType, params, r.Params)
 	return false, err
 }
 
@@ -172,7 +172,8 @@ func (o *Orchestrator) runDueSchedules(ctx context.Context, now time.Time) int {
 			o.log.Info().Str("pipeline", p.Name).Msg("scheduler: previous run still going; skipping this one")
 			continue
 		}
-		if _, err := o.db.StartPipelineRun(ctx, p, p.Steps); err != nil {
+		values := pipelines.Defaults(p.Parameters)
+		if _, err := o.db.StartPipelineRun(ctx, p, pipelines.Substitute(p.Steps, values, now), values); err != nil {
 			o.log.Error().Err(err).Str("pipeline", p.Name).Msg("scheduler: start run")
 			continue
 		}

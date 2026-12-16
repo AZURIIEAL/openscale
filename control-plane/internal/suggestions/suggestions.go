@@ -151,13 +151,26 @@ func (in Input) Normalize() (Input, error) {
 			Description string          `json:"description"`
 			Schedule    string          `json:"schedule,omitempty"`
 			Steps       json.RawMessage `json:"steps"`
+			Parameters  json.RawMessage `json:"parameters,omitempty"`
 		}
 		if err := strict(in.Change, &c); err != nil || c.Steps == nil {
-			return in, invalid("a pipeline change is {description?, schedule?, steps: [...]}")
+			return in, invalid("a pipeline change is {description?, schedule?, steps: [...], parameters?: [...]}")
 		}
 		steps, err := pipelines.ParseSteps(c.Steps)
 		if err != nil {
 			return in, invalid("%v", err)
+		}
+		params, err := pipelines.ParseParameters(c.Parameters)
+		if err == nil {
+			err = pipelines.CheckReferences(steps, params)
+		}
+		if err != nil {
+			return in, invalid("%v", err)
+		}
+		if len(params) > 0 {
+			c.Parameters, _ = json.Marshal(params)
+		} else {
+			c.Parameters = nil
 		}
 		c.Schedule = strings.TrimSpace(c.Schedule)
 		if c.Schedule != "" {
