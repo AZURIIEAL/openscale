@@ -37,8 +37,16 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
 - CSV type review (Phase 2's second slice) is not built: inferred types are used as-is.
 - Rules can read run variables via `getvariable('name')`, but no job sets any yet. The editor's Test
   runs without them, so such rules show 0 hits there.
-- Pipelines are linear and only the first step takes run-time params (`POST .../pipelines/{name}/run`
-  with `{"params": {...}}`). The orchestrator assumes one control-plane process (see its shortcut note).
+- Pipelines are graphs: steps `{id, jobType, params, dependsOn}`; `pipelines.PlanRun` (pure) decides what
+  starts next; after a failure nothing new starts. Declared `parameters` (each with a default) fill
+  `{{params.x}}` / `{{run.date}}` in step params at run start (`POST .../run` `{"params": {...}}`) and reach
+  jobs as `run_variables` (`getvariable()` in rules and SQL). The canvas editor is `@xyflow/react`.
+  The orchestrator assumes one control-plane process (see its shortcut note).
+- Code steps (`python`, `notebook`; `internal/coderun` pure, `api/code_runner.go`) run on the notebook
+  server's kernels, driven by the control-plane, only when `JUPYTER_URL`/`JUPYTER_TOKEN` are set. They are
+  pipeline-only and admin-only: saving one needs an instance admin, and each run acts as the person who
+  saved the pipeline (`run_as`) with a "Pipeline step" token revoked when the step ends.
+  `openscale.save(df, name)` writes a DataFrame back as an upload dataset (`replace=true` on the files route).
 - Project files carry URL datasets, pipelines and saved queries (uploads and rules on derived datasets
   are left out); the NYC Taxi sample (`samples/nyc_taxi/project.json`) is one month.
 - Installs that used the legacy `nyc-taxi` project keep it as an ordinary project (migration 0011);
