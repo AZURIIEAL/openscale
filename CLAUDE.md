@@ -50,8 +50,9 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
   Notebooks: our own editor (`domains/notebooks`: pure model + reducer in `domain/notebook.ts`, CodeMirror cells)
   on Jupyter Server's contents and kernel APIs at `/jupyter/api` (the one place the browser talks to a backend
   other than the control-plane; the dev proxy and gateway add Jupyter's token, and only instance admins get
-  through). Each project's notebooks live in `projects/<slug>/` on the notebook server; idle kernels stop
-  after an hour. Kernels read project data with `openscale.notebook` (libs/openscale, installed in the jupyter
+  through). Each project's notebooks live in `projects/<slug>/` on the notebook server (bind-mounted
+  `./notebooks`, in backups), in folders the sidebar tree makes, renames, deletes and moves by drag
+  (`domain/tree.ts`); idle kernels stop after an hour. Kernels read project data with `openscale.notebook` (libs/openscale, installed in the jupyter
   image via the `libs` build context): `dataset(name)` pulls the Parquet parts from
   `GET /api/projects/{p}/datasets/{name}/files[/{part}]`, `sql()` uses the project query route. The editor runs
   `configure(project, token)` on every kernel start with a 12 h token from `POST /api/auth/notebook-token`

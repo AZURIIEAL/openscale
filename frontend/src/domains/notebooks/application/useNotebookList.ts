@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { notebookEntries, projectNotebookDir } from '../domain/rules';
-import { contents, ensureDir } from '../infrastructure/jupyterApi';
+import { projectNotebookDir } from '../domain/rules';
+import { buildTree } from '../domain/tree';
+import { contents, ensureDir, listFolders } from '../infrastructure/jupyterApi';
 
 const EMPTY_NOTEBOOK = {
   cells: [
@@ -20,16 +21,15 @@ const EMPTY_NOTEBOOK = {
 
 export const notebookListKey = (projectSlug: string) => ['notebooks', projectSlug] as const;
 
-/** The project's notebooks (its own folder, made on first visit) and the
- * shipped examples at the server's root. */
+/** The project's notebooks and folders, under its own folder on the
+ * notebook server (made on first visit). */
 export function useNotebookList(projectSlug: string) {
   const dir = projectNotebookDir(projectSlug);
   return useQuery({
     queryKey: notebookListKey(projectSlug),
     queryFn: async () => {
       await ensureDir(dir);
-      const [own, root] = await Promise.all([contents.list(dir), contents.list('')]);
-      return { dir, own: notebookEntries(own), examples: notebookEntries(root) };
+      return { dir, tree: buildTree(dir, await listFolders(dir)) };
     },
     retry: 1,
   });
@@ -40,7 +40,15 @@ export function useNotebookFiles(projectSlug: string) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: notebookListKey(projectSlug) });
   return {
     create: useMutation({ mutationFn: (path: string) => contents.write(path, EMPTY_NOTEBOOK), onSettled: refresh }),
+    mkdir: useMutation({ mutationFn: (path: string) => contents.mkdir(path), onSettled: refresh }),
+    /** Rename or move a notebook or folder. */
     rename: useMutation({ mutationFn: ({ from, to }: { from: string; to: string }) => contents.rename(from, to), onSettled: refresh }),
-    remove: useMutation({ mutationFn: (path: string) => contents.remove(path), onSettled: refresh }),
+    /** Deletes the paths in order (a folder's contents before the folder). */
+    remove: useMutation({
+      mutationFn: async (paths: string[]) => {
+        for (const p of paths) await contents.remove(p);
+      },
+      onSettled: refresh,
+    }),
   };
 }

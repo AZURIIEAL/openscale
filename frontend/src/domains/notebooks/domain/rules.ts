@@ -1,5 +1,4 @@
-/** Each project's notebooks live in their own folder of the notebook
- * server; the shipped examples stay at its root. */
+/** Each project's notebooks live in their own folder of the notebook server. */
 export function projectNotebookDir(slug: string): string {
   return `projects/${slug}`;
 }
@@ -20,20 +19,6 @@ export interface ContentsItem {
   path: string;
   type: string;
   last_modified: string;
-}
-
-export interface NotebookEntry {
-  name: string;
-  path: string;
-  modified: string;
-}
-
-/** The notebooks in a folder listing, newest first. */
-export function notebookEntries(items: ContentsItem[]): NotebookEntry[] {
-  return items
-    .filter((i) => i.type === 'notebook')
-    .sort((a, b) => b.last_modified.localeCompare(a.last_modified))
-    .map((i) => ({ name: i.name.replace(/\.ipynb$/, ''), path: i.path, modified: i.last_modified }));
 }
 
 const PYTHON_KEYWORDS = new Set(

@@ -1,18 +1,31 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpen, Database, FileCode2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronRight, Database, FileCode2, FilePlus2, Folder, FolderOpen, FolderPlus, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useSession } from '@/shared/auth/useAuth';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { useDatasets } from '@/domains/datasets/application/useDatasets';
 import { useNotebookFiles, useNotebookList } from '../application/useNotebookList';
-import { datasetSnippet, newNotebookPath, type NotebookEntry } from '../domain/rules';
+import { datasetSnippet, newNotebookPath } from '../domain/rules';
+import {
+  ancestorFolders,
+  deleteOrder,
+  moveTarget,
+  namesIn,
+  newFolderPath,
+  notebooksNewestFirst,
+  rebasePath,
+  type Folder as FolderNode,
+  type Notebook,
+  type TreeNode,
+} from '../domain/tree';
 import { NotebookEditor, type EditorControls } from './NotebookEditor';
 import './notebook.css';
 
 const headingClass = 'os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]';
 const dirOf = (path: string) => path.split('/').slice(0, -1).join('/');
+const baseOf = (path: string) => path.split('/').pop() ?? path;
 const nameOf = (path: string) => (path.split('/').pop() ?? path).replace(/\.ipynb$/, '');
 
 /**
@@ -50,6 +63,9 @@ function NotebookWorkspace() {
   const current = params.get('notebook') ?? undefined;
   const editor = useRef<EditorControls | null>(null);
   const register = useCallback((c: EditorControls | null) => (editor.current = c), []);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [creating, setCreating] = useState<{ dir: string; kind: 'notebook' | 'folder' } | null>(null);
+  const [notice, setNotice] = useState('');
 
   const open = (path?: string) =>
     setParams(
@@ -61,58 +77,140 @@ function NotebookWorkspace() {
       { replace: false },
     );
 
-  const dir = list.data?.dir ?? '';
-  const own = list.data?.own ?? [];
-  const takenIn = (folder: string) => [...own, ...(list.data?.examples ?? [])].filter((n) => dirOf(n.path) === folder).map((n) => `${n.name}.ipynb`);
+  const root = list.data?.dir ?? '';
+  const tree = useMemo(() => list.data?.tree ?? [], [list.data]);
+  const taken = (dir: string) => namesIn(tree, root, dir);
+  const expand = (...dirs: string[]) => setExpanded((s) => new Set([...s, ...dirs]));
+  const toggle = (dir: string) =>
+    setExpanded((s) => {
+      const next = new Set(s);
+      if (!next.delete(dir)) next.add(dir);
+      return next;
+    });
 
-  const create = async (name: string): Promise<string | undefined> => {
-    const result = newNotebookPath(dir, name, takenIn(dir));
+  // Show where the open notebook is.
+  useEffect(() => {
+    if (root && current) expand(...ancestorFolders(root, current));
+  }, [root, current]);
+
+  const create = async (dir: string, name: string): Promise<string | undefined> => {
+    const result = newNotebookPath(dir, name, taken(dir));
     if ('error' in result) return result.error;
     await files.create.mutateAsync(result.path);
+    expand(dir);
     open(result.path);
   };
 
-  const rename = async (from: string, name: string): Promise<string | undefined> => {
-    const folder = dirOf(from);
-    const result = newNotebookPath(folder || '.', name, takenIn(folder));
+  const mkdir = async (dir: string, name: string): Promise<string | undefined> => {
+    const result = newFolderPath(dir, name, taken(dir));
     if ('error' in result) return result.error;
-    const to = folder ? result.path : result.path.replace(/^\.\//, '');
-    if (from === current) await editor.current?.flush();
+    try {
+      await files.mkdir.mutateAsync(result.path);
+    } catch (e) {
+      return e instanceof Error ? e.message : 'Couldn’t make the folder.';
+    }
+    expand(dir, result.path);
+  };
+
+  /** Renames or moves `from` to `to`, keeping the open notebook open. */
+  const relocate = async (from: string, to: string): Promise<string | undefined> => {
+    const moved = current !== undefined && rebasePath(current, from, to) !== current;
+    if (moved) await editor.current?.flush();
     try {
       await files.rename.mutateAsync({ from, to });
     } catch (e) {
-      return e instanceof Error ? e.message : 'Couldn’t rename it.';
+      return e instanceof Error ? e.message : 'Couldn’t move it.';
     }
-    if (from === current) open(to);
+    setExpanded((s) => new Set([...s].map((d) => rebasePath(d, from, to))));
+    if (moved) open(rebasePath(current!, from, to));
   };
 
-  const remove = async (path: string) => {
-    if (path === current) {
+  const rename = async (node: TreeNode, name: string): Promise<string | undefined> => {
+    const parent = dirOf(node.path);
+    const others = taken(parent).filter((n) => n !== baseOf(node.path));
+    const result = node.kind === 'notebook' ? newNotebookPath(parent, name, others) : newFolderPath(parent, name, others);
+    if ('error' in result) return result.error;
+    if (result.path === node.path) return;
+    return relocate(node.path, result.path);
+  };
+
+  const drop = async (from: string, toDir: string) => {
+    const target = moveTarget(from, toDir, taken(toDir));
+    if (!target) return;
+    if ('error' in target) return setNotice(target.error);
+    const problem = await relocate(from, target.path);
+    if (problem) setNotice(problem);
+    else expand(toDir);
+  };
+
+  const remove = async (node: TreeNode) => {
+    if (current && rebasePath(current, node.path, '\0') !== current) {
       editor.current?.discard();
       open(undefined);
     }
-    await files.remove.mutateAsync(path);
+    try {
+      await files.remove.mutateAsync(deleteOrder(node));
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Couldn’t delete it.');
+    }
+  };
+
+  const tools: TreeTools = {
+    current,
+    expanded,
+    creating,
+    open,
+    toggle,
+    startCreate: (dir, kind) => (expand(dir), setNotice(''), setCreating({ dir, kind })),
+    finishCreate: async (name) => {
+      if (!creating) return;
+      const problem = await (creating.kind === 'notebook' ? create(creating.dir, name) : mkdir(creating.dir, name));
+      if (!problem) setCreating(null);
+      return problem;
+    },
+    cancelCreate: () => setCreating(null),
+    rename,
+    remove,
+    drop,
   };
 
   return (
-    <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(220px, 250px) minmax(0, 1fr)', height: 'calc(100vh - 130px)' }}>
+    <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(220px, 270px) minmax(0, 1fr)', height: 'calc(100vh - 130px)' }}>
       <Panel className="flex min-h-0 flex-col gap-5 overflow-y-auto p-4">
-        <Section title="This project">
+        <DropZone onDrop={(from) => void drop(from, root)} className="flex flex-col gap-1.5 rounded-lg">
+          <div className="flex items-center justify-between">
+            <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+              This project
+            </h3>
+            <span className="flex gap-0.5">
+              <button type="button" className="nb-tool" title="New notebook" aria-label="New notebook" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'notebook')}>
+                <FilePlus2 size={14} />
+              </button>
+              <button type="button" className="nb-tool" title="New folder" aria-label="New folder" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'folder')}>
+                <FolderPlus size={14} />
+              </button>
+            </span>
+          </div>
           {list.isError && (
             <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
               The notebook server isn’t responding. Check openscale-jupyter on Infrastructure.
             </span>
           )}
-          {list.isSuccess && own.length === 0 && (
+          {list.isSuccess && tree.length === 0 && !creating && (
             <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-              No notebooks yet.
+              No notebooks yet. Make one, or a folder to keep them in.
             </span>
           )}
-          {own.map((n) => (
-            <NotebookItem key={n.path} entry={n} active={n.path === current} onOpen={() => open(n.path)} onRename={(to) => rename(n.path, to)} onDelete={() => remove(n.path)} />
-          ))}
-          <NewNotebook disabled={!list.isSuccess} onCreate={create} />
-        </Section>
+          <TreeRows nodes={tree} dir={root} depth={0} tools={tools} />
+          {notice && (
+            <span className="flex items-start justify-between gap-2 text-[12px]" style={{ color: 'var(--danger)' }}>
+              {notice}
+              <button type="button" className="nb-tool" aria-label="Dismiss" onClick={() => setNotice('')} style={{ height: 18, minWidth: 18, padding: 0 }}>
+                <X size={12} />
+              </button>
+            </span>
+          )}
+        </DropZone>
         {(datasets.data?.length ?? 0) > 0 && (
           <Section title="Datasets">
             {datasets.data!.map((d) => {
@@ -145,20 +243,20 @@ function NotebookWorkspace() {
             </span>
           </Section>
         )}
-        {(list.data?.examples.length ?? 0) > 0 && (
-          <Section title="Examples">
-            {list.data!.examples.map((n) => (
-              <NotebookItem key={n.path} entry={n} active={n.path === current} onOpen={() => open(n.path)} />
-            ))}
-          </Section>
-        )}
       </Panel>
 
       <Panel className="relative min-h-0 overflow-hidden p-0">
         {current ? (
-          <NotebookEditor key={current} path={current} projectSlug={slug} title={nameOf(current)} register={register} onRename={(to) => rename(current, to)} />
+          <NotebookEditor
+            key={current}
+            path={current}
+            projectSlug={slug}
+            title={nameOf(current)}
+            register={register}
+            onRename={(to) => rename({ kind: 'notebook', name: nameOf(current), path: current, modified: '' }, to)}
+          />
         ) : (
-          <Welcome recent={own.slice(0, 4)} onOpen={open} onCreate={() => void create(untitledName(takenIn(dir)))} ready={list.isSuccess} />
+          <Welcome root={root} recent={notebooksNewestFirst(tree).slice(0, 5)} onOpen={open} onCreate={() => void create(root, untitledName(taken(root)))} ready={list.isSuccess} />
         )}
       </Panel>
     </div>
@@ -183,62 +281,142 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function NotebookItem({
-  entry,
-  active,
-  onOpen,
-  onRename,
-  onDelete,
-}: {
-  entry: NotebookEntry;
-  active: boolean;
-  onOpen: () => void;
-  onRename?: (to: string) => Promise<string | undefined>;
-  onDelete?: () => Promise<void>;
-}) {
-  const [mode, setMode] = useState<'view' | 'rename' | 'confirm'>('view');
-  const [name, setName] = useState(entry.name);
-  const [error, setError] = useState('');
+interface TreeTools {
+  current?: string;
+  expanded: Set<string>;
+  creating: { dir: string; kind: 'notebook' | 'folder' } | null;
+  open: (path: string) => void;
+  toggle: (dir: string) => void;
+  startCreate: (dir: string, kind: 'notebook' | 'folder') => void;
+  finishCreate: (name: string) => Promise<string | undefined>;
+  cancelCreate: () => void;
+  rename: (node: TreeNode, name: string) => Promise<string | undefined>;
+  remove: (node: TreeNode) => Promise<void>;
+  drop: (from: string, toDir: string) => Promise<void>;
+}
 
-  if (mode === 'rename' && onRename) {
+const DRAG_TYPE = 'application/x-openscale-notebook-path';
+const indent = (depth: number) => ({ paddingLeft: 10 + depth * 14 });
+
+/** Accepts a dragged notebook or folder; highlighted while one is over it. */
+function DropZone({ onDrop, className, style, children }: { onDrop: (from: string) => void; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={className}
+      style={{ ...style, outline: over ? '1.5px dashed var(--brand)' : undefined, outlineOffset: -1 }}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = 'move';
+        setOver(true);
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
+      onDrop={(e) => {
+        const from = e.dataTransfer.getData(DRAG_TYPE);
+        setOver(false);
+        if (!from) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onDrop(from);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function TreeRows({ nodes, dir, depth, tools }: { nodes: TreeNode[]; dir: string; depth: number; tools: TreeTools }) {
+  const creatingHere = tools.creating?.dir === dir ? tools.creating : null;
+  const folders = nodes.filter((n) => n.kind === 'folder');
+  const notebooks = nodes.filter((n) => n.kind === 'notebook');
+  return (
+    <>
+      {creatingHere?.kind === 'folder' && <NameInput depth={depth} icon={<Folder size={14} />} placeholder="Folder name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {folders.map((n) => (
+        <FolderRow key={n.path} node={n as FolderNode} depth={depth} tools={tools} />
+      ))}
+      {creatingHere?.kind === 'notebook' && <NameInput depth={depth} icon={<FileCode2 size={14} />} placeholder="Notebook name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {notebooks.map((n) => (
+        <TreeRow key={n.path} node={n} depth={depth} tools={tools} />
+      ))}
+    </>
+  );
+}
+
+function FolderRow({ node, depth, tools }: { node: FolderNode; depth: number; tools: TreeTools }) {
+  const open = tools.expanded.has(node.path);
+  return (
+    <DropZone onDrop={(from) => void tools.drop(from, node.path)} className="flex flex-col gap-0.5 rounded-lg">
+      <TreeRow node={node} depth={depth} tools={tools} open={open} />
+      {open && (
+        <>
+          <TreeRows nodes={node.children} dir={node.path} depth={depth + 1} tools={tools} />
+          {node.children.length === 0 && tools.creating?.dir !== node.path && (
+            <span className="py-0.5 text-[11.5px]" style={{ color: 'var(--text-subtle)', paddingLeft: 10 + (depth + 1) * 14 + 20 }}>
+              Empty
+            </span>
+          )}
+        </>
+      )}
+    </DropZone>
+  );
+}
+
+function countNotebooks(node: TreeNode): number {
+  return node.kind === 'notebook' ? 1 : node.children.reduce((n, c) => n + countNotebooks(c), 0);
+}
+
+function TreeRow({ node, depth, tools, open }: { node: TreeNode; depth: number; tools: TreeTools; open?: boolean }) {
+  const [mode, setMode] = useState<'view' | 'rename' | 'confirm'>('view');
+  const active = node.path === tools.current;
+  const isFolder = node.kind === 'folder';
+
+  if (mode === 'rename') {
     return (
-      <form
-        className="flex flex-col gap-1"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const problem = await onRename(name);
-          if (problem) setError(problem);
-          else setMode('view');
+      <NameInput
+        depth={depth}
+        icon={isFolder ? <Folder size={14} /> : <FileCode2 size={14} />}
+        initial={node.name}
+        placeholder="New name"
+        onSubmit={async (name) => {
+          const problem = await tools.rename(node, name);
+          if (!problem) setMode('view');
+          return problem;
         }}
-      >
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && setMode('view')}
-          onBlur={() => !error && setMode('view')}
-          aria-label="New name"
-          className="os-well rounded-lg px-2.5 py-1.5 text-[12.5px]"
-          style={{ border: 'none', outline: '1.5px solid var(--brand)', background: 'transparent', color: 'var(--text-body)' }}
-        />
-        {error && <span className="text-[11.5px]" style={{ color: 'var(--danger)' }}>{error}</span>}
-      </form>
+        onCancel={() => setMode('view')}
+      />
     );
   }
 
+  const inside = isFolder ? countNotebooks(node) : 0;
   return (
     <div
-      className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5"
-      style={{ background: active ? 'var(--nb-accent-soft)' : undefined, cursor: 'pointer' }}
-      onClick={() => mode === 'view' && onOpen()}
+      className="group flex items-center gap-1.5 rounded-lg py-1.5 pr-1.5"
+      style={{ ...indent(depth), background: active ? 'var(--nb-accent-soft)' : undefined, cursor: 'pointer' }}
+      draggable={mode === 'view'}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, node.path);
+        e.dataTransfer.effectAllowed = 'move';
+      }}
+      onClick={() => mode === 'view' && (isFolder ? tools.toggle(node.path) : tools.open(node.path))}
       onMouseLeave={() => mode === 'confirm' && setMode('view')}
+      title={node.name}
     >
-      <FileCode2 size={14} style={{ color: active ? 'var(--brand)' : 'var(--text-subtle)', flex: '0 0 auto' }} />
+      {isFolder ? (
+        <>
+          <ChevronRight size={12} style={{ color: 'var(--text-subtle)', flex: '0 0 auto', transform: open ? 'rotate(90deg)' : undefined, transition: 'transform .12s' }} />
+          {open ? <FolderOpen size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} /> : <Folder size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} />}
+        </>
+      ) : (
+        <FileCode2 size={14} style={{ color: active ? 'var(--brand)' : 'var(--text-subtle)', flex: '0 0 auto', marginLeft: 18 }} />
+      )}
       {mode === 'confirm' ? (
         <span className="flex flex-1 items-center justify-between gap-1 text-[12px]" style={{ color: 'var(--danger)' }}>
-          Delete?
+          {inside > 0 ? `Delete with ${inside} notebook${inside === 1 ? '' : 's'}?` : 'Delete?'}
           <span className="flex gap-1">
-            <button type="button" className="nb-tool nb-tool-danger" style={{ color: 'var(--danger)' }} onClick={(e) => (e.stopPropagation(), void onDelete?.())}>
+            <button type="button" className="nb-tool nb-tool-danger" style={{ color: 'var(--danger)' }} onClick={(e) => (e.stopPropagation(), void tools.remove(node))}>
               Delete
             </button>
             <button type="button" className="nb-tool" onClick={(e) => (e.stopPropagation(), setMode('view'))}>
@@ -249,57 +427,85 @@ function NotebookItem({
       ) : (
         <>
           <span className="flex-1 truncate text-[13px]" style={{ color: active ? 'var(--text-heading)' : 'var(--text-body)', fontWeight: active ? 600 : 400 }}>
-            {entry.name}
+            {node.name}
           </span>
-          {onRename && (
-            <span className="hidden gap-0.5 group-hover:flex">
-              <button type="button" className="nb-tool" aria-label={`Rename ${entry.name}`} title="Rename" onClick={(e) => (e.stopPropagation(), setName(entry.name), setError(''), setMode('rename'))}>
-                <Pencil size={12} />
-              </button>
-              <button type="button" className="nb-tool nb-tool-danger" aria-label={`Delete ${entry.name}`} title="Delete" onClick={(e) => (e.stopPropagation(), setMode('confirm'))}>
-                <Trash2 size={12} />
-              </button>
-            </span>
-          )}
+          <span className="hidden gap-0.5 group-hover:flex">
+            {isFolder && (
+              <>
+                <button type="button" className="nb-tool" aria-label={`New notebook in ${node.name}`} title="New notebook here" onClick={(e) => (e.stopPropagation(), tools.startCreate(node.path, 'notebook'))}>
+                  <FilePlus2 size={12} />
+                </button>
+                <button type="button" className="nb-tool" aria-label={`New folder in ${node.name}`} title="New folder here" onClick={(e) => (e.stopPropagation(), tools.startCreate(node.path, 'folder'))}>
+                  <FolderPlus size={12} />
+                </button>
+              </>
+            )}
+            <button type="button" className="nb-tool" aria-label={`Rename ${node.name}`} title="Rename" onClick={(e) => (e.stopPropagation(), setMode('rename'))}>
+              <Pencil size={12} />
+            </button>
+            <button type="button" className="nb-tool nb-tool-danger" aria-label={`Delete ${node.name}`} title="Delete" onClick={(e) => (e.stopPropagation(), setMode('confirm'))}>
+              <Trash2 size={12} />
+            </button>
+          </span>
         </>
       )}
     </div>
   );
 }
 
-function NewNotebook({ disabled, onCreate }: { disabled: boolean; onCreate: (name: string) => Promise<string | undefined> }) {
-  const [name, setName] = useState('');
+/** An inline name field in the tree, for new files and folders and renames. */
+function NameInput({
+  depth,
+  icon,
+  initial = '',
+  placeholder,
+  onSubmit,
+  onCancel,
+}: {
+  depth: number;
+  icon: React.ReactNode;
+  initial?: string;
+  placeholder: string;
+  onSubmit: (name: string) => Promise<string | undefined>;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   return (
     <form
-      className="mt-1 flex flex-col gap-1.5"
+      className="flex flex-col gap-1"
+      style={{ paddingLeft: 10 + depth * 14 + 18 }}
       onSubmit={async (e) => {
         e.preventDefault();
-        const problem = await onCreate(name);
+        setBusy(true);
+        const problem = await onSubmit(name);
+        setBusy(false);
         setError(problem ?? '');
-        if (!problem) setName('');
       }}
     >
-      <div className="flex gap-1.5">
+      <span className="flex items-center gap-1.5" style={{ color: 'var(--text-subtle)' }}>
+        {icon}
         <input
+          autoFocus
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="New notebook…"
-          aria-label="New notebook name"
-          disabled={disabled}
-          className="os-well min-w-0 flex-1 rounded-lg px-2.5 py-1.5 text-[12.5px]"
-          style={{ border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-body)' }}
+          disabled={busy}
+          onChange={(e) => (setName(e.target.value), setError(''))}
+          onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => e.key === 'Escape' && onCancel()}
+          onBlur={() => !name.trim() && onCancel()}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="os-well min-w-0 flex-1 rounded-lg px-2 py-1 text-[12.5px]"
+          style={{ border: 'none', outline: '1.5px solid var(--brand)', background: 'transparent', color: 'var(--text-body)' }}
         />
-        <button type="submit" className="nb-pill" disabled={disabled || !name.trim()} aria-label="Create notebook" style={{ height: 30 }}>
-          <Plus size={14} />
-        </button>
-      </div>
-      {error && <span className="text-[12px]" style={{ color: 'var(--danger)' }}>{error}</span>}
+      </span>
+      {error && <span className="text-[11.5px]" style={{ color: 'var(--danger)' }}>{error}</span>}
     </form>
   );
 }
 
-function Welcome({ recent, onOpen, onCreate, ready }: { recent: NotebookEntry[]; onOpen: (path: string) => void; onCreate: () => void; ready: boolean }) {
+function Welcome({ root, recent, onOpen, onCreate, ready }: { root: string; recent: Notebook[]; onOpen: (path: string) => void; onCreate: () => void; ready: boolean }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
       <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--nb-accent-soft)', color: 'var(--brand)' }}>
@@ -331,7 +537,14 @@ function Welcome({ recent, onOpen, onCreate, ready }: { recent: NotebookEntry[];
               style={{ border: 'none', cursor: 'pointer', color: 'var(--text-body)' }}
             >
               <FileCode2 size={14} style={{ color: 'var(--text-subtle)' }} />
-              <span className="flex-1 truncate">{n.name}</span>
+              <span className="flex-1 truncate">
+                {n.name}
+                {dirOf(n.path) !== root && (
+                  <span className="ml-1.5 text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
+                    {dirOf(n.path).slice(root.length + 1)}
+                  </span>
+                )}
+              </span>
               <span className="text-[11px]" style={{ color: 'var(--text-subtle)' }}>
                 {new Date(n.modified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
               </span>

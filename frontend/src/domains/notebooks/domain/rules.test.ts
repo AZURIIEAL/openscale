@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datasetSnippet, kernelConfigureCode, kernelImportCode, newNotebookPath, notebookEntries, projectNotebookDir, pythonName } from './rules';
+import { datasetSnippet, kernelConfigureCode, kernelImportCode, newNotebookPath, projectNotebookDir, pythonName } from './rules';
 
 describe('projectNotebookDir', () => {
   it('gives each project its own folder', () => {
@@ -20,19 +20,6 @@ describe('newNotebookPath', () => {
   });
   it('refuses a name already taken', () => {
     expect(newNotebookPath('projects/p', 'eda', ['eda.ipynb'])).toHaveProperty('error');
-  });
-});
-
-describe('notebookEntries', () => {
-  it('keeps notebooks only, newest first', () => {
-    const entries = notebookEntries([
-      { name: 'b.ipynb', path: 'p/b.ipynb', type: 'notebook', last_modified: '2026-01-01T00:00:00Z' },
-      { name: 'data.csv', path: 'p/data.csv', type: 'file', last_modified: '2026-03-01T00:00:00Z' },
-      { name: 'sub', path: 'p/sub', type: 'directory', last_modified: '2026-03-01T00:00:00Z' },
-      { name: 'a.ipynb', path: 'p/a.ipynb', type: 'notebook', last_modified: '2026-02-01T00:00:00Z' },
-    ]);
-    expect(entries.map((e) => e.name)).toEqual(['a', 'b']);
-    expect(entries[0].path).toBe('p/a.ipynb');
   });
 });
 

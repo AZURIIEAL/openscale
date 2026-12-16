@@ -57,6 +57,19 @@ export async function ensureDir(dir: string): Promise<void> {
   }
 }
 
+/** Every folder's listing under `root` (keyed by folder path), walking
+ * each level's subfolders in parallel. Hidden folders are skipped. */
+export async function listFolders(root: string): Promise<Record<string, ContentsItem[]>> {
+  const out: Record<string, ContentsItem[]> = {};
+  const walk = async (dir: string): Promise<void> => {
+    const items = await contents.list(dir);
+    out[dir] = items;
+    await Promise.all(items.filter((i) => i.type === 'directory' && !i.name.startsWith('.')).map((i) => walk(i.path)));
+  };
+  await walk(root);
+  return out;
+}
+
 export interface Session {
   id: string;
   kernel: { id: string; execution_state?: string };
