@@ -3,7 +3,6 @@ import { AppShellContainer } from './AppShellContainer';
 import { HomeScreen } from '@/domains/home/ui/HomeScreen';
 import { AssistantScreen } from '@/domains/assistant/ui/AssistantScreen';
 import { SuggestionsScreen } from '@/domains/suggestions/ui/SuggestionsScreen';
-import { PipelinesScreen } from '@/domains/pipelines/ui/PipelinesScreen';
 import { SqlEditorScreen } from '@/domains/sql-editor/ui/SqlEditorScreen';
 import { DataCatalogScreen } from '@/domains/data-catalog/ui/DataCatalogScreen';
 import { MlWorkbenchScreen } from '@/domains/ml-workbench/ui/MlWorkbenchScreen';
@@ -48,7 +47,8 @@ export const router = createBrowserRouter([
         element: <ProjectLayout />,
         children: [
           { index: true, element: <HomeScreen /> },
-          { path: 'pipelines', element: <PipelinesScreen /> },
+          // Lazy: the pipeline canvas (React Flow) is a large chunk.
+          { path: 'pipelines', lazy: async () => ({ Component: (await import('@/domains/pipelines/ui/PipelinesScreen')).PipelinesScreen }) },
           { path: 'sql-editor', element: <SqlEditorScreen /> },
           { path: 'data-catalog', element: <DataCatalogScreen /> },
           // Loaded on first visit: the notebook editor brings CodeMirror and markdown.

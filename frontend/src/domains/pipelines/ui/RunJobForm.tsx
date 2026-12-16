@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Toggle } from '@/shared/design-system/Toggle';
 import { useDatasets } from '@/domains/datasets/application/useDatasets';
@@ -10,7 +10,14 @@ interface RunJobFormProps {
   /** The job's params schema from the catalog; the form renders one field per entry. */
   schema: ParamSpec[];
   pending: boolean;
-  onSubmit: (params: Record<string, unknown>) => void;
+  /** With a submit button; leave out (and pass onChange) for a live form. */
+  onSubmit?: (params: Record<string, unknown>) => void;
+  /** Called with the params on every edit (a pipeline step's panel). */
+  onChange?: (params: Record<string, unknown>) => void;
+  /** Set when the form edits a pipeline step: dataset fields also offer
+   * what other steps write (which may not exist yet) and take typed names,
+   * columns of such datasets are typed, and {{params.x}} is allowed. */
+  inPipeline?: { otherOutputs: string[] };
   /** Reused by pipelines (run prompt, step editor), which need their own label. */
   submitLabel?: string;
   /** Params to start from instead of the schema's defaults. */
@@ -97,10 +104,37 @@ function MonthYearField({ spec, value, onChange }: { spec: ParamSpec; value: str
 interface DatasetChoices {
   ready: Dataset[];
   isLoading: boolean;
+  /** Set in a pipeline step: datasets other steps write. */
+  otherOutputs?: string[];
 }
 
 function DatasetField({ value, onChange, choices }: { value: string; onChange: (v: string) => void; choices: DatasetChoices }) {
-  const { ready, isLoading } = choices;
+  const { ready, isLoading, otherOutputs } = choices;
+  const listId = useId();
+  if (otherOutputs) {
+    const names = [...new Set([...otherOutputs, ...ready.map((d) => d.name)])];
+    return (
+      <>
+        <input
+          className={inputClass}
+          style={inputStyle}
+          list={listId}
+          placeholder="dataset_name"
+          autoCapitalize="off"
+          spellCheck={false}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <datalist id={listId}>
+          {names.map((n) => (
+            <option key={n} value={n}>
+              {otherOutputs.includes(n) ? 'written by another step' : 'existing dataset'}
+            </option>
+          ))}
+        </datalist>
+      </>
+    );
+  }
   return (
     <select className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{isLoading ? 'Loading…' : ready.length ? 'Choose a dataset' : 'No ready datasets'}</option>
@@ -120,7 +154,27 @@ function columnsOf(spec: ParamSpec, values: ParamValues, choices: DatasetChoices
   return dataset ? dataset.columns.map((c) => c.name) : [];
 }
 
-function ColumnsField({ columns, value, onChange }: { columns: string[]; value: string[]; onChange: (v: string[]) => void }) {
+/** Columns typed as a comma-separated list, for a dataset that doesn't
+ * exist yet. Keeps the text as typed so a trailing comma survives. */
+function ColumnsText({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [text, setText] = useState(value.join(', '));
+  return (
+    <input
+      className={inputClass}
+      style={{ ...inputStyle, minWidth: '14rem' }}
+      placeholder="col_a, col_b"
+      spellCheck={false}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        onChange(e.target.value.split(',').map((c) => c.trim()).filter(Boolean));
+      }}
+    />
+  );
+}
+
+function ColumnsField({ columns, value, onChange, typed }: { columns: string[]; value: string[]; onChange: (v: string[]) => void; typed: boolean }) {
+  if (columns.length === 0 && typed) return <ColumnsText value={value} onChange={onChange} />;
   if (columns.length === 0) {
     return (
       <span className="os-font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
@@ -160,9 +214,19 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
     case 'dataset':
       return <DatasetField value={value} onChange={onChange} choices={choices} />;
     case 'columns':
-      return <ColumnsField columns={columnsOf(spec, values, choices)} value={Array.isArray(rawValue) ? rawValue : []} onChange={onChange} />;
+      return (
+        <ColumnsField
+          columns={columnsOf(spec, values, choices)}
+          value={Array.isArray(rawValue) ? rawValue : []}
+          onChange={onChange}
+          typed={!!choices.otherOutputs}
+        />
+      );
     case 'column': {
       const columns = columnsOf(spec, values, choices);
+      if (columns.length === 0 && choices.otherOutputs) {
+        return <input className={inputClass} style={inputStyle} placeholder="column" spellCheck={false} value={value} onChange={(e) => onChange(e.target.value)} />;
+      }
       return (
         <select className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{columns.length ? 'Choose a column' : 'Choose a dataset first'}</option>
@@ -178,7 +242,8 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <textarea
           className={inputClass}
-          style={{ ...inputStyle, width: 'min(44rem, 80vw)', minHeight: '7rem', resize: 'vertical' }}
+          // A pipeline step's side panel is narrow: fill it instead.
+          style={{ ...inputStyle, width: choices.otherOutputs ? '100%' : 'min(44rem, 80vw)', minHeight: '7rem', resize: 'vertical' }}
           spellCheck={false}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -215,6 +280,19 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
         </select>
       );
     case 'date':
+      if (choices.otherOutputs) {
+        // Text, so a step can use {{run.date}} or {{params.day}}.
+        return (
+          <input
+            className={inputClass}
+            style={inputStyle}
+            placeholder="YYYY-MM-DD or {{run.date}}"
+            spellCheck={false}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+      }
       return (
         <input
           className={inputClass}
@@ -253,23 +331,32 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
  * (domain/rules.ts's paramErrors), so the button stays disabled until the
  * run would be accepted.
  */
-export function RunJobForm({ schema, pending, onSubmit, submitLabel = 'Start run', initial }: RunJobFormProps) {
+export function RunJobForm({ schema, pending, onSubmit, onChange, inPipeline, submitLabel = 'Start run', initial }: RunJobFormProps) {
   const [values, setValues] = useState<ParamValues>(() => (initial ? valuesFromParams(schema, initial) : initialParamValues(schema)));
-  const errors = useMemo(() => paramErrors(schema, values), [schema, values]);
+  const errors = useMemo(() => paramErrors(schema, values, { templates: !!inPipeline }), [schema, values, inPipeline]);
   const usesDatasets = schema.some((p) => p.type === 'dataset');
   const datasetsQuery = useDatasets();
   const choices: DatasetChoices = {
     ready: usesDatasets ? (datasetsQuery.data ?? []).filter((d) => d.status === 'ready') : [],
     isLoading: datasetsQuery.isLoading,
+    otherOutputs: inPipeline?.otherOutputs,
   };
   const canSubmit = Object.keys(errors).length === 0 && !pending;
 
+  // A live form reports every edit after the first render.
+  const reported = useRef(values);
+  useEffect(() => {
+    if (!onChange || reported.current === values) return;
+    reported.current = values;
+    onChange(paramsFromValues(schema, values));
+  }, [values, onChange, schema]);
+
   return (
     <form
-      className="flex flex-wrap items-end gap-3"
+      className={inPipeline ? 'flex flex-col gap-3' : 'flex flex-wrap items-end gap-3'}
       onSubmit={(e) => {
         e.preventDefault();
-        if (canSubmit) onSubmit(paramsFromValues(schema, values));
+        if (canSubmit && onSubmit) onSubmit(paramsFromValues(schema, values));
       }}
     >
       {schema.map((spec) => {
@@ -314,9 +401,11 @@ export function RunJobForm({ schema, pending, onSubmit, submitLabel = 'Start run
           </Wrapper>
         );
       })}
-      <RunButton type="submit" disabled={!canSubmit}>
-        {pending ? 'Starting…' : submitLabel}
-      </RunButton>
+      {onSubmit && (
+        <RunButton type="submit" disabled={!canSubmit}>
+          {pending ? 'Starting…' : submitLabel}
+        </RunButton>
+      )}
     </form>
   );
 }

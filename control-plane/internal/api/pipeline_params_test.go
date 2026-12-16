@@ -71,15 +71,15 @@ func TestPipelineParameters(t *testing.T) {
 		map[string]any{"name": "bad_default", "steps": steps, "parameters": []map[string]any{{"name": "region", "default": "has space"}}})
 }
 
-func TestPipelinesWithoutParametersStillTakeFirstStepParams(t *testing.T) {
+func TestRunValuesMustNameParameters(t *testing.T) {
 	srv, _, _ := graphServer(t)
 	owner, orgID := setupOwner(t, srv)
 	owner.mustDo(http.StatusCreated, "POST", "/api/projects", map[string]string{"orgId": orgID, "name": "Etl"})
 	steps := []map[string]any{{"jobType": "validate", "params": map[string]any{"dataset": "raw", "output": "clean"}}}
 	owner.mustDo(http.StatusCreated, "POST", "/api/projects/etl/pipelines", map[string]any{"name": "plain", "steps": steps})
-	run := decode[paramRun](t, owner.mustDo(http.StatusAccepted, "POST", "/api/projects/etl/pipelines/plain/run",
-		map[string]any{"params": map[string]any{"dataset": "other", "output": "clean"}}))
-	if run.Steps[0].Params["dataset"] != "other" {
-		t.Fatalf("run = %+v", run)
-	}
+	// Run-time values only set declared parameters; they no longer replace
+	// the first step's params.
+	owner.mustDo(http.StatusBadRequest, "POST", "/api/projects/etl/pipelines/plain/run",
+		map[string]any{"params": map[string]any{"dataset": "other"}})
+	owner.mustDo(http.StatusAccepted, "POST", "/api/projects/etl/pipelines/plain/run", nil)
 }

@@ -2,10 +2,25 @@ import { useState } from 'react';
 import { Well } from '@/shared/design-system/Well';
 import { ActionButton } from '@/domains/datasets/ui/ActionButton';
 import { useSavePipeline } from '../application/usePipelines';
-import type { JobDefinition, Pipeline, PipelineStep } from '../domain/entities';
-import { describeParams, initialParamValues, paramsFromValues } from '../domain/rules';
-import { RunJobForm } from './RunJobForm';
+import type { JobDefinition, Pipeline, PipelineParameter, PipelineStep } from '../domain/entities';
+import {
+  addDependency,
+  canvasHeight,
+  newStepId,
+  normalizeSteps,
+  parameterErrors,
+  pipelineOutputs,
+  removeDependency,
+  removeStep,
+  renameStep,
+  suggestedEdges,
+  undeclaredReferences,
+} from '../domain/graph';
+import { initialParamValues, paramsFromValues } from '../domain/rules';
 import { SCHEDULE_PRESETS, presetFor } from '../domain/schedule';
+import { PipelineCanvas } from './PipelineCanvas';
+import { ParametersEditor } from './ParametersEditor';
+import { StepPanel } from './StepPanel';
 
 const inputClass = 'os-well rounded-lg px-2.5 py-1.5 text-[12.5px]';
 const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
@@ -18,37 +33,63 @@ interface PipelineEditorProps {
 }
 
 /**
- * A pipeline's steps as an editable list. Each step's params are set with
- * the job's own run form; the control-plane checks every step against the
- * job catalog on save and names the first bad one.
+ * A pipeline as a graph. Steps are cards on a canvas; drag from a card's
+ * right edge to another's left edge to make the second wait for the first,
+ * or tick "Runs after" in the side panel. Steps with nothing between them
+ * run side by side. The editor points out steps that read a dataset
+ * another step writes but don't wait for it. The control-plane checks
+ * everything again on save and names the first problem.
  */
 export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) {
   const [name, setName] = useState(pipeline?.name ?? '');
   const [description, setDescription] = useState(pipeline?.description ?? '');
-  const [steps, setSteps] = useState<PipelineStep[]>(pipeline?.steps ?? []);
+  const [steps, setSteps] = useState<PipelineStep[]>(() => normalizeSteps(pipeline?.steps ?? []));
+  const [parameters, setParameters] = useState<PipelineParameter[]>(pipeline?.parameters ?? []);
   const [schedule, setSchedule] = useState(pipeline?.schedule ?? '');
   const [preset, setPreset] = useState(presetFor(pipeline?.schedule ?? ''));
-  const [openStep, setOpenStep] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [edgeError, setEdgeError] = useState<string | null>(null);
   const save = useSavePipeline();
 
   const schemaOf = (type: string) => jobs.find((j) => j.type === type)?.paramsSchema ?? [];
   const defaults = (type: string) => paramsFromValues(schemaOf(type), initialParamValues(schemaOf(type)));
-  const setStep = (i: number, step: PipelineStep) => setSteps((all) => all.map((s, j) => (j === i ? step : s)));
-  const move = (i: number, by: -1 | 1) => {
-    setOpenStep(null);
-    setSteps((all) => {
-      const next = [...all];
-      [next[i], next[i + by]] = [next[i + by], next[i]];
-      return next;
-    });
+  const update = (id: string, patch: Partial<PipelineStep>) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  const connect = (from: string, to: string) => {
+    const result = addDependency(steps, from, to);
+    if (result.ok) {
+      setSteps(result.steps);
+      setEdgeError(null);
+    } else {
+      setEdgeError(result.reason);
+    }
   };
 
+  function addStep(jobType: string) {
+    const id = newStepId(steps, jobType);
+    // A new step runs after the selected one: adding steps one after
+    // another builds a chain, and selecting an earlier step branches.
+    setSteps((all) => [...all, { id, jobType, params: defaults(jobType), dependsOn: selected ? [selected] : [] }]);
+    setSelected(id);
+  }
+
+  const suggestions = suggestedEdges(steps, schemaOf);
+  const undeclared = undeclaredReferences(steps, parameters);
+  const paramProblems = Object.keys(parameterErrors(parameters)).length > 0;
+  const current = steps.find((s) => s.id === selected);
+
   function onSave() {
-    save.mutate({ input: { name: name.trim(), description, steps, schedule: schedule.trim() }, isNew: !pipeline }, { onSuccess: onDone });
+    const input = {
+      name: name.trim(),
+      description,
+      steps,
+      parameters: parameters.map((p) => ({ name: p.name.trim(), default: p.default, ...(p.description?.trim() ? { description: p.description.trim() } : {}) })),
+      schedule: schedule.trim(),
+    };
+    save.mutate({ input, isNew: !pipeline }, { onSuccess: onDone });
   }
 
   return (
-    <Well className="flex flex-col gap-3 px-5 py-4">
+    <Well className="flex flex-col gap-4 px-5 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={`${inputClass} os-font-mono`}
@@ -107,84 +148,101 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
         )}
       </div>
 
-      {steps.map((step, i) => {
-        const schema = schemaOf(step.jobType);
-        return (
-          <div key={i} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="os-font-mono os-tabular-nums w-5 text-right text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-                {i + 1}
-              </span>
-              <select
-                className={inputClass}
-                style={inputStyle}
-                aria-label={`Step ${i + 1} job`}
-                value={step.jobType}
-                onChange={(e) => {
-                  setOpenStep(null);
-                  setStep(i, { jobType: e.target.value, params: defaults(e.target.value) });
-                }}
-              >
-                {!jobs.some((j) => j.type === step.jobType) && <option value={step.jobType}>{step.jobType}</option>}
-                {jobs.map((j) => (
-                  <option key={j.type} value={j.type}>
-                    {j.label}
-                  </option>
-                ))}
-              </select>
-              <span className="os-font-mono min-w-0 flex-1 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }} title={describeParams(step.params)}>
-                {describeParams(step.params)}
-              </span>
-              {schema.length > 0 && (
-                <ActionButton onClick={() => setOpenStep(openStep === i ? null : i)}>{openStep === i ? 'Close' : 'Params'}</ActionButton>
-              )}
-              <ActionButton onClick={() => move(i, -1)} disabled={i === 0} title="Move up" label="Move step up">
-                ↑
-              </ActionButton>
-              <ActionButton onClick={() => move(i, 1)} disabled={i === steps.length - 1} title="Move down" label="Move step down">
-                ↓
-              </ActionButton>
-              <ActionButton
-                danger
-                title="Remove step"
-                label="Remove step"
-                onClick={() => {
-                  setOpenStep(null);
-                  setSteps((all) => all.filter((_, j) => j !== i));
-                }}
-              >
-                ✕
-              </ActionButton>
-            </div>
-            {openStep === i && (
-              <div className="pl-7">
-                <RunJobForm
-                  key={step.jobType}
-                  schema={schema}
-                  initial={step.params}
-                  pending={false}
-                  submitLabel="Use these params"
-                  onSubmit={(params) => {
-                    setStep(i, { ...step, params });
-                    setOpenStep(null);
-                  }}
-                />
+      <ParametersEditor parameters={parameters} onChange={setParameters} />
+
+      <section className="flex flex-col gap-2" aria-label="Steps">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+            Steps
+          </span>
+          <select
+            className={inputClass}
+            style={{ ...inputStyle, minWidth: '13rem' }}
+            aria-label="Add a step"
+            value=""
+            disabled={jobs.length === 0}
+            onChange={(e) => e.target.value && addStep(e.target.value)}
+          >
+            <option value="">{selected ? `+ Add a step after ${selected}…` : '+ Add a step…'}</option>
+            {jobs.map((j) => (
+              <option key={j.type} value={j.type}>
+                {j.stage ? `${j.label} (${j.stage})` : j.label}
+              </option>
+            ))}
+          </select>
+          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            Drag from a step's right edge to another step to make it wait. Select an arrow and press Delete to remove it.
+          </span>
+        </div>
+
+        {suggestions.length > 0 && (
+          <div className="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-[12.5px]" style={{ background: 'var(--warning-tint)', color: 'var(--text-body)' }}>
+            {suggestions.map((s) => (
+              <div key={`${s.from}->${s.to}`} className="flex flex-wrap items-center gap-2">
+                <span className="flex-1">
+                  <span className="os-font-mono">{s.to}</span> reads <span className="os-font-mono">{s.dataset}</span>, which{' '}
+                  <span className="os-font-mono">{s.from}</span> writes, but can start before it.
+                </span>
+                <ActionButton onClick={() => connect(s.from, s.to)}>Run it after {s.from}</ActionButton>
+              </div>
+            ))}
+          </div>
+        )}
+        {edgeError && (
+          <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
+            {edgeError}
+          </p>
+        )}
+
+        <div className="grid gap-4" style={{ gridTemplateColumns: current ? 'minmax(0, 1fr) minmax(18rem, 24rem)' : 'minmax(0, 1fr)' }}>
+          <div className="relative min-w-0">
+            <PipelineCanvas
+              steps={steps}
+              jobs={jobs}
+              selected={selected}
+              onSelect={setSelected}
+              onConnect={connect}
+              onRemoveEdge={(from, to) => setSteps((all) => removeDependency(all, from, to))}
+              height={canvasHeight(steps, 260)}
+            />
+            {steps.length === 0 && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
+                Add a step to start. Steps that don't wait for each other run at the same time.
               </div>
             )}
           </div>
-        );
-      })}
+          {current && (
+            <StepPanel
+              key={current.id}
+              step={current}
+              steps={steps}
+              jobs={jobs}
+              otherOutputs={pipelineOutputs(steps, schemaOf, current.id)}
+              onRename={(to) => {
+                setSteps((all) => renameStep(all, current.id, to));
+                setSelected(to);
+              }}
+              onChangeType={(jobType) => update(current.id, { jobType, params: defaults(jobType) })}
+              onChangeParams={(params) => update(current.id, { params })}
+              onToggleDependency={(from, on) => (on ? connect(from, current.id) : setSteps((all) => removeDependency(all, from, current.id)))}
+              onRemove={() => {
+                setSteps((all) => removeStep(all, current.id));
+                setSelected(null);
+              }}
+            />
+          )}
+        </div>
+      </section>
 
+      {undeclared.length > 0 && (
+        <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
+          Steps use {undeclared.map((u) => `{{params.${u}}}`).join(', ')}, but there is no such parameter. Add it above or fix the step.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        <ActionButton
-          disabled={jobs.length === 0}
-          onClick={() => setSteps((all) => [...all, { jobType: jobs[0].type, params: defaults(jobs[0].type) }])}
-        >
-          + Add step
-        </ActionButton>
         <span className="flex-1" />
         <ActionButton onClick={onDone}>Cancel</ActionButton>
-        <ActionButton onClick={onSave} disabled={save.isPending || !name.trim() || steps.length === 0}>
+        <ActionButton onClick={onSave} disabled={save.isPending || !name.trim() || steps.length === 0 || paramProblems || undeclared.length > 0}>
           {save.isPending ? 'Saving…' : pipeline ? 'Save pipeline' : 'Create pipeline'}
         </ActionButton>
       </div>

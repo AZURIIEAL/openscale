@@ -207,11 +207,6 @@ func (h *PipelinesHandler) Delete(w http.ResponseWriter, r *http.Request) {
 // Run handles POST /api/projects/{p}/pipelines/{name}/run. An optional
 // {"params": {...}} sets the pipeline's parameters for this run (the rest
 // keep their defaults).
-//
-// shortcut: a pipeline that declares no parameters still reads params the
-// old way, as a replacement for its first step's params, because the
-// current run form sends that. Drop it once the editor asks for
-// parameters instead.
 func (h *PipelinesHandler) Run(w http.ResponseWriter, r *http.Request) {
 	project, _ := ProjectFromContext(r.Context())
 	var body struct {
@@ -231,20 +226,12 @@ func (h *PipelinesHandler) Run(w http.ResponseWriter, r *http.Request) {
 		writePipelineErr(w, err)
 		return
 	}
-	steps := p.Steps
-	values := map[string]string{}
-	switch {
-	case len(p.Parameters) > 0:
-		if values, err = pipelines.ResolveValues(p.Parameters, body.Params); err != nil {
-			writePipelineErr(w, err)
-			return
-		}
-	case body.Params != nil:
-		first := steps[0]
-		first.Params = body.Params
-		steps = append([]pipelines.Step{first}, steps[1:]...)
+	values, err := pipelines.ResolveValues(p.Parameters, body.Params)
+	if err != nil {
+		writePipelineErr(w, err)
+		return
 	}
-	steps = pipelines.Substitute(steps, values, time.Now())
+	steps := pipelines.Substitute(p.Steps, values, time.Now())
 	// The catalog may have changed since the pipeline was saved.
 	if err := h.checkSteps(ctx, steps); err != nil {
 		writePipelineErr(w, err)

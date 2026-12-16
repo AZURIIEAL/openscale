@@ -207,8 +207,8 @@ describe('pipelineStepState', () => {
     projectId: 'p',
     pipelineName: 'x',
     steps: [
-      { jobType: 'a', params: {} },
-      { jobType: 'b', params: {} },
+      { id: 'a', jobType: 'a', params: {}, dependsOn: [] },
+      { id: 'b', jobType: 'b', params: {}, dependsOn: ['a'] },
     ],
     status,
     currentStep: 0,
@@ -219,5 +219,21 @@ describe('pipelineStepState', () => {
     expect(pipelineStepState(run('running'), 0)).toBe('failed');
     expect(pipelineStepState(run('running'), 1)).toBe('pending');
     expect(pipelineStepState(run('failed'), 1)).toBe('skipped');
+  });
+});
+
+describe('paramErrors in a pipeline step', () => {
+  const schema: ParamSpec[] = [
+    { name: 'dataset', type: 'dataset', label: 'Dataset', required: true },
+    { name: 'output', type: 'dataset_name', label: 'Output', required: true },
+    { name: 'day', type: 'date', label: 'Day' },
+  ];
+  const values = { dataset: 'raw_{{params.region}}', output: 'out_{{ params.region }}', day: '{{run.date}}' };
+
+  it('lets {{...}} through: the server checks the step with the defaults filled in', () => {
+    expect(paramErrors(schema, values, { templates: true })).toEqual({});
+  });
+  it('still refuses them in a plain run', () => {
+    expect(Object.keys(paramErrors(schema, values))).toEqual(['dataset', 'output', 'day']);
   });
 });

@@ -1,9 +1,10 @@
-import type { Pipeline, PipelineRun, PipelineStep } from '../domain/entities';
+import type { Pipeline, PipelineParameter, PipelineRun, PipelineStep } from '../domain/entities';
 
 export interface PipelineInput {
   name: string;
   description: string;
   steps: PipelineStep[];
+  parameters: PipelineParameter[];
   /** Cron expression; '' for none. */
   schedule: string;
 }
@@ -14,8 +15,8 @@ export interface PipelinesGateway {
   create(projectSlug: string, input: PipelineInput): Promise<Pipeline>;
   update(projectSlug: string, input: PipelineInput): Promise<Pipeline>;
   remove(projectSlug: string, name: string): Promise<void>;
-  /** `params`, when given, replace the first step's saved params for this run. */
-  run(projectSlug: string, name: string, params?: Record<string, unknown>): Promise<PipelineRun>;
+  /** `params` set the pipeline's parameters for this run; the rest keep their defaults. */
+  run(projectSlug: string, name: string, params?: Record<string, string>): Promise<PipelineRun>;
   listRuns(projectSlug: string): Promise<PipelineRun[]>;
   cancelRun(projectSlug: string, id: string): Promise<PipelineRun>;
 }

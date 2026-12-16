@@ -132,21 +132,3 @@ func TestOrchestratorRunsAGraph(t *testing.T) {
 		})
 	}
 }
-
-func TestRunParamsKeepTheFirstStepsPlace(t *testing.T) {
-	srv, _, _ := graphServer(t)
-	owner, orgID := setupOwner(t, srv)
-	owner.mustDo(http.StatusCreated, "POST", "/api/projects", map[string]string{"orgId": orgID, "name": "Etl"})
-	owner.mustDo(http.StatusCreated, "POST", "/api/projects/etl/pipelines", map[string]any{"name": "diamond", "steps": diamondSteps()})
-	out := owner.mustDo(http.StatusAccepted, "POST", "/api/projects/etl/pipelines/diamond/run",
-		map[string]any{"params": map[string]any{"dataset": "other", "output": "a"}})
-	run := decode[struct {
-		Steps []struct {
-			ID        string   `json:"id"`
-			DependsOn []string `json:"dependsOn"`
-		} `json:"steps"`
-	}](t, out)
-	if run.Steps[0].ID != "load" || run.Steps[1].DependsOn[0] != "load" {
-		t.Fatalf("steps = %+v", run.Steps)
-	}
-}

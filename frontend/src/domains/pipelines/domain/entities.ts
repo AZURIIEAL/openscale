@@ -77,19 +77,31 @@ export interface JobDefinition {
  * validates. */
 export type ParamValues = Record<string, string | string[]>;
 
-/** One job of a pipeline, queued with `params` when its turn comes. */
+/** One job of a pipeline, queued with `params` once every step named in
+ * `dependsOn` has succeeded. `id` names the step within its pipeline. */
 export interface PipelineStep {
+  id: string;
   jobType: string;
   params: Record<string, unknown>;
+  dependsOn: string[];
 }
 
-/** A saved chain of jobs (control-plane pipelines.Pipeline). */
+/** A value a pipeline takes per run, used in step params as
+ * {{params.<name>}}; scheduled runs use the default. */
+export interface PipelineParameter {
+  name: string;
+  default: string;
+  description?: string;
+}
+
+/** A saved graph of jobs (control-plane pipelines.Pipeline). */
 export interface Pipeline {
   id: string;
   projectId: string;
   name: string;
   description: string;
   steps: PipelineStep[];
+  parameters: PipelineParameter[];
   /** Cron expression (UTC); absent when the pipeline only runs by hand. */
   schedule?: string;
   /** The schedule in words, e.g. "every day at 02:00 UTC". */
@@ -109,14 +121,17 @@ export interface PipelineStepJob {
 }
 
 /** One execution of a pipeline; the control-plane's orchestrator queues each
- * step after the previous one succeeds. `steps` are the steps it started
- * with, so editing the pipeline doesn't change it. */
+ * step once the steps it depends on succeed. `steps` are the steps it
+ * started with (parameters filled in), so editing the pipeline doesn't
+ * change it; `params` are the values it used. `currentStep` counts the
+ * steps done. */
 export interface PipelineRun {
   id: string;
   projectId: string;
   pipelineId?: string;
   pipelineName: string;
   steps: PipelineStep[];
+  params?: Record<string, string>;
   status: PipelineRunState;
   currentStep: number;
   error?: string;

@@ -40,7 +40,7 @@ export function useRunPipeline() {
   const { slug } = useCurrentProject();
   const refresh = useRefreshRuns();
   return useMutation({
-    mutationFn: ({ name, params }: { name: string; params?: Record<string, unknown> }) => gateway.run(slug, name, params),
+    mutationFn: ({ name, params }: { name: string; params?: Record<string, string> }) => gateway.run(slug, name, params),
     onSettled: refresh,
   });
 }

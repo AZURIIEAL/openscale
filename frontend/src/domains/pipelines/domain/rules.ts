@@ -119,7 +119,7 @@ const DATASET_NAME_PATTERN = /^[a-z][a-z0-9_]{0,62}$/;
 /** The first problem with each field, mirroring the control-plane's
  * jobs.ValidateParams so the form explains itself instead of surfacing a
  * 400. An empty object means the values can be submitted. */
-export function paramErrors(schema: ParamSpec[], values: ParamValues): Record<string, string> {
+export function paramErrors(schema: ParamSpec[], values: ParamValues, opts: { templates?: boolean } = {}): Record<string, string> {
   const errors: Record<string, string> = {};
   const labels = new Map(schema.map((p) => [p.name, p.label]));
 
@@ -133,6 +133,9 @@ export function paramErrors(schema: ParamSpec[], values: ParamValues): Record<st
       if (p.required) errors[p.name] = 'Required';
       continue;
     }
+    // In a pipeline step, {{params.x}} / {{run.date}} are filled in when the
+    // run starts; the server checks the step with the defaults on save.
+    if (opts.templates && raw.includes('{{')) continue;
     if (p.type === 'number' || p.type === 'integer') {
       const n = Number(raw);
       if (!Number.isFinite(n)) errors[p.name] = 'Must be a number';

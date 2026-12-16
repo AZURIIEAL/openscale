@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Badge } from '@/shared/design-system/Badge';
+import { PipelineCanvas } from './PipelineCanvas';
+import { RunParametersForm } from './RunParametersForm';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Spinner } from '@/shared/design-system/Spinner';
@@ -8,24 +9,12 @@ import { Well } from '@/shared/design-system/Well';
 import { ActionButton } from '@/domains/datasets/ui/ActionButton';
 import { useCancelPipelineRun, useDeletePipeline, usePipelineRuns, usePipelines, useRunPipeline } from '../application/usePipelines';
 import type { JobDefinition, Pipeline, PipelineRun } from '../domain/entities';
+import { canvasHeight, normalizeSteps } from '../domain/graph';
 import { deriveRunStatus, formatRunTime, pipelineStepState, stateLabel } from '../domain/rules';
 import { PipelineEditor } from './PipelineEditor';
-import { RunJobForm } from './RunJobForm';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 import { useIsDemo } from '@/shared/auth/useAuth';
 import { nextRunLabel } from '../domain/schedule';
-
-type Tone = Parameters<typeof Badge>[0]['tone'];
-const STEP_TONE: Record<ReturnType<typeof pipelineStepState>, Tone> = {
-  succeeded: 'success',
-  partial: 'warning',
-  running: 'info',
-  queued: 'info',
-  failed: 'danger',
-  cancelled: 'neutral',
-  pending: 'neutral',
-  skipped: 'neutral',
-};
 
 interface PipelinesPanelProps {
   /** The job types this project may run (the editor's step choices). */
@@ -58,7 +47,7 @@ export function PipelinesPanel({ jobs, onSelectRun }: PipelinesPanelProps) {
         <div>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Pipelines</h3>
           <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
-            Jobs chained in order: each step starts when the one before it succeeds.
+            Jobs as a graph: each step starts once the steps it waits for succeed, and the rest run side by side.
           </p>
         </div>
         {editing === null && canWrite && <ActionButton onClick={() => setEditing('new')}>+ New pipeline</ActionButton>}
@@ -73,7 +62,7 @@ export function PipelinesPanel({ jobs, onSelectRun }: PipelinesPanelProps) {
         )}
         {pipelines.isSuccess && list.length === 0 && editing !== 'new' && (
           <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            No pipelines yet. Chain jobs into one to run them in order with one click.
+            No pipelines yet. Connect jobs into one to run them together with one click, by hand or on a schedule.
           </div>
         )}
         {list.map((p) =>
@@ -108,17 +97,16 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
   const cancel = useCancelPipelineRun();
   const remove = useDeletePipeline();
   const [prompt, setPrompt] = useState(false);
-  const label = (type: string) => jobs.find((j) => j.type === type)?.label ?? type;
-  // The first step's params can be changed per run (e.g. a date range).
-  const firstSchema = jobs.find((j) => j.type === pipeline.steps[0]?.jobType)?.paramsSchema ?? [];
+  const steps = normalizeSteps(pipeline.steps);
   const running = latest?.status === 'running';
   // Show the latest run's step states only while it matches the saved steps.
-  const shown = latest && latest.steps.length === pipeline.steps.length ? latest : undefined;
+  const shown = latest && latest.steps.length === steps.length ? latest : undefined;
+  const states = shown ? Object.fromEntries(steps.map((s, i) => [s.id, pipelineStepState(shown, i)])) : undefined;
   const error = run.error ?? cancel.error ?? remove.error;
 
   const canWrite = useCanWrite();
   const demo = useIsDemo();
-  const start = (params?: Record<string, unknown>) => run.mutate({ name: pipeline.name, params }, { onSuccess: () => setPrompt(false) });
+  const start = (params?: Record<string, string>) => run.mutate({ name: pipeline.name, params }, { onSuccess: () => setPrompt(false) });
 
   return (
     <div>
@@ -141,7 +129,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
           {running ? (
             <>
               <span className="os-font-mono flex items-center gap-2 text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
-                <Spinner /> Step {latest.currentStep + 1} of {latest.steps.length}
+                <Spinner /> {latest.currentStep} of {latest.steps.length} steps done
               </span>
               {canWrite && (
                 <ActionButton danger disabled={cancel.isPending} onClick={() => cancel.mutate(latest.id)}>
@@ -171,7 +159,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
                 Delete
               </ActionButton>
               )}
-              <RunButton disabled={run.isPending} onClick={() => (firstSchema.length > 0 ? setPrompt((open) => !open) : start())}>
+              <RunButton disabled={run.isPending} onClick={() => ((pipeline.parameters ?? []).length > 0 ? setPrompt((open) => !open) : start())}>
                 {prompt ? 'Cancel' : 'Run'}
               </RunButton>
               </>
@@ -180,35 +168,18 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
           )}
         </div>
 
-        <ol className="m-0 flex flex-wrap items-center gap-1.5 p-0" style={{ listStyle: 'none' }} aria-label="Steps">
-          {pipeline.steps.map((step, i) => {
-            const state = shown ? pipelineStepState(shown, i) : 'pending';
+        <PipelineCanvas
+          steps={steps}
+          jobs={jobs}
+          states={states}
+          readOnly
+          height={canvasHeight(steps, 150, 360)}
+          onSelect={(id) => {
+            const i = steps.findIndex((s) => s.id === id);
             const job = shown?.jobs.find((j) => j.stepIndex === i);
-            const chip = (
-              <Badge tone={shown ? STEP_TONE[state] : 'neutral'} dot={state === 'running' || state === 'queued'}>
-                {i + 1}. {label(step.jobType)}
-                {shown && state !== 'pending' && state !== 'succeeded' ? ` · ${state}` : ''}
-              </Badge>
-            );
-            return (
-              <li key={i} className="flex items-center gap-1.5">
-                {i > 0 && <span style={{ color: 'var(--text-subtle)' }}>→</span>}
-                {job ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectRun(job.runId)}
-                    title="Show this step's log"
-                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                  >
-                    {chip}
-                  </button>
-                ) : (
-                  chip
-                )}
-              </li>
-            );
-          })}
-        </ol>
+            if (job) onSelectRun(job.runId);
+          }}
+        />
         {shown?.error && shown.status !== 'running' && (
           <p className="m-0 text-[12px]" style={{ color: shown.status === 'cancelled' ? 'var(--text-muted)' : 'var(--danger)' }}>
             {shown.error}
@@ -222,7 +193,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
       </Well>
       {prompt && !running && (
         <div className="px-5 pb-1 pt-3">
-          <RunJobForm schema={firstSchema} initial={pipeline.steps[0].params} pending={run.isPending} submitLabel="Run pipeline" onSubmit={start} />
+          <RunParametersForm parameters={pipeline.parameters} pending={run.isPending} onSubmit={start} />
         </div>
       )}
     </div>
