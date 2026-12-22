@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Badge } from '@/shared/design-system/Badge';
+import { Loading, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Button } from '@/shared/design-system/Button';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
@@ -26,23 +30,22 @@ export function AssistantScreen() {
     end.current?.scrollIntoView?.({ block: 'end' });
   }, [chat.length, ask.isPending]);
 
-  if (status.isLoading) {
-    return <div className="text-sm" style={{ color: 'var(--text-muted)' }}>Loading…</div>;
-  }
+  if (status.isLoading) return <Loading>Loading the assistant</Loading>;
+  if (status.isError) return <Notice>Couldn’t reach the assistant. {apiErrorMessage(status.error)}</Notice>;
   if (!status.data?.enabled) {
     return (
-      <Notice title="The assistant is off on this install">
+      <Explain title="The assistant is off on this install">
         An administrator turns it on by setting <code>OPENSCALE_ASSISTANT_API_KEY</code> (a Claude API key) for the
         control-plane and restarting it. Questions, and the data the assistant reads to answer them, are then sent to the
         Claude API, so this is a choice for whoever runs the install. Without it, everything else stays inside the install.
-      </Notice>
+      </Explain>
     );
   }
   if (project && !aiAccessAllowed(project)) {
     return (
-      <Notice title="AI access is off for this project">
-        An admin turned AI access off on the project's Home screen, so neither the assistant nor connected AI tools can read it.
-      </Notice>
+      <Explain title="AI access is off for this project">
+        An admin turned AI access off on the project’s Home screen, so neither the assistant nor connected AI tools can read it.
+      </Explain>
     );
   }
 
@@ -54,92 +57,93 @@ export function AssistantScreen() {
   };
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-5">
       {chat.length === 0 && (
-        <Notice title="Ask about this project">
+        <Explain title="Ask about this project">
           The assistant reads datasets, runs queries and looks at pipelines as you, with your permissions. It can propose a
-          saved query, quality rules or a pipeline; those wait under Suggestions until an editor applies them.
-        </Notice>
+          saved query, quality rules or a pipeline; those wait under{' '}
+          <Link className="os-link" to={`/p/${slug}/suggestions`}>
+            Suggestions
+          </Link>{' '}
+          until an editor applies them.
+        </Explain>
       )}
-      {chat.map((entry, i) => (
-        <Bubble key={i} entry={entry} />
-      ))}
-      {ask.isPending && (
-        <div className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          Thinking…
-        </div>
+      {chat.length > 0 && (
+        <ol className="m-0 flex list-none flex-col gap-5 p-0" aria-label="Conversation">
+          {chat.map((entry, i) => (
+            <Message key={i} entry={entry} />
+          ))}
+        </ol>
       )}
-      {ask.isError && (
-        <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
-          {apiErrorMessage(ask.error)}
-        </span>
-      )}
-      <div ref={end} />
-      <Panel className="flex flex-col gap-2 p-4">
-        <textarea
-          aria-label="Question"
-          className="os-field min-h-[72px] w-full resize-y p-3"
-          style={{ color: 'var(--text-heading)' }}
-          placeholder="e.g. Which dataset has the most rows? Propose a query for monthly totals."
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              send();
-            }
-          }}
-        />
-        <div className="flex items-center gap-2">
+      {ask.isPending && <Loading>Reading and thinking</Loading>}
+      {ask.isError && <Notice>{apiErrorMessage(ask.error)}</Notice>}
+      <Panel className="flex flex-col gap-3 p-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="os-label">Your question</span>
+          <textarea
+            className="os-field min-h-[76px] w-full resize-y"
+            placeholder="Which dataset has the most rows? Propose a query for monthly totals."
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
           <RunButton onClick={send} disabled={!question.trim() || ask.isPending}>
             Ask
           </RunButton>
-          {chat.length > 0 && <Button size="sm" onClick={() => clear(slug)}>New conversation</Button>}
-          <span className="ml-auto text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-            {status.data.model} · sent to the Claude API
-          </span>
+          {chat.length > 0 && <Button onClick={() => clear(slug)}>New conversation</Button>}
         </div>
+        <Notice tone="info">
+          Leaves this install: your questions, and the data read to answer them, are sent to the Claude API ({status.data.model}).
+        </Notice>
       </Panel>
+      <div ref={end} className="-mt-5" />
     </div>
   );
 }
 
-function Notice({ title, children }: { title: string; children: ReactNode }) {
+function Explain({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Panel className="flex flex-col gap-1 p-6">
-      <span className="text-sm font-medium" style={{ color: 'var(--text-heading)' }}>
-        {title}
-      </span>
-      <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
-        {children}
-      </span>
+    <Panel className="max-w-3xl p-5">
+      <PanelHeader title={title} intro={children} />
     </Panel>
   );
 }
 
-function Bubble({ entry }: { entry: ChatEntry }) {
-  const mine = entry.role === 'user';
+/** What the person asked sits in a tinted block; the answer is plain text on
+ * the page, followed by what the assistant read to get there. */
+function Message({ entry }: { entry: ChatEntry }) {
+  if (entry.role === 'user') {
+    return (
+      <li className="ml-8 max-w-[62ch] self-end rounded-[10px] px-4 py-2.5 sm:ml-20" style={{ background: 'var(--surface-card)', border: '1px solid var(--border-default)' }}>
+        <span className="sr-only">You: </span>
+        <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]" style={{ color: 'var(--text-heading)' }}>
+          {entry.text}
+        </p>
+      </li>
+    );
+  }
   return (
-    <Panel className={`flex flex-col gap-2 p-4 ${mine ? 'ml-16' : 'mr-16'}`}>
-      <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-        {mine ? 'You' : 'Assistant'}
-      </span>
-      <p className="m-0 whitespace-pre-wrap text-[13.5px]" style={{ color: 'var(--text-body)' }}>
+    <li className="flex flex-col gap-2.5">
+      <span className="sr-only">Assistant: </span>
+      <p className="m-0 max-w-[72ch] whitespace-pre-wrap [overflow-wrap:anywhere]" style={{ color: 'var(--text-body)', lineHeight: 1.6 }}>
         {entry.text}
       </p>
       {entry.steps && entry.steps.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="What the assistant did">
           {entry.steps.map((s, i) => (
-            <span
-              key={i}
-              className="os-well rounded-md px-2 py-0.5 text-[11.5px]"
-              style={{ color: s.error ? 'var(--danger)' : 'var(--text-muted)' }}
-            >
-              {stepLabel(s)}
-            </span>
+            <li key={i}>
+              <Badge tone={s.error ? 'danger' : 'neutral'}>{stepLabel(s)}</Badge>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </Panel>
+    </li>
   );
 }
