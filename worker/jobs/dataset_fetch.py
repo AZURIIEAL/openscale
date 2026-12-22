@@ -3,10 +3,8 @@ the ingest in the same job so one run takes a URL all the way to ready."""
 
 import os
 
-import requests
-
 import db
-from datasets.fetch_core import fetch_to_raw
+from datasets.fetch_core import fetch_to_raw, guarded_session
 from jobs.dataset_ingest import DATASET_PARAMS, ingest_into_dataset
 from jobs.outcome import format_exception
 from registry import JobCancelled, JobContext, JobFailed, Param, job
@@ -38,7 +36,7 @@ def dataset_fetch(ctx: JobContext) -> None:
     conn = db.get_connection()
     try:
         try:
-            with requests.Session() as session:
+            with guarded_session() as session:
                 result = fetch_to_raw(
                     session, _s3_open(), ctx.params["url"], project_id, dataset_id, MAX_FETCH_BYTES, ctx.log
                 )

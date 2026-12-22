@@ -4,7 +4,9 @@ The control-plane rejects obvious cases on the way in (loopback literals,
 `localhost`), but a public hostname can still resolve to 10.0.0.5 or to
 the cloud metadata address. The worker reaches Postgres, Redis and MinIO,
 so a fetch aimed inward is a way into them. This resolves the host and
-refuses when ANY answer is disallowed.
+refuses when ANY answer is disallowed. The answer can change before the
+connection is made, so the fetcher also checks the connected address
+(worker/datasets/fetch_core.guarded_session).
 """
 
 import ipaddress
@@ -22,7 +24,8 @@ def is_disallowed_ip(ip: str) -> bool:
     except ValueError:
         return True
     return (
-        addr.is_private
+        not addr.is_global
+        or addr.is_private
         or addr.is_loopback
         or addr.is_link_local
         or addr.is_multicast

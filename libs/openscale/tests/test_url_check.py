@@ -50,3 +50,10 @@ def test_unresolvable_host_is_refused():
         raise OSError("no such host")
     with pytest.raises(DisallowedURL, match="cannot resolve"):
         check_url("https://nope.example/x", fail)
+
+
+@pytest.mark.parametrize("ip", ["100.64.0.1", "::ffff:127.0.0.1", "64:ff9b::a9fe:a9fe"])
+def test_shared_and_translated_addresses_are_disallowed(ip):
+    # Carrier-grade NAT space (some clouds' metadata lives there) and
+    # NAT64, which carries an IPv4 address inside a public-looking one.
+    assert is_disallowed_ip(ip)

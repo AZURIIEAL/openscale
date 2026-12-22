@@ -2,10 +2,8 @@
 it, so the pipeline steps after it read fresh data. A failed download
 leaves the dataset as it was; only a good download is ingested."""
 
-import requests
-
 import db
-from datasets.fetch_core import fetch_to_raw
+from datasets.fetch_core import fetch_to_raw, guarded_session
 from datasets.steps import GateError, refresh_url
 from jobs.dataset_fetch import MAX_FETCH_BYTES, _s3_open
 from jobs.dataset_ingest import ingest_into_dataset
@@ -37,7 +35,7 @@ def dataset_refresh(ctx: JobContext) -> None:
 
     ctx.log(f"downloading {name} again from {url}")
     try:
-        with requests.Session() as session:
+        with guarded_session() as session:
             result = fetch_to_raw(session, _s3_open(), url, project_id, row["id"], MAX_FETCH_BYTES, ctx.log)
     except JobCancelled:
         raise
