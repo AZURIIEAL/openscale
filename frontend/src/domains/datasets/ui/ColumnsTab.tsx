@@ -43,7 +43,7 @@ export function ColumnsTab({ dataset }: { dataset: Dataset }) {
             <span className="os-font-mono min-w-0 truncate text-[12px]" style={{ color: 'var(--text-body)' }}>
               {c.name}
             </span>
-            <span className="flex flex-shrink-0 items-center gap-2">
+            <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
               {unfit[c.name] !== undefined && (
                 <Badge tone="warning">
                   {unfit[c.name].toLocaleString()} {unfit[c.name] === 1 ? "value didn't" : "values didn't"} fit, left empty

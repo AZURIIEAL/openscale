@@ -6,7 +6,7 @@ import { Spinner } from '@/shared/design-system/Spinner';
 import { Well } from '@/shared/design-system/Well';
 import { formatBytes } from '@/domains/data-catalog/domain/rules';
 import { useDatasets } from '../application/useDatasets';
-import { formatRows, statusLabel, statusTone } from '../domain/rules';
+import { countOf, statusLabel, statusTone } from '../domain/rules';
 import { AddDatasetDialog } from './AddDatasetDialog';
 import { DatasetDetail } from './DatasetDetail';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
@@ -56,7 +56,7 @@ export function DatasetsPanel() {
                 key={ds.id}
                 type="button"
                 onClick={() => setSelected(ds.name === selected ? null : ds.name)}
-                className="os-well flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left"
+                className="os-well flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-4 py-3 text-left"
                 style={{ border: 'none', cursor: 'pointer', outline: ds.name === selected ? '2px solid var(--brand)' : 'none' }}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -69,7 +69,7 @@ export function DatasetsPanel() {
                   </Badge>
                 </span>
                 <span className="os-font-mono os-tabular-nums flex-shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  {formatRows(ds.rowCount)} rows · {ds.columns.length} cols · {ds.sizeBytes !== undefined ? formatBytes(ds.sizeBytes) : '—'}
+                  {countOf(ds.rowCount, 'row')} · {countOf(ds.columns.length, 'col')} · {ds.sizeBytes !== undefined ? formatBytes(ds.sizeBytes) : '—'}
                 </span>
               </button>
             ))}

@@ -139,24 +139,24 @@ embedded real service, not mock data. The caveats are the real limits.
 |---|---|---|
 | **Home** | The project's datasets, rows, storage and pipelines, its job activity over 14 days, live container CPU/memory gauges and the latest runs | |
 | **Pipelines** | Triggers the real job queue end to end (control-plane → Redis → worker → Postgres), live status and logs over WebSocket, run forms generated from the job catalog, Stop all (stops just the jobs' processes, not the worker) | |
-| **Pipelines as data** | Save a chain of jobs (each step a catalog job with its params) per project; Run hands it to the control-plane's orchestrator, which queues each step after the previous one succeeds and keeps its state in Postgres, so it survives a control-plane restart. Stop cancels the run and its current job | Steps run in a straight line (no branches); only the first step's params can change per run; no schedules yet |
+| **Pipelines as data** | Draw a graph of jobs on a canvas (each step a catalog job, or Python or a notebook for instance admins) with parameters and an optional schedule; Run hands it to the control-plane's orchestrator, which queues each step once the ones it depends on succeed and keeps its state in Postgres, so it survives a control-plane restart. Stop cancels the run and its current jobs | The worker runs two jobs at once by default (`WORKER_CONCURRENCY`) |
 | **SQL Editor** | Read-only `SELECT`/`WITH` over the project's datasets (DuckDB, see *SQL over the lake*), schema browser, query history, saved queries | |
 | **Data Catalog** | The project's datasets: upload or fetch, schema, preview, column profile, quality rules | Lineage is recorded per derived dataset but not drawn yet |
 | **Streaming** | The `stream_dataset` job sends any dataset's rows, one JSON message each, to the Kafka topic `{project}.{dataset}` at a set rate. The Streaming screen starts it, lists the project's topics and tails the selected one live over WebSocket (newest rows as a table, messages/sec), with Pause, Resume and Stop | A tail starts at "now" |
 | **Dashboards** | The project's charted saved queries (see below). Chart style and theme can be re-skinned | |
-| **ML Workbench** | Embedded MLflow, tracking the same store the `train` job logs to | |
-| **Notebooks** | Embedded JupyterLab, opened on three example notebooks | |
+| **ML Workbench** | The project's training runs, their metrics and parameters, read from MLflow through the control-plane | |
+| **Notebooks** | OpenScale's own notebook editor on Jupyter kernels, with the project's notebooks in folders and its datasets one call away (`openscale.dataset(name)`) | Instance admins only |
 | **Infrastructure** | Docker inspection of nine services, with start/stop/restart | |
 | **Settings** | Theme, accent, chart style and 12 interface skins, saved to Postgres | |
 | **Search (⌘K / Ctrl+K)** | Live search across screens, job types, datasets and recent runs; picking a result opens that item directly | |
 | **Projects** | Create, switch and archive projects; everything is per project; `/` remembers the last one | |
-| **Datasets** | Upload a CSV/TSV/Parquet/JSON file (streamed to the lake) or give a URL; the worker converts it to Parquet, infers the schema and profiles every column | One Parquet part per dataset; CSV types are inferred, not reviewable yet |
+| **Datasets** | Upload a CSV/TSV/Parquet/JSON file (streamed to the lake) or give a URL; the worker converts it to Parquet, infers the schema and profiles every column. A wrongly guessed type can be changed on the Columns tab: the files are read again, and values that don't fit are left empty and counted | One Parquet part per dataset |
 | **Quality rules** | Each dataset's Rules tab: SQL conditions that reject, quarantine, flag or just count rows, in priority order. Save checks every condition against the data; Test shows per rule how many rows match and would be removed. The `validate` job applies them | |
 | **Project files** | The download icon next to the project switcher exports a project's definition (URL datasets with their rules, pipelines and saved queries) as JSON; **New project** imports one. [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json) is the taxi lakehouse built only from generic jobs: import it, wait for `trips` and `zones` to fetch, then run its `taxi` pipeline (Silver, four Gold tables, a fare model; about a minute for January 2025) | No data in the file: uploaded datasets are left out, derived ones are rebuilt by running the pipelines |
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
-| **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, with the S3 secret scoped to the project, local files disabled and a per-query timeout | |
+| **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, in a sandbox that can open the project's own files and nothing else, with a per-query timeout | |
 
-**Not built yet:** branching pipelines, enterprise SSO (SAML), the billing portal (licenses are issued with a command for now). See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+**Not built yet:** enterprise SSO (SAML), the billing portal (licenses are issued with a command for now). See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
 
 ## Architecture
 

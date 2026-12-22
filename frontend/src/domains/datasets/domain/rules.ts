@@ -55,6 +55,11 @@ export function formatRows(n: number | undefined): string {
   return n.toLocaleString();
 }
 
+/** "1 row", "1,234 columns", "— rows" when unknown. */
+export function countOf(n: number | undefined, noun: string): string {
+  return `${formatRows(n)} ${noun}${n === 1 ? '' : 's'}`;
+}
+
 export function formatNullShare(share: number): string {
   if (share === 0) return '0%';
   if (share < 0.001) return '<0.1%';

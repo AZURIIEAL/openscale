@@ -10,7 +10,7 @@ import { ResultsTable } from '@/domains/sql-editor/ui/ResultsTable';
 import { isQueryError } from '@/domains/sql-editor/domain/rules';
 import { formatBytes } from '@/domains/data-catalog/domain/rules';
 import { useAddDatasetFile, useDatasetPreview, useDatasetProfile, useDeleteDataset } from '../application/useDatasets';
-import { formatNullShare, formatRows, formatStat, isSupportedFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from '../domain/rules';
+import { formatNullShare, countOf, formatStat, isSupportedFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from '../domain/rules';
 import type { Dataset } from '../domain/entities';
 import { ActionButton } from './ActionButton';
 import { ColumnsTab } from './ColumnsTab';
@@ -69,7 +69,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
             {sourceLabel(dataset)}
           </p>
           <p className="m-0 mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            {formatRows(dataset.rowCount)} rows · {dataset.columns.length} columns · {dataset.sizeBytes !== undefined ? formatBytes(dataset.sizeBytes) : '—'}
+            {countOf(dataset.rowCount, 'row')} · {countOf(dataset.columns.length, 'column')} · {dataset.sizeBytes !== undefined ? formatBytes(dataset.sizeBytes) : '—'}
           </p>
           {dataset.error && (
             <p className="m-0 mt-1 text-[12px]" style={{ color: 'var(--danger)' }}>

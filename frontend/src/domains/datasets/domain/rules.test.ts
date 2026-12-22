@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dataset, ProfileColumn } from './entities';
-import { formatNullShare, formatRows, formatStat, hasPendingDataset, isSupportedFilename, isValidDatasetName, nameFromFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from './rules';
+import { countOf, formatNullShare, formatRows, formatStat, hasPendingDataset, isSupportedFilename, isValidDatasetName, nameFromFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from './rules';
 
 const ds = (over: Partial<Dataset> = {}): Dataset => ({
   id: 'id',
@@ -64,6 +64,9 @@ describe('formatters', () => {
   it('formats rows, null share and stats', () => {
     expect(formatRows(undefined)).toBe('—');
     expect(formatRows(1234)).toBe((1234).toLocaleString());
+    expect(countOf(1, 'row')).toBe('1 row');
+    expect(countOf(0, 'row')).toBe('0 rows');
+    expect(countOf(undefined, 'row')).toBe('— rows');
     expect(formatNullShare(0)).toBe('0%');
     expect(formatNullShare(0.0001)).toBe('<0.1%');
     expect(formatNullShare(0.256)).toBe('25.6%');

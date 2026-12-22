@@ -34,7 +34,13 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
 ### Known follow-ups
 - In local dev (Vite proxy) the embedded tools aren't behind forward auth; only the deploy gateway is.
 - No email: invitations and reset links are shown to the admin to pass on.
-- CSV type review (Phase 2's second slice) is not built: inferred types are used as-is.
+- Column types: `datasets.column_types` (chosen, by name) overrides inference on every ingest
+  (`openscale.ingest`); misfits become NULL and are counted in the profile. Columns tab, `PUT .../column-types`.
+- SQL people write runs only after `duck.lockdown(con, project_id)`, which allow-lists the project's lake
+  prefix; new code that runs their SQL must do the same. DuckDB is pinned because this depends on it.
+- The worker runs `WORKER_CONCURRENCY` jobs at once (`worker/consumer.py`); a job that writes a dataset
+  takes `db.lock_writes` first. Still one worker container (see its README's limitations).
+- `/mlflow/` is for instance admins only: MLflow knows nothing of projects.
 - Rules can read run variables via `getvariable('name')`, but no job sets any yet. The editor's Test
   runs without them, so such rules show 0 hits there.
 - Pipelines are graphs: steps `{id, jobType, params, dependsOn}`; `pipelines.PlanRun` (pure) decides what
