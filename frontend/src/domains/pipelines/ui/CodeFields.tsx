@@ -26,7 +26,7 @@ export function PythonCodeField({ value, onChange }: { value: string; onChange: 
 
 /** A notebook step's notebook: one of the project's notebooks, or a typed
  * path (for one that isn't written yet). */
-export function NotebookField({ value, onChange, className, style }: { value: string; onChange: (v: string) => void; className: string; style: React.CSSProperties }) {
+export function NotebookField({ value, onChange, className }: { value: string; onChange: (v: string) => void; className: string }) {
   const { slug } = useCurrentProject();
   const list = useNotebookList(slug);
   const listId = useId();
@@ -35,7 +35,6 @@ export function NotebookField({ value, onChange, className, style }: { value: st
     <>
       <input
         className={className}
-        style={style}
         list={listId}
         placeholder={list.isLoading ? 'Loading notebooks…' : 'folder/notebook.ipynb'}
         spellCheck={false}

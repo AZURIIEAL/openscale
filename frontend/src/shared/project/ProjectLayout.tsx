@@ -23,7 +23,7 @@ export function ProjectLayout() {
   if (notFound) {
     return (
       <Panel className="flex flex-col items-start gap-2 p-6">
-        <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+        <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
           Project not found
         </span>
         <h2 className="m-0 text-lg" style={{ color: 'var(--text-heading)' }}>

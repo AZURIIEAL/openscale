@@ -16,7 +16,7 @@ import type { ConnectionStatus } from '../domain/entities';
 import { datasetTopic, feedColumns, formatWindowTickLabel } from '../domain/rules';
 
 const STATUS_LED: Record<ConnectionStatus, Status> = { connecting: 'warn', live: 'good', disconnected: 'crit' };
-const headingClass = 'os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]';
+const headingClass = 'os-heading m-0';
 
 /**
  * Streaming for any project: the stream_dataset job sends a dataset's rows
@@ -98,7 +98,7 @@ export function ProjectStreamingScreen() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel className="flex flex-col gap-3 p-4">
-          <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+          <h3 className={headingClass}>
             Topics
           </h3>
           {topics.data && !topics.data.brokerReachable ? (
@@ -135,7 +135,7 @@ export function ProjectStreamingScreen() {
         </Panel>
         <Panel className="flex flex-col gap-3 p-4">
           <div className="flex items-center justify-between">
-            <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+            <h3 className={headingClass}>
               Messages / sec
             </h3>
             {topic && (
@@ -154,7 +154,7 @@ export function ProjectStreamingScreen() {
       </div>
 
       <Panel className="flex flex-col gap-3 p-4">
-        <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+        <h3 className={headingClass}>
           Live messages {topic ? `· ${topic}` : ''}
         </h3>
         {tail.messages.length === 0 ? (

@@ -143,11 +143,11 @@ embedded real service, not mock data. The caveats are the real limits.
 | **SQL Editor** | Read-only `SELECT`/`WITH` over the project's datasets (DuckDB, see *SQL over the lake*), schema browser, query history, saved queries | |
 | **Data Catalog** | The project's datasets: upload or fetch, schema, preview, column profile, quality rules | Lineage is recorded per derived dataset but not drawn yet |
 | **Streaming** | The `stream_dataset` job sends any dataset's rows, one JSON message each, to the Kafka topic `{project}.{dataset}` at a set rate. The Streaming screen starts it, lists the project's topics and tails the selected one live over WebSocket (newest rows as a table, messages/sec), with Pause, Resume and Stop | A tail starts at "now" |
-| **Dashboards** | The project's charted saved queries (see below). Chart style and theme can be re-skinned | |
+| **Dashboards** | The project's charted saved queries (see below). Chart style and theme are each person's choice | |
 | **ML Workbench** | The project's training runs, their metrics and parameters, read from MLflow through the control-plane | |
 | **Notebooks** | OpenScale's own notebook editor on Jupyter kernels, with the project's notebooks in folders and its datasets one call away (`openscale.dataset(name)`) | Instance admins only |
 | **Infrastructure** | Docker inspection of nine services, with start/stop/restart | |
-| **Settings** | Theme, accent, chart style and 12 interface skins, saved to Postgres | |
+| **Settings** | Theme, accent, chart style and text size, saved to Postgres | |
 | **Search (⌘K / Ctrl+K)** | Live search across screens, job types, datasets and recent runs; picking a result opens that item directly | |
 | **Projects** | Create, switch and archive projects; everything is per project; `/` remembers the last one | |
 | **Datasets** | Upload a CSV/TSV/Parquet/JSON file (streamed to the lake) or give a URL; the worker converts it to Parquet, infers the schema and profiles every column. A wrongly guessed type can be changed on the Columns tab: the files are read again, and values that don't fit are left empty and counted | One Parquet part per dataset |

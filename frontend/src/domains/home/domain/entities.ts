@@ -1,4 +1,4 @@
-import type { Status } from '@/shared/types/status';
+import type { JobState } from '@/domains/pipelines/domain/entities';
 
 export type GaugeColor = 'accent' | 'good' | 'warn' | 'crit';
 
@@ -27,7 +27,7 @@ export interface PipelineRunSummary {
   jobName: string;
   startedAt: string;
   durationLabel: string;
-  status: Status;
+  state: JobState;
   rowsProcessed?: number;
 }
 

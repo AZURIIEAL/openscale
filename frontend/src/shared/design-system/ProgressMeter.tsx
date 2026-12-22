@@ -11,7 +11,7 @@ interface ProgressMeterProps {
  * -- callers own the polling/data-fetching, this only knows how to render a
  * value against a track. Replaces the old circular Gauge, matching the
  * redesign's flat progress-bar language. */
-export function ProgressMeter({ value, max = 100, leftLabel, rightLabel, height = 10 }: ProgressMeterProps) {
+export function ProgressMeter({ value, max = 100, leftLabel, rightLabel, height = 8 }: ProgressMeterProps) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div>
@@ -21,8 +21,7 @@ export function ProgressMeter({ value, max = 100, leftLabel, rightLabel, height 
           height,
           borderRadius: 999,
           overflow: 'hidden',
-          background: 'var(--ink-100)',
-          boxShadow: 'var(--shadow-inset-track)',
+          background: 'var(--track)',
         }}
       >
         <div
@@ -49,7 +48,7 @@ export function ProgressMeter({ value, max = 100, leftLabel, rightLabel, height 
           }}
         >
           <span>{leftLabel}</span>
-          <span style={{ fontWeight: 700, color: 'var(--text-body)' }}>{rightLabel}</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-body)' }}>{rightLabel}</span>
         </div>
       )}
     </div>

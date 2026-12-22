@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Panel } from '@/shared/design-system/Panel';
 import { Well } from '@/shared/design-system/Well';
-import { RunButton } from '@/shared/design-system/RunButton';
+import { Button } from '@/shared/design-system/Button';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { hasFeature, useCurrentProject } from '@/shared/project';
 import { listedJobs, stepJobs } from '../domain/rules';
@@ -149,8 +149,8 @@ export function PipelinesScreen() {
                     {runningRun ? (
                       <button
                         type="button"
-                        className="os-font-mono flex flex-shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em]"
-                        style={{ color: 'var(--warning)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                        className="os-heading flex flex-shrink-0 items-center gap-2"
+                        style={{ color: 'var(--live)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                         onClick={() => setSelectedRunId(runningRun.id)}
                         title="Jump to this run's log"
                       >
@@ -158,21 +158,21 @@ export function PipelinesScreen() {
                         {runningRun.state === 'queued' ? 'Queued…' : 'Running…'}
                       </button>
                     ) : job.paramsSchema.length > 0 ? (
-                      <RunButton
+                      <Button
                         disabled={disabled}
                         onClick={() => setOpenJobType(openJobType === job.type ? null : job.type)}
                       >
                         {openJobType === job.type ? 'Cancel' : 'Run'}
-                      </RunButton>
+                      </Button>
                     ) : (
-                      <RunButton
+                      <Button
                         disabled={disabled}
                         onClick={() =>
                           mutate({ jobType: job.type, params: {} }, { onSuccess: (run) => setSelectedRunId(run.id) })
                         }
                       >
                         Run
-                      </RunButton>
+                      </Button>
                     )}
                   </div>
                 </Well>

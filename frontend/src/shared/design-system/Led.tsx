@@ -13,8 +13,7 @@ const statusClass: Record<Status, string> = {
   crit: 'os-led-crit',
 };
 
-/** Backlit status indicator -- deliberately outside the neomorphic shadow
- * system so it stays visible in flat mode (see tokens.css). */
+/** Status dot for services. */
 export function Led({ status, label }: LedProps) {
   return <span className={`os-led ${statusClass[status]}`} role="img" aria-label={label} />;
 }

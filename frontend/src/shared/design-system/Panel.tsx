@@ -3,8 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 type PanelSize = 'default' | 'sm';
 
 interface PanelProps extends ComponentPropsWithoutRef<'div'> {
-  /** `sm` uses a lighter shadow -- for nested/secondary surfaces (stat cards,
-   * health cards) inside a larger `default` panel. */
+  /** `sm` has tighter padding, for small cards in a row. */
   size?: PanelSize;
 }
 
@@ -13,7 +12,7 @@ const sizeClass: Record<PanelSize, string> = {
   sm: 'os-panel-sm',
 };
 
-/** Raised neomorphic surface -- the base structural card used everywhere. */
+/** The base card. */
 export function Panel({ size = 'default', className = '', ...rest }: PanelProps) {
   return <div className={`${sizeClass[size]} ${className}`} {...rest} />;
 }

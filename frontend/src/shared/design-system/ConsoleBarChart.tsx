@@ -102,7 +102,7 @@ export function ConsoleBarChart({
   const HEADROOM_FRACTION = 0.08;
   const plotCeiling = mirrored ? ceiling : ceiling * (1 + HEADROOM_FRACTION);
 
-  const HATCH = 'repeating-linear-gradient(-60deg, var(--ember-500) 0 1px, var(--ember-400) 1px 3px)';
+  const HATCH = 'repeating-linear-gradient(-60deg, var(--chart-primary) 0 1px, color-mix(in oklab, var(--chart-primary) 72%, var(--surface-card)) 1px 3px)';
   const P = effectiveVariant === 'hatch' ? HATCH : 'var(--chart-primary)';
   const plated = effectiveVariant === 'hatch' || effectiveVariant === 'grid' || effectiveVariant === 'block';
   const platePad = plated ? 12 : 0;
@@ -143,7 +143,7 @@ export function ConsoleBarChart({
                 <div style={{ width: pc(d.a), background: P, transition: 'width var(--dur-slow) var(--ease-out)' }} />
                 <div style={{ width: pc(d.b), background: S, transition: 'width var(--dur-slow) var(--ease-out)' }} />
               </div>
-              <span className="os-tabular-nums" style={{ width: 46, flex: 'none', textAlign: 'right', fontSize: 13, fontWeight: 700, color: 'var(--text-heading)' }}>
+              <span className="os-tabular-nums" style={{ width: 46, flex: 'none', textAlign: 'right', fontSize: 13, fontWeight: 600, color: 'var(--text-heading)' }}>
                 {formatTick(Math.round(d.a + d.b))}
               </span>
             </div>

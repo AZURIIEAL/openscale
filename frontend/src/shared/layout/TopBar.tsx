@@ -1,23 +1,21 @@
-import { useLocation } from 'react-router-dom';
-import { Bell, Menu } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { findNavEntry } from './navigation';
 import { ProjectSwitcher } from '@/shared/project/ProjectSwitcher';
 import { SearchBar } from './SearchBar';
 import { AccountMenu } from './AccountMenu';
-import { Badge } from '@/shared/design-system/Badge';
+import { NotificationsMenu, type NotificationsMenuProps } from './NotificationsMenu';
+import { Led } from '@/shared/design-system/Led';
 import type { Status } from '@/shared/types/status';
 
 interface TopBarProps {
   systemStatus: Status;
   systemStatusLabel: string;
+  notifications: NotificationsMenuProps;
+  navOpen: boolean;
   onOpenMenu: () => void;
 }
 
-const STATUS_TONE: Record<Status, 'success' | 'warning' | 'danger'> = {
-  good: 'success',
-  warn: 'warning',
-  crit: 'danger',
-};
 const STATUS_MESSAGE: Record<Status, string> = {
   good: 'All systems normal',
   warn: 'Degraded',
@@ -25,66 +23,37 @@ const STATUS_MESSAGE: Record<Status, string> = {
 };
 
 /**
- * Screen title/subtitle + the global status badge, search field (with a
- * ⌘K focus hotkey), notification bell and account affordance. Title and
- * subtitle come from the matched NAV_ENTRIES row, same single source of
- * truth the sidebar uses.
+ * Screen title, project picker, search, system status, notifications and
+ * account. The title comes from the matching NAV_ENTRIES row, as the
+ * sidebar's labels do. On phones the project picker
+ * takes a second row.
  */
-export function TopBar({ systemStatus, systemStatusLabel, onOpenMenu }: TopBarProps) {
+export function TopBar({ systemStatus, systemStatusLabel, notifications, navOpen, onOpenMenu }: TopBarProps) {
   const { pathname } = useLocation();
   const entry = findNavEntry(pathname);
   const title = entry?.label ?? (pathname === '/projects/new' ? 'New project' : 'OpenScale');
-  const subtitle = entry?.subtitle ?? '';
 
   return (
-    <header className="mb-5 flex flex-wrap items-center justify-between gap-3" style={{ minHeight: 56 }}>
-      <div className="flex min-w-0 flex-1 items-center gap-3" style={{ flexBasis: 280 }}>
-        <button
-          type="button"
-          aria-label="Open menu"
-          className="os-icon-btn lg:hidden"
-          style={{ width: 32, height: 32, flexShrink: 0 }}
-          onClick={onOpenMenu}
-        >
-          <Menu size={16} />
+    <header className="relative border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className="flex min-h-[var(--topbar-height)] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-7">
+        <button type="button" aria-label="Open menu" aria-expanded={navOpen} className="os-icon-btn -ml-1.5 lg:hidden" onClick={onOpenMenu}>
+          <Menu size={19} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        <div className="min-w-0">
-          <h1 className="truncate" style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-heading)' }}>
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="truncate" style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-              {subtitle}
-            </p>
-          )}
+        <h1 className="os-heading m-0 min-w-0 flex-1 truncate sm:flex-none">{title}</h1>
+        <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-initial">
+          <ProjectSwitcher />
         </div>
-      </div>
-
-      <div className="flex min-w-0 max-w-full flex-none items-center gap-2.5">
-        <ProjectSwitcher />
-
-        <Badge tone={STATUS_TONE[systemStatus]} dot>
-          <span title={systemStatusLabel}>{STATUS_MESSAGE[systemStatus]}</span>
-        </Badge>
-
         <SearchBar />
-
-        <button type="button" aria-label="Notifications" className="os-icon-btn" style={{ position: 'relative' }}>
-          <Bell size={18} strokeWidth={1.75} />
-          <span
-            style={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              width: 7,
-              height: 7,
-              borderRadius: 999,
-              background: 'var(--brand)',
-              boxShadow: '0 0 0 2px var(--surface-card)',
-            }}
-          />
-        </button>
-
+        <Link
+          to="/infrastructure"
+          title={systemStatusLabel}
+          className="hidden flex-none items-center gap-2 rounded-md px-1.5 py-1 text-[13px] no-underline hover:underline md:flex"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <Led status={systemStatus} label="System status" />
+          <span className="sr-only xl:not-sr-only">{STATUS_MESSAGE[systemStatus]}</span>
+        </Link>
+        <NotificationsMenu {...notifications} />
         <AccountMenu />
       </div>
     </header>

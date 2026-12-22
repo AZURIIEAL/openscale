@@ -24,14 +24,14 @@ export function AcceptInviteScreen() {
 
   if (info.isLoading || status.isLoading) {
     return (
-      <AuthFrame eyebrow="Invitation" title="Opening invitation…">
+      <AuthFrame title="Opening invitation…">
         <Spinner />
       </AuthFrame>
     );
   }
   if (info.isError || !info.data) {
     return (
-      <AuthFrame eyebrow="Invitation" title="This link doesn’t work" intro={apiErrorMessage(info.error)}>
+      <AuthFrame title="This link doesn’t work" intro={apiErrorMessage(info.error)}>
         <Link to="/">Go to OpenScale</Link>
       </AuthFrame>
     );
@@ -49,7 +49,7 @@ export function AcceptInviteScreen() {
   if (user) {
     const sameAccount = user.email.toLowerCase() === inv.email.toLowerCase();
     return (
-      <AuthFrame eyebrow="Invitation" title={`Join ${inv.orgName}`} intro={intro}>
+      <AuthFrame title={`Join ${inv.orgName}`} intro={intro}>
         {sameAccount ? (
           <RunButton disabled={accept.isPending} onClick={() => accept.mutate(undefined, { onSuccess: done })}>
             {accept.isPending ? 'Joining…' : `Join ${inv.orgName}`}
@@ -81,7 +81,7 @@ export function AcceptInviteScreen() {
   }
 
   return (
-    <AuthFrame eyebrow="Invitation" title={`Join ${inv.orgName}`} intro={intro}>
+    <AuthFrame title={`Join ${inv.orgName}`} intro={intro}>
       <form className="flex flex-col gap-3" onSubmit={onSubmit}>
         <Field label="Email" value={inv.email} disabled readOnly />
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus autoComplete="name" />
@@ -114,7 +114,7 @@ export function ResetPasswordScreen() {
 
   if (reset.isSuccess) {
     return (
-      <AuthFrame eyebrow="Password reset" title="Password changed" intro="You’ve been signed out everywhere. Sign in with your new password.">
+      <AuthFrame title="Password changed" intro="You’ve been signed out everywhere. Sign in with your new password.">
         <Link to="/">Sign in</Link>
       </AuthFrame>
     );
@@ -127,7 +127,7 @@ export function ResetPasswordScreen() {
   }
 
   return (
-    <AuthFrame eyebrow="Password reset" title="Choose a new password">
+    <AuthFrame title="Choose a new password">
       <form className="flex flex-col gap-3" onSubmit={onSubmit}>
         <Field
           label="New password"

@@ -1,7 +1,7 @@
 # frontend
 
 The OpenScale console: React 19 + TypeScript + Vite 8, styled with
-Tailwind CSS v4 and a custom neomorphic/skeuomorphic design system. All
+Tailwind CSS v4 and OpenScale's own design system (dark evening blue by default, with a light theme). All
 data comes from the [control-plane](../control-plane/README.md) API. The
 frontend never talks to Postgres, Kafka, MinIO or Docker directly.
 
@@ -135,14 +135,14 @@ Streaming is `ProjectStreamingScreen`. Pipelines lists the catalog jobs whose
 
 - **Tokens** live in
   [`src/shared/design-system/tokens.css`](src/shared/design-system/tokens.css):
-  light/dark palettes, dual soft-shadow tokens, accent, and status
-  colors. Reuse them instead of writing colors inline.
+  dark and light palettes, accent, live and status colors, type and
+  radii. Reuse them instead of writing colors inline.
 - **Primitives** are exported from
   [`src/shared/design-system/index.ts`](src/shared/design-system/index.ts):
-  neomorphic surfaces (`Panel`, `Well`) for structure, and skeuomorphic
-  controls (`Led`, `Toggle`, `RunButton`, `ProgressMeter`) for actions
-  and live state.
-- **Appearance** (theme, accent, chart style, 12 interface skins) is
+  surfaces (`Panel`, `Well`), controls (`Button`, `RunButton`, `Toggle`,
+  `SegmentedToggle`) and live state (`Led`, `StatusPill`, `ProgressMeter`).
+  Form fields use the `os-field` class from `primitives.css`.
+- **Appearance** (theme, accent, chart style, text size) is
   chosen on the Settings screen, held in
   [`src/app/theme-store.ts`](src/app/theme-store.ts), and saved to the
   control-plane (`/api/appearance-settings`).

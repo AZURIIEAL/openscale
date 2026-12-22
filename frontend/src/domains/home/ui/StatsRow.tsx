@@ -10,29 +10,18 @@ const STAT_ICON: Record<string, LucideIcon> = {
   pipelines: Workflow,
 };
 
-/** The first card gets the solid-brand treatment -- visual emphasis only. */
-const BRAND_STAT_ID = 'datasets';
-
-/** The real HomeStat entity carries a label/value pair only -- no delta,
- * since the control-plane doesn't compute a period-over-period comparison
- * for these four figures. StatCard's delta pill is simply omitted here
- * rather than fabricated, unlike the redesign mockup's static mock data. */
+/** What the project holds: datasets, rows, storage, pipelines. */
 export function StatsRow({ stats }: { stats: HomeStat[] }) {
   return (
     <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
       {stats.map((stat) => (
         <StatCard
           key={stat.id}
-          label={titleCase(stat.label)}
+          label={stat.label}
           value={stat.value}
           icon={STAT_ICON[stat.id]}
-          tone={stat.id === BRAND_STAT_ID ? 'brand' : 'surface'}
         />
       ))}
     </div>
   );
-}
-
-function titleCase(label: string): string {
-  return label.replace(/\b\w/g, (c) => c.toUpperCase());
 }

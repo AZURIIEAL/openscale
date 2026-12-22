@@ -11,7 +11,7 @@ import type { Org, Role } from '../entities';
 import { ROLE_HINTS, allowed, apiErrorMessage, assignableRoles, canChangeMember, inviteUrl, resetUrl, roleLabel } from '../rules';
 import { FormError } from './AuthFrame';
 import { SectionTitle } from './AccountScreen';
-import { formatDate, inputClass, inputStyle } from './formStyles';
+import { formatDate, inputClass } from './formStyles';
 import { useLicense, useRefreshLicense } from '@/shared/license/useLicense';
 import { seatSummary, seatsFull } from '@/shared/license/rules';
 
@@ -66,7 +66,7 @@ export function MembersScreen() {
       {orgs.length > 1 && (
         <label className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-muted)' }}>
           Organization
-          <select className={`${inputClass} max-w-xs`} style={inputStyle} value={org.id} onChange={(e) => setPicked(e.target.value)}>
+          <select className={`${inputClass} max-w-xs`} value={org.id} onChange={(e) => setPicked(e.target.value)}>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -105,7 +105,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <SectionTitle
-        eyebrow={org.name}
+        context={org.name}
         title="Members"
         intro={`Your role here: ${roleLabel(org.role)}. Roles apply to every project in the organization.${demo ? ' In the demo, memberships can’t be changed.' : ''}`}
       />
@@ -113,7 +113,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
       <FormError message={err ? apiErrorMessage(err) : ''} />
       <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
         <thead>
-          <tr className="os-font-mono text-left text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <tr className="os-label text-left" style={{ color: 'var(--text-subtle)' }}>
             <th className="py-1.5 font-medium">Member</th>
             <th className="py-1.5 font-medium">Role</th>
             <th className="py-1.5 font-medium">Last sign-in</th>
@@ -140,8 +140,7 @@ function MembersPanel({ org, selfId }: { org: Org; selfId: string }) {
                   {editable ? (
                     <select
                       aria-label={`Role of ${m.email}`}
-                      className="os-well rounded-lg px-2 py-1 text-[12.5px]"
-                      style={inputStyle}
+                      className="os-field os-field-sm"
                       value={m.role}
                       disabled={update.isPending}
                       onChange={(e) => update.mutate({ userId: m.userId, role: e.target.value as Role })}
@@ -221,9 +220,9 @@ function InvitationsPanel({ org }: { org: Org }) {
 
   return (
     <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle eyebrow={org.name} title="Invite people" intro="An invitation is a link valid for 7 days. OpenScale doesn’t send email; copy the link and send it yourself." />
+      <SectionTitle context={org.name} title="Invite people" intro="An invitation is a link valid for 7 days. OpenScale doesn’t send email; copy the link and send it yourself." />
       {lic && (
-        <span className="text-[12.5px]" style={{ color: seatsFull(lic) ? 'var(--status-warn, #b45309)' : 'var(--text-muted)' }}>
+        <span className="text-[12.5px]" style={{ color: seatsFull(lic) ? 'var(--warning)' : 'var(--text-muted)' }}>
           {seatSummary(lic)} on the {lic.plan} plan{seatsFull(lic) ? ': invite more people as viewers, which are free' : '; viewers are free'}.
         </span>
       )}
@@ -236,16 +235,16 @@ function InvitationsPanel({ org }: { org: Org }) {
         }}
       >
         <label className="flex min-w-[220px] flex-1 flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Email
           </span>
-          <input className={inputClass} style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
+          <input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Role
           </span>
-          <select className={inputClass} style={inputStyle} value={role} onChange={(e) => setRole(e.target.value as Role)} title={ROLE_HINTS[role]}>
+          <select className={inputClass} value={role} onChange={(e) => setRole(e.target.value as Role)} title={ROLE_HINTS[role]}>
             {roles.map((r) => (
               <option key={r} value={r}>
                 {roleLabel(r)} — {ROLE_HINTS[r]}
@@ -280,7 +279,7 @@ function AuditPanel({ org }: { org: Org }) {
   const audit = useQuery({ queryKey: ['orgs', org.id, 'audit'], queryFn: () => authGateway.audit(org.id) });
   return (
     <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle eyebrow={org.name} title="Audit log" intro="Sign-ins, membership changes and project changes in this organization." />
+      <SectionTitle context={org.name} title="Audit log" intro="Sign-ins, membership changes and project changes in this organization." />
       <div className="max-h-80 overflow-y-auto">
         <table className="w-full text-[12.5px]" style={{ borderCollapse: 'collapse' }}>
           <tbody>

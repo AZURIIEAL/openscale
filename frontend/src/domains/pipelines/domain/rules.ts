@@ -17,6 +17,19 @@ export function deriveRunStatus(state: JobState): Status {
   }
 }
 
+/** How a run's pill looks. Unlike deriveRunStatus, running is not a warning. */
+export function runTone(state: JobState): Status | 'live' | 'idle' {
+  switch (state) {
+    case 'running':
+    case 'queued':
+      return 'live';
+    case 'cancelled':
+      return 'idle';
+    default:
+      return deriveRunStatus(state);
+  }
+}
+
 export function stateLabel(state: JobState): string {
   switch (state) {
     case 'succeeded':

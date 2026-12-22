@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Panel } from '@/shared/design-system/Panel';
 import { DeltaChip } from '@/shared/design-system/DeltaChip';
 import { ConsoleBarChart } from '@/shared/design-system/ConsoleBarChart';
@@ -23,7 +24,7 @@ export function GaugeRow({ gauges, activityTrend }: GaugeRowProps) {
   }));
 
   return (
-    <div className="grid gap-5" style={{ gridTemplateColumns: 'minmax(0, 0.95fr) minmax(0, 2.2fr)' }}>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,2.2fr)]">
       <Panel>
         <header>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Container Load</h3>
@@ -54,12 +55,10 @@ export function GaugeRow({ gauges, activityTrend }: GaugeRowProps) {
             <DeltaChip value={activityTrend.changeLabel.replace(/[▲▼]\s*/, '')} direction={positive ? 'up' : 'down'} caption="than last week" />
           )}
         </div>
-        <ConsoleBarChart
-          data={chartData}
-          seriesLabels={['Runs', 'Failed']}
-          variant={chartStyle}
-          height={180}
-        />
+        {/* The second series is failures here, so it takes the failed color. */}
+        <div style={{ '--chart-secondary': 'var(--danger)' } as CSSProperties}>
+          <ConsoleBarChart data={chartData} seriesLabels={['Runs', 'Failed']} variant={chartStyle} height={180} />
+        </div>
       </Panel>
     </div>
   );

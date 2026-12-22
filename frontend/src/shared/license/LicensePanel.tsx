@@ -50,7 +50,7 @@ export function LicensePanel() {
         )}
       </dl>
       {notice && (
-        <p className="m-0 mt-3 text-[13px]" style={{ color: warn ? 'var(--status-warn, #b45309)' : 'var(--text-muted)' }}>
+        <p className="m-0 mt-3 text-[13px]" style={{ color: warn ? 'var(--warning)' : 'var(--text-muted)' }}>
           {notice}
         </p>
       )}
@@ -64,14 +64,14 @@ export function LicensePanel() {
         >
           <textarea
             aria-label="License key"
-            className="os-well os-font-mono min-h-[64px] w-full resize-y rounded-lg p-3 text-[12px]"
+            className="os-field os-font-mono min-h-[64px] w-full resize-y p-3"
             style={{ color: 'var(--text-heading)' }}
             placeholder="Paste a license key (osl1.…)"
             value={key}
             onChange={(e) => setKey(e.target.value)}
           />
           {install.isError && (
-            <span className="text-[12.5px]" style={{ color: 'var(--status-crit, #dc2626)' }}>
+            <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
               {apiErrorMessage(install.error)}
             </span>
           )}

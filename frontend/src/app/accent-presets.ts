@@ -1,96 +1,35 @@
 /**
- * Selectable accent colors for the Connections screen's "Accent" picker.
- * Ember (the brand ramp already in tokens.css) is the system default, with
- * four depths; the other eight are full hues at two depths each. Each
- * preset is a small token-override map -- not just one swatch color -- so
- * picking one rewrites --brand, its hover/press states, --chart-primary
- * and the link colors together, the same set the mockup's `ACCENTS` table
- * rewrites. Unlike VisualMode, an accent's override is identical in light
- * and dark (only the surfaces around it change with the theme).
+ * Selectable accent colors for the Settings screen's "Accent" picker. Each
+ * has one value per theme, picked so it reads as text on a card and carries
+ * its own button label there (accent-presets.test.ts holds them to that).
+ * tokens.css derives hover, pressed and tinted versions, so an accent is
+ * only these two colors.
  */
 export interface AccentPreset {
   id: string;
   name: string;
-  /** Swatch color shown in the picker grid. */
-  swatch: string;
-  tokens: Record<string, string>;
+  dark: string;
+  light: string;
 }
 
-export const DEFAULT_ACCENT_ID = 'ember-500';
-
-function hue(id: string, name: string, base: string, hover: string, press: string, tint: string): AccentPreset {
-  return {
-    id,
-    name,
-    swatch: base,
-    tokens: {
-      '--brand': base,
-      '--brand-hover': hover,
-      '--brand-press': press,
-      '--brand-tint': tint,
-      '--chart-primary': base,
-      '--ember-400': tint,
-      '--ember-500': base,
-      '--ember-600': hover,
-      '--ember-700': press,
-      '--text-link': hover,
-      '--text-link-hover': press,
-    },
-  };
-}
+export const DEFAULT_ACCENT_ID = 'lamp';
 
 export const ACCENT_PRESETS: AccentPreset[] = [
-  {
-    id: 'ember-400',
-    name: 'Ember 400',
-    swatch: '#F4784F',
-    tokens: {
-      '--brand': 'var(--ember-400)',
-      '--brand-hover': 'var(--ember-500)',
-      '--brand-press': 'var(--ember-600)',
-      '--chart-primary': 'var(--ember-400)',
-      '--ember-500': '#F4784F',
-      '--ember-400': '#F79C7C',
-      '--text-link': 'var(--ember-500)',
-    },
-  },
-  { id: 'ember-500', name: 'Ember 500', swatch: '#EF5E2C', tokens: {} },
-  {
-    id: 'ember-600',
-    name: 'Ember 600',
-    swatch: '#D64C1E',
-    tokens: {
-      '--brand': 'var(--ember-600)',
-      '--brand-hover': 'var(--ember-700)',
-      '--chart-primary': 'var(--ember-600)',
-      '--ember-500': '#D64C1E',
-      '--ember-400': '#EF5E2C',
-      '--text-link': 'var(--ember-700)',
-    },
-  },
-  {
-    id: 'ember-700',
-    name: 'Ember 700',
-    swatch: '#AF3C16',
-    tokens: {
-      '--brand': 'var(--ember-700)',
-      '--brand-hover': '#8E2F11',
-      '--chart-primary': 'var(--ember-700)',
-      '--ember-500': '#AF3C16',
-      '--ember-400': '#D64C1E',
-      '--text-link': 'var(--ember-700)',
-    },
-  },
-  hue('red-500', 'Red 500', '#E03131', '#C92A2A', '#A51E1E', '#FF8787'),
-  hue('red-700', 'Red 700', '#A51E1E', '#8A1919', '#701414', '#E03131'),
-  hue('green-500', 'Green 500', '#2F9E44', '#2B8A3E', '#237032', '#69DB7C'),
-  hue('green-700', 'Green 700', '#1F6F32', '#1A5C2A', '#154A22', '#2F9E44'),
-  hue('blue-500', 'Blue 500', '#1C7ED6', '#1971C2', '#155FA0', '#74C0FC'),
-  hue('blue-700', 'Blue 700', '#14539E', '#114685', '#0E386B', '#1C7ED6'),
-  hue('teal-500', 'Teal 500', '#0CA678', '#099268', '#077F5A', '#63E6BE'),
-  hue('violet-500', 'Violet 500', '#7048E8', '#6741D9', '#5935C4', '#B197FC'),
+  { id: 'lamp', name: 'Lamp', dark: '#ffc27a', light: '#96500c' },
+  { id: 'ember-400', name: 'Ember, light', dark: '#ffab8c', light: '#c2410c' },
+  { id: 'ember-500', name: 'Ember', dark: '#ff9670', light: '#b93f12' },
+  { id: 'ember-600', name: 'Ember, strong', dark: '#fb8660', light: '#a83a12' },
+  { id: 'ember-700', name: 'Ember, deep', dark: '#f07d58', light: '#8f3010' },
+  { id: 'red-500', name: 'Red', dark: '#ff9a9a', light: '#c92a2a' },
+  { id: 'red-700', name: 'Red, deep', dark: '#f28080', light: '#9c1c1c' },
+  { id: 'green-500', name: 'Green', dark: '#7ed491', light: '#237a35' },
+  { id: 'green-700', name: 'Green, deep', dark: '#5fbf78', light: '#1a5c2a' },
+  { id: 'blue-500', name: 'Blue', dark: '#8cc4ff', light: '#1466b3' },
+  { id: 'blue-700', name: 'Blue, deep', dark: '#6fabf0', light: '#14539e' },
+  { id: 'teal-500', name: 'Teal', dark: '#5fd6b4', light: '#077a5c' },
+  { id: 'violet-500', name: 'Violet', dark: '#bda7ff', light: '#6741d9' },
 ];
 
 export function resolveAccentPreset(id: string): AccentPreset {
-  return ACCENT_PRESETS.find((p) => p.id === id) ?? ACCENT_PRESETS.find((p) => p.id === DEFAULT_ACCENT_ID)!;
+  return ACCENT_PRESETS.find((p) => p.id === id) ?? ACCENT_PRESETS[0];
 }

@@ -1,60 +1,30 @@
 /*
- * Self-hosted fonts -- no external CDN dependency at runtime, consistent
- * with the project's laptop-first, offline-friendly stance. Files live in
- * src/assets/fonts and are bundled/hashed by Vite like any other asset.
- *
- * Both families ship as a single variable-font (latin subset) file with a
- * `wght` axis; each block below declares one static weight against that
- * same file (the browser resolves the axis per CSS Fonts Module Level 4)
- * rather than shipping one file per weight. This mirrors how Google Fonts'
- * own CSS delivers these two families.
+ * Self-hosted fonts, so an install needs no outside service. Onest and
+ * JetBrains Mono are variable files; `font-weight` is a range over their
+ * wght axis. Onest is split by script: browsers fetch latin-ext only when a
+ * page uses those characters.
  */
-
 @font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 400;
+  font-family: 'Onest';
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  src: url('../../assets/fonts/plusjakartasans-var.woff2') format('woff2');
+  src: url('../../assets/fonts/onest-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 500;
+  font-family: 'Onest';
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  src: url('../../assets/fonts/plusjakartasans-var.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url('../../assets/fonts/plusjakartasans-var.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url('../../assets/fonts/plusjakartasans-var.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src: url('../../assets/fonts/plusjakartasans-var.woff2') format('woff2');
+  src: url('../../assets/fonts/onest-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'JetBrains Mono';
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url('../../assets/fonts/jetbrainsmono-var.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-weight: 500;
+  font-weight: 100 800;
   font-style: normal;
   font-display: swap;
   src: url('../../assets/fonts/jetbrainsmono-var.woff2') format('woff2');

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { httpJobsGateway } from '@/domains/pipelines/infrastructure/httpJobsGateway';
-import { deriveRunStatus, formatRunDuration, formatRunTime } from '@/domains/pipelines/domain/rules';
+import { formatRunDuration, formatRunTime } from '@/domains/pipelines/domain/rules';
 import type { JobRun } from '@/domains/pipelines/domain/entities';
 import { fetchHomeStats } from '../infrastructure/httpHomeStatsGateway';
 import { toActivityTrend, toHomeStats } from '../domain/rules';
@@ -13,7 +13,7 @@ function toRunSummary(run: JobRun): PipelineRunSummary {
     jobName: run.jobType,
     startedAt: formatRunTime(run.startedAt),
     durationLabel: formatRunDuration(run.startedAt, run.finishedAt, run.state),
-    status: deriveRunStatus(run.state),
+    state: run.state,
     rowsProcessed: run.rowsProcessed,
   };
 }

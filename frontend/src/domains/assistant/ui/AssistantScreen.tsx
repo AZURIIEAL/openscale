@@ -70,7 +70,7 @@ export function AssistantScreen() {
         </div>
       )}
       {ask.isError && (
-        <span className="text-[12.5px]" style={{ color: 'var(--status-crit, #dc2626)' }}>
+        <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
           {apiErrorMessage(ask.error)}
         </span>
       )}
@@ -78,7 +78,7 @@ export function AssistantScreen() {
       <Panel className="flex flex-col gap-2 p-4">
         <textarea
           aria-label="Question"
-          className="os-well min-h-[72px] w-full resize-y rounded-lg p-3 text-[13.5px]"
+          className="os-field min-h-[72px] w-full resize-y p-3"
           style={{ color: 'var(--text-heading)' }}
           placeholder="e.g. Which dataset has the most rows? Propose a query for monthly totals."
           value={question}
@@ -121,7 +121,7 @@ function Bubble({ entry }: { entry: ChatEntry }) {
   const mine = entry.role === 'user';
   return (
     <Panel className={`flex flex-col gap-2 p-4 ${mine ? 'ml-16' : 'mr-16'}`}>
-      <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+      <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
         {mine ? 'You' : 'Assistant'}
       </span>
       <p className="m-0 whitespace-pre-wrap text-[13.5px]" style={{ color: 'var(--text-body)' }}>
@@ -133,7 +133,7 @@ function Bubble({ entry }: { entry: ChatEntry }) {
             <span
               key={i}
               className="os-well rounded-md px-2 py-0.5 text-[11.5px]"
-              style={{ color: s.error ? 'var(--status-crit, #dc2626)' : 'var(--text-muted)' }}
+              style={{ color: s.error ? 'var(--danger)' : 'var(--text-muted)' }}
             >
               {stepLabel(s)}
             </span>

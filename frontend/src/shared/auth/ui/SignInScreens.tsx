@@ -29,7 +29,6 @@ export function SetupScreen() {
 
   return (
     <AuthFrame
-      eyebrow="Welcome"
       title="Set up this install"
       intro="Create the first account. It owns your organization and administers this OpenScale install; invite everyone else from Members afterwards."
     >
@@ -102,7 +101,6 @@ export function LoginScreen() {
 
   return (
     <AuthFrame
-      eyebrow="Sign in"
       title="Sign in to OpenScale"
       intro="Forgot your password? Ask an admin of your organization for a reset link."
     >
@@ -131,7 +129,6 @@ function DemoPicker({ demo }: { demo: DemoInfo }) {
   const pending = login.isPending ? login.variables?.email : undefined;
   return (
     <AuthFrame
-      eyebrow="Live demo"
       title="Try OpenScale as anyone"
       intro="Each person has a different role, so each sees different projects and can do different things. Sign out from the account menu to switch."
     >
@@ -216,7 +213,6 @@ export function SignupScreen() {
 
   return (
     <AuthFrame
-      eyebrow="Create an account"
       title="Start with OpenScale"
       intro="You get your own organization to create projects in and invite your team to. If someone already invited your email, you join them instead."
     >

@@ -1,6 +1,6 @@
 /*
  * The notebook editor's own styles. Everything reads the console's tokens
- * (tokens.css), so interface styles, accents and dark mode carry over.
+ * (tokens.css), so accents and dark mode carry over.
  * Syntax colours are the only new values: a light and a dark set.
  */
 :root {
@@ -34,12 +34,12 @@
 .nb-cell[data-running='true'] .nb-count { display: inline; }
 
 .nb-body { min-width: 0; border-radius: 12px; border: 1px solid transparent; transition: border-color .12s, box-shadow .12s; }
-.nb-cell[data-selected='true'] .nb-body { border-color: var(--border-default); box-shadow: inset 3px 0 0 var(--brand); }
+.nb-cell[data-selected='true'] .nb-body { border-color: var(--brand); }
 .nb-code { background: var(--surface-sunken); border-radius: 11px; overflow: hidden; }
 .nb-cell[data-selected='true'] .nb-code { border-top-right-radius: 11px; }
 
 .nb-tools { position: absolute; top: -8px; right: 6px; display: none; gap: 2px; padding: 3px; z-index: 2;
-  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: var(--shadow-raised, 0 4px 12px rgba(0,0,0,.08)); }
+  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: var(--shadow-pop); }
 .nb-cell:hover .nb-tools, .nb-cell[data-selected='true'] .nb-tools { display: flex; }
 .nb-tool { display: inline-flex; align-items: center; gap: 4px; height: 26px; min-width: 26px; padding: 0 6px; border: none; border-radius: 7px;
   background: transparent; color: var(--text-muted); cursor: pointer; font-size: 11.5px; font-family: var(--font-core); }

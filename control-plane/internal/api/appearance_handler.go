@@ -69,7 +69,7 @@ func (h *AppearanceHandler) Update(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, saved)
 }
 
-// appearanceName is the shape of a visual mode, accent or chart style: the frontend
+// appearanceName is the shape of an accent or chart style: the frontend
 // owns the lists, the server only keeps junk out.
 var appearanceName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 
@@ -77,14 +77,10 @@ func validAppearance(s db.AppearanceSettings) error {
 	switch {
 	case s.ThemeOverride != "light" && s.ThemeOverride != "dark":
 		return errors.New("themeOverride must be light or dark")
-	case !appearanceName.MatchString(s.VisualMode):
-		return errors.New("visualMode must be a style name")
 	case !appearanceName.MatchString(s.AccentID):
 		return errors.New("accentId must be an accent name")
 	case !appearanceName.MatchString(s.ChartStyle):
 		return errors.New("chartStyle must be a chart style name")
-	case s.ShadowScale < 0 || s.ShadowScale > 3:
-		return errors.New("shadowScale must be between 0 and 3")
 	case s.UIScale < 0.5 || s.UIScale > 2:
 		return errors.New("uiScale must be between 0.5 and 2")
 	}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Panel } from '@/shared/design-system/Panel';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import type { JobRun } from '../domain/entities';
-import { deriveRunStatus, formatRunDuration, formatRunRows, formatRunTime, stateLabel } from '../domain/rules';
+import { runTone, formatRunDuration, formatRunRows, formatRunTime, stateLabel } from '../domain/rules';
 
 interface JobRunsTableProps {
   runs: JobRun[];
@@ -165,7 +165,7 @@ export function JobRunsTable({
                   className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
                   style={{
                     borderTop: '1px solid var(--border-subtle)',
-                    color: run.finishedAt ? undefined : 'var(--warning)',
+                    color: run.finishedAt ? undefined : 'var(--live)',
                   }}
                 >
                   {formatEnded(run)}
@@ -177,7 +177,7 @@ export function JobRunsTable({
                   {formatRunDuration(run.startedAt, run.finishedAt, run.state)}
                 </td>
                 <td className="px-3.5 py-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  <StatusPill status={deriveRunStatus(run.state)}>{stateLabel(run.state)}</StatusPill>
+                  <StatusPill status={runTone(run.state)}>{stateLabel(run.state)}</StatusPill>
                 </td>
                 <td
                   className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"

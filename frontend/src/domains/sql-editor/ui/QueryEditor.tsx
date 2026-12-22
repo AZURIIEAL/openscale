@@ -23,8 +23,8 @@ export function QueryEditor({ sql, onChange, onRun, onClear, pending, textareaRe
     <div className="flex flex-col gap-3">
       <textarea
         ref={textareaRef}
-        className="os-well os-font-mono w-full resize-y rounded-lg px-4 py-3 text-[13px] leading-relaxed"
-        style={{ minHeight: 160, color: 'var(--text-body)', outline: 'none', border: 'none' }}
+        className="os-field os-font-mono w-full resize-y px-4 py-3 text-[13px] leading-relaxed"
+        style={{ minHeight: 160 }}
         placeholder={'select job_type, status, submitted_at\nfrom control_plane.job_runs\norder by submitted_at desc\nlimit 20;'}
         spellCheck={false}
         value={sql}

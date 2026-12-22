@@ -8,8 +8,7 @@ import { RULE_TIERS, describeStat, flagColumn, moveRule, nextRuleId, normalizeRu
 import { ActionButton } from './ActionButton';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 
-const inputClass = 'os-well os-font-mono rounded-lg px-2.5 py-1.5 text-[12.5px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
+const inputClass = 'os-field os-field-sm os-font-mono';
 
 /**
  * The dataset's quality rules as an editable list. Order is priority: a row
@@ -142,7 +141,7 @@ function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove 
         </span>
         <input
           className={inputClass}
-          style={{ ...inputStyle, width: '10rem' }}
+          style={{ width: '10rem' }}
           aria-label="Rule id"
           spellCheck={false}
           value={rule.id}
@@ -150,7 +149,6 @@ function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove 
         />
         <select
           className={inputClass}
-          style={inputStyle}
           aria-label="What happens to matching rows"
           title={tier?.description}
           value={rule.tier}
@@ -165,7 +163,7 @@ function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove 
         {rule.tier === 'flag' && (
           <input
             className={inputClass}
-            style={{ ...inputStyle, width: '12rem' }}
+            style={{ width: '12rem' }}
             aria-label="Flag column"
             title="The true/false column added to kept rows"
             spellCheck={false}
@@ -188,7 +186,7 @@ function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove 
       </div>
       <textarea
         className={inputClass}
-        style={{ ...inputStyle, minHeight: '2.6rem', resize: 'vertical' }}
+        style={{ minHeight: '2.6rem', resize: 'vertical' }}
         aria-label="Condition"
         spellCheck={false}
         rows={1}
@@ -197,8 +195,7 @@ function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove 
         onChange={(e) => onChange({ when: e.target.value })}
       />
       <input
-        className="os-well rounded-lg px-2.5 py-1.5 text-[12.5px]"
-        style={inputStyle}
+        className="os-field os-field-sm"
         aria-label="Note"
         placeholder="Note (optional): what this rule catches"
         value={rule.note ?? ''}

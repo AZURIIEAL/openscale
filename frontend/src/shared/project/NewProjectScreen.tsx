@@ -7,8 +7,7 @@ import { isValidSlug, projectPath, slugify } from './rules';
 import { useAuthStatus } from '@/shared/auth/useAuth';
 import { allowed } from '@/shared/auth/rules';
 
-const inputClass = 'os-well rounded-lg px-3 py-2 text-[13px] w-full';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
+const inputClass = 'os-field w-full';
 
 /** /projects/new -- also where `/` lands when no project exists yet. */
 export function NewProjectScreen() {
@@ -81,7 +80,7 @@ export function NewProjectScreen() {
   return (
     <Panel className="mx-auto flex max-w-lg flex-col gap-4 p-6">
       <div>
-        <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+        <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
           Projects
         </span>
         <h2 className="m-0 mt-1 text-lg" style={{ color: 'var(--text-heading)' }}>
@@ -95,10 +94,10 @@ export function NewProjectScreen() {
       <form className="flex flex-col gap-3" onSubmit={onSubmit}>
         {orgs.length > 1 && (
           <label className="flex flex-col gap-1">
-            <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
               Organization
             </span>
-            <select className={inputClass} style={inputStyle} value={orgId} onChange={(e) => setPickedOrg(e.target.value)}>
+            <select className={inputClass} value={orgId} onChange={(e) => setPickedOrg(e.target.value)}>
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
@@ -108,19 +107,18 @@ export function NewProjectScreen() {
           </label>
         )}
         <label className="flex flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Name
           </span>
-          <input className={inputClass} style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus />
+          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus />
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Slug
           </span>
           <input
             className={`${inputClass} os-font-mono`}
-            style={inputStyle}
             value={effectiveSlug}
             onChange={(e) => {
               setSlugTouched(true);
@@ -136,10 +134,10 @@ export function NewProjectScreen() {
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Description (optional)
           </span>
-          <textarea className={inputClass} style={{ ...inputStyle, resize: 'vertical' }} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
+          <textarea className={inputClass} style={{ resize: 'vertical' }} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
         </label>
 
         {create.isError && (
@@ -160,7 +158,7 @@ export function NewProjectScreen() {
 
       {(samples.data?.length ?? 0) > 0 && (
         <div className="flex flex-col gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Or start from a sample
           </span>
           <p className="m-0 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -175,7 +173,7 @@ export function NewProjectScreen() {
                 <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {s.description}
                 </div>
-                <div className="os-font-mono mt-1 text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+                <div className="os-label mt-1" style={{ color: 'var(--text-subtle)' }}>
                   {s.datasets} dataset{s.datasets === 1 ? '' : 's'} · {s.pipelines} pipeline{s.pipelines === 1 ? '' : 's'} · {s.queries} charts
                 </div>
               </div>

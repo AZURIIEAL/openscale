@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { PipelineCanvas } from './PipelineCanvas';
 import { RunParametersForm } from './RunParametersForm';
 import { Panel } from '@/shared/design-system/Panel';
+import { Button } from '@/shared/design-system/Button';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { StatusPill } from '@/shared/design-system/StatusPill';
@@ -10,7 +12,7 @@ import { ActionButton } from '@/domains/datasets/ui/ActionButton';
 import { useCancelPipelineRun, useDeletePipeline, usePipelineRuns, usePipelines, useRunPipeline } from '../application/usePipelines';
 import type { JobDefinition, Pipeline, PipelineRun } from '../domain/entities';
 import { canvasHeight, normalizeSteps } from '../domain/graph';
-import { deriveRunStatus, formatRunTime, pipelineStepState, stateLabel } from '../domain/rules';
+import { runTone, formatRunTime, pipelineStepState, stateLabel } from '../domain/rules';
 import { PipelineEditor } from './PipelineEditor';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 import { useIsDemo } from '@/shared/auth/useAuth';
@@ -50,7 +52,7 @@ export function PipelinesPanel({ jobs, onSelectRun }: PipelinesPanelProps) {
             Jobs as a graph: each step starts once the steps it waits for succeed, and the rest run side by side.
           </p>
         </div>
-        {editing === null && canWrite && <ActionButton onClick={() => setEditing('new')}>+ New pipeline</ActionButton>}
+        {editing === null && canWrite && <RunButton onClick={() => setEditing('new')}><Plus size={15} aria-hidden /> New pipeline</RunButton>}
       </header>
 
       <div className="mt-4 flex flex-col gap-3">
@@ -120,7 +122,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
               </p>
             )}
             {pipeline.schedule && (
-              <p className="os-font-mono m-0 mt-1 text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+              <p className="os-label m-0 mt-1" style={{ color: 'var(--text-subtle)' }}>
                 ⏱ {pipeline.scheduleText ?? pipeline.schedule}
                 {pipeline.nextRunAt ? ` · ${nextRunLabel(pipeline.nextRunAt)}` : ''}
               </p>
@@ -128,7 +130,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
           </div>
           {running ? (
             <>
-              <span className="os-font-mono flex items-center gap-2 text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+              <span className="os-label flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
                 <Spinner /> {latest.currentStep} of {latest.steps.length} steps done
               </span>
               {canWrite && (
@@ -141,7 +143,7 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
             <>
               {latest && (
                 <span title={latest.error} className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  <StatusPill status={deriveRunStatus(latest.status)}>{stateLabel(latest.status)}</StatusPill>
+                  <StatusPill status={runTone(latest.status)}>{stateLabel(latest.status)}</StatusPill>
                   {formatRunTime(latest.finishedAt ?? latest.submittedAt)}
                 </span>
               )}
@@ -159,9 +161,9 @@ function PipelineCard({ pipeline, jobs, latest, onEdit, onSelectRun }: PipelineC
                 Delete
               </ActionButton>
               )}
-              <RunButton disabled={run.isPending} onClick={() => ((pipeline.parameters ?? []).length > 0 ? setPrompt((open) => !open) : start())}>
+              <Button disabled={run.isPending} onClick={() => ((pipeline.parameters ?? []).length > 0 ? setPrompt((open) => !open) : start())}>
                 {prompt ? 'Cancel' : 'Run'}
-              </RunButton>
+              </Button>
               </>
               )}
             </>

@@ -3,7 +3,7 @@ import { Well } from '@/shared/design-system/Well';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { useJobRunEvents } from '../application/useJobRunEvents';
-import { deriveRunStatus, stateLabel } from '../domain/rules';
+import { runTone, stateLabel } from '../domain/rules';
 
 export function JobRunLogPanel({ jobId }: { jobId: string }) {
   const { state, logLines } = useJobRunEvents(jobId);
@@ -13,13 +13,13 @@ export function JobRunLogPanel({ jobId }: { jobId: string }) {
     <Panel className="flex flex-col gap-2.5 p-4">
       <div className="flex items-center justify-between">
         <span
-          className="os-font-mono flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]"
+          className="os-heading flex items-center gap-2"
           style={{ color: 'var(--text-muted)' }}
         >
           {isLive && <Spinner />}
           {isLive ? 'Live run' : 'Run log'}
         </span>
-        {state && <StatusPill status={deriveRunStatus(state)}>{stateLabel(state)}</StatusPill>}
+        {state && <StatusPill status={runTone(state)}>{stateLabel(state)}</StatusPill>}
       </div>
       <Well className="max-h-[220px] overflow-y-auto p-3">
         {logLines.length === 0 ? (

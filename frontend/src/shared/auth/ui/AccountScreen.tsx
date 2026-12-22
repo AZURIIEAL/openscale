@@ -7,22 +7,26 @@ import { authGateway } from '../httpAuthGateway';
 import { AUTH_STATUS_KEY, useIsDemo, useLinkedIdentities, useSession, useSsoProviders } from '../useAuth';
 import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
 import { Field, FormError } from './AuthFrame';
-import { formatDate, inputClass, inputStyle } from './formStyles';
+import { formatDate, inputClass } from './formStyles';
 import { mcpSetup } from '../mcp';
 
 const TOKENS_KEY = ['auth', 'tokens'] as const;
 
-export function SectionTitle({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+/** `context` names what the section belongs to when the screen repeats it,
+ * e.g. one Members section per organization. */
+export function SectionTitle({ title, context, intro }: { title: string; context?: string; intro?: string }) {
   return (
     <div>
-      <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
-        {eyebrow}
-      </span>
-      <h2 className="m-0 mt-1 text-base" style={{ color: 'var(--text-heading)' }}>
+      <h2 className="os-heading m-0">
         {title}
+        {context && (
+          <span className="ml-2 font-normal" style={{ color: 'var(--text-muted)' }}>
+            {context}
+          </span>
+        )}
       </h2>
       {intro && (
-        <p className="m-0 mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+        <p className="m-0 mt-1 max-w-[75ch] text-sm" style={{ color: 'var(--text-muted)' }}>
           {intro}
         </p>
       )}
@@ -41,13 +45,13 @@ export function AccountScreen() {
     <div className="flex max-w-3xl flex-col gap-5">
       {demo ? (
         <Panel className="flex flex-col gap-1 p-6">
-          <SectionTitle eyebrow="Demo account" title={user.name} intro={`${user.email}. Demo accounts are shared, so their name and password can’t be changed.`} />
+          <SectionTitle title={user.name} intro={`${user.email}. Demo accounts are shared, so their name and password can’t be changed.`} />
         </Panel>
       ) : (
         <ProfilePanel name={user.name} email={user.email} />
       )}
       <Panel className="flex flex-col gap-2 p-6">
-        <SectionTitle eyebrow="Access" title="Your organizations" />
+        <SectionTitle title="Your organizations" />
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           {orgs.map((o) => (
             <li key={o.id} style={{ color: 'var(--text-body)' }}>
@@ -74,7 +78,7 @@ function ProfilePanel({ name: initial, email }: { name: string; email: string })
   });
   return (
     <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle eyebrow="Account" title="Profile" />
+      <SectionTitle title="Profile" />
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
@@ -106,7 +110,6 @@ function SignInMethodsPanel() {
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <SectionTitle
-        eyebrow="Security"
         title="Sign-in methods"
         intro="Signing in with GitHub or Google links that account to this one when its verified email matches yours."
       />
@@ -148,7 +151,7 @@ function PasswordPanel() {
   }
   return (
     <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle eyebrow="Security" title="Change password" intro="Other browsers you’re signed in on are signed out." />
+      <SectionTitle title="Change password" intro="Other browsers you’re signed in on are signed out." />
       <form className="flex flex-col gap-3" onSubmit={onSubmit}>
         <Field label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
         <Field
@@ -191,7 +194,6 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <SectionTitle
-        eyebrow="Automation"
         title="API tokens"
         intro="A token acts as you, with your roles, from scripts and tools: send it as “Authorization: Bearer <token>”."
       />
@@ -218,16 +220,16 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
         }}
       >
         <label className="flex min-w-[180px] flex-1 flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Name
           </span>
-          <input className={inputClass} style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. nightly export" maxLength={60} />
+          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. nightly export" maxLength={60} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Expires
           </span>
-          <select className={inputClass} style={inputStyle} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <select className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={30}>in 30 days</option>
             <option value={90}>in 90 days</option>
             <option value={365}>in a year</option>
@@ -241,7 +243,7 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
       <FormError message={create.isError ? apiErrorMessage(create.error) : revoke.isError ? apiErrorMessage(revoke.error) : ''} />
       <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
         <thead>
-          <tr className="os-font-mono text-left text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <tr className="os-label text-left" style={{ color: 'var(--text-subtle)' }}>
             <th className="py-1.5 font-medium">Name</th>
             <th className="py-1.5 font-medium">Token</th>
             <th className="py-1.5 font-medium">Last used</th>
@@ -290,7 +292,6 @@ function AssistantPanel({ token }: { token: string }) {
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <SectionTitle
-        eyebrow="AI"
         title="Connect an AI assistant"
         intro="Claude and other MCP clients can read your projects through OpenScale’s MCP server, as you: only what your roles allow, never a change. Create a token above, then add the server."
       />
@@ -307,7 +308,7 @@ function AssistantPanel({ token }: { token: string }) {
 function CopyBlock({ label, text }: { label: string; text: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+      <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
         {label}
       </span>
       <div className="os-well flex items-start gap-2 rounded-lg p-3">

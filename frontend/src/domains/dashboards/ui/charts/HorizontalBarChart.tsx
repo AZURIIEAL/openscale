@@ -47,7 +47,7 @@ export function HorizontalBarChart({ points, color = 'accent', valueFormatter }:
         <div
           key={i}
           className="flex items-center gap-2.5 rounded-md px-1.5 py-0.5 transition-colors"
-          style={{ background: hoverIndex === i ? 'var(--shadow-lo-soft)' : 'transparent', cursor: 'default' }}
+          style={{ background: hoverIndex === i ? 'var(--surface-hover)' : 'transparent', cursor: 'default' }}
           onMouseEnter={() => setHoverIndex(i)}
           onMouseLeave={() => setHoverIndex((current) => (current === i ? null : current))}
         >
@@ -57,7 +57,7 @@ export function HorizontalBarChart({ points, color = 'accent', valueFormatter }:
           >
             {p.label}
           </span>
-          <div className="relative h-4 flex-1 overflow-hidden rounded" style={{ background: 'var(--shadow-lo)' }}>
+          <div className="relative h-4 flex-1 overflow-hidden rounded" style={{ background: 'var(--track)' }}>
             <BarMark
               variant={chartStyle}
               colorVar={colorVar}

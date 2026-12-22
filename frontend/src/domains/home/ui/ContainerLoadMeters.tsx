@@ -17,7 +17,7 @@ function shortLabel(label: string): string {
 }
 
 const box: CSSProperties = { background: 'var(--surface-sunken)', borderRadius: 16, padding: 16 };
-const trackBg = 'var(--ink-100)';
+const trackBg = 'var(--track)';
 /** `trackBg` reads fine as a continuous bar's backdrop, but discrete marks
  * (tick pips, the ghost ring) need to read as individually visible shapes
  * -- against the sunken card background the two tokens are only 5 units
@@ -85,7 +85,7 @@ function DefaultMeters({ gauges }: MetersProps) {
               {Math.round(g.valuePercent)}%
             </span>
           </div>
-          <div className="mt-3" style={{ position: 'relative', height: 10, borderRadius: 999, overflow: 'hidden', background: trackBg, boxShadow: 'var(--shadow-inset-track)' }}>
+          <div className="mt-3" style={{ position: 'relative', height: 10, borderRadius: 999, overflow: 'hidden', background: trackBg }}>
             <div
               style={{
                 position: 'absolute',

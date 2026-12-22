@@ -4,6 +4,7 @@ import {
   pipelineStepState,
   valuesFromParams,
   deriveRunStatus,
+  runTone,
   formatRunDuration,
   formatRunRows,
   initialParamValues,
@@ -17,6 +18,17 @@ import {
 import type { JobDefinition, JobState, ParamSpec, PipelineRun } from './entities';
 
 const ALL_STATES: JobState[] = ['queued', 'running', 'succeeded', 'partial', 'failed', 'cancelled'];
+
+describe('runTone', () => {
+  it('lights running work, and keeps warning for runs that partly failed', () => {
+    expect(runTone('running')).toBe('live');
+    expect(runTone('queued')).toBe('live');
+    expect(runTone('partial')).toBe('warn');
+    expect(runTone('succeeded')).toBe('good');
+    expect(runTone('failed')).toBe('crit');
+    expect(runTone('cancelled')).toBe('idle');
+  });
+});
 
 describe('deriveRunStatus', () => {
   it('mirrors the Go DisplayStatus mapping', () => {

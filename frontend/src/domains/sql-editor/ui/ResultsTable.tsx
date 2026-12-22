@@ -38,7 +38,7 @@ export function ResultsTable({ result }: { result: QueryResult }) {
             border: 'none',
             cursor: result.rows.length === 0 ? 'default' : 'pointer',
             padding: 0,
-            color: 'var(--accent)',
+            color: 'var(--brand)',
             opacity: result.rows.length === 0 ? 0.5 : 1,
           }}
           onClick={() => downloadCsv(result)}

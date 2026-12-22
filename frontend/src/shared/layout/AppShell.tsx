@@ -1,42 +1,46 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { findNavEntry } from './navigation';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import type { NotificationsMenuProps } from './NotificationsMenu';
 import type { Status } from '@/shared/types/status';
 
 interface AppShellProps {
   servicesUp: number;
   servicesTotal: number;
   systemStatus: Status;
+  notifications: NotificationsMenuProps;
 }
 
 /**
- * Structural shell: sidebar + top bar + routed screen content.
- * Deliberately dumb -- every piece of data it renders is a prop, supplied
- * by the composition root (app/App.tsx). AppShell itself never fetches
- * anything, so it stays trivially testable and has exactly one job: layout.
- * The one bit of local state (mobile nav open/closed) is pure UI, not data,
- * so it stays here rather than being threaded through the container.
+ * Sidebar, top bar and the routed screen. Everything it shows is a prop,
+ * supplied by app/AppShellContainer; its only state is whether the sidebar
+ * drawer is open on narrow screens.
  */
-export function AppShell({ servicesUp, servicesTotal, systemStatus }: AppShellProps) {
+export function AppShell({ servicesUp, servicesTotal, systemStatus, notifications }: AppShellProps) {
   const [navOpen, setNavOpen] = useState(false);
-
+  const subtitle = findNavEntry(useLocation().pathname)?.subtitle;
   return (
-    <div className="min-h-screen" style={{ background: 'var(--canvas)' }}>
-      <div className="flex min-h-screen">
-        <Sidebar
-          servicesUp={servicesUp}
-          servicesTotal={servicesTotal}
-          overallStatus={systemStatus}
-          isOpen={navOpen}
-          onClose={() => setNavOpen(false)}
+    <div className="flex min-h-[calc(100dvh/var(--ui-scale))]">
+      <a href="#main" className="os-run-btn fixed left-3 top-3 z-[60] -translate-y-20 focus:translate-y-0">
+        Skip to content
+      </a>
+      <Sidebar servicesUp={servicesUp} servicesTotal={servicesTotal} overallStatus={systemStatus} isOpen={navOpen} onClose={() => setNavOpen(false)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar
+          systemStatus={systemStatus}
+          systemStatusLabel={`${servicesUp} of ${servicesTotal} services healthy`}
+          notifications={notifications}
+          navOpen={navOpen}
+          onOpenMenu={() => setNavOpen(true)}
         />
-        <main className="min-w-0 flex-1 px-4 pb-8 pt-4 sm:px-[28px] sm:pb-[40px] sm:pt-[22px]">
-          <TopBar
-            systemStatus={systemStatus}
-            systemStatusLabel={`${servicesUp} of ${servicesTotal} services healthy`}
-            onOpenMenu={() => setNavOpen(true)}
-          />
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-10 pt-5 outline-none sm:px-7 sm:pt-6">
+          {subtitle && (
+            <p className="m-0 mb-4" style={{ color: 'var(--text-muted)' }}>
+              {subtitle}
+            </p>
+          )}
           <Outlet />
         </main>
       </div>

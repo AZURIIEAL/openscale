@@ -2,8 +2,7 @@ import { ActionButton } from '@/domains/datasets/ui/ActionButton';
 import type { PipelineParameter } from '../domain/entities';
 import { parameterErrors } from '../domain/graph';
 
-const inputClass = 'os-well rounded-lg px-2.5 py-1.5 text-[12.5px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
+const inputClass = 'os-field os-field-sm';
 
 interface ParametersEditorProps {
   parameters: PipelineParameter[];
@@ -18,7 +17,7 @@ export function ParametersEditor({ parameters, onChange }: ParametersEditorProps
   return (
     <section className="flex flex-col gap-2" aria-label="Parameters">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="os-font-mono text-[10.5px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+        <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
           Parameters
         </span>
         <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
@@ -38,7 +37,7 @@ export function ParametersEditor({ parameters, onChange }: ParametersEditorProps
         <div key={i} className="flex flex-wrap items-center gap-2">
           <input
             className={`${inputClass} os-font-mono`}
-            style={{ ...inputStyle, width: '11rem' }}
+            style={{ width: '11rem' }}
             aria-label={`Parameter ${i + 1} name`}
             placeholder="name"
             autoCapitalize="off"
@@ -48,7 +47,7 @@ export function ParametersEditor({ parameters, onChange }: ParametersEditorProps
           />
           <input
             className={`${inputClass} os-font-mono`}
-            style={{ ...inputStyle, width: '11rem' }}
+            style={{ width: '11rem' }}
             aria-label={`Parameter ${i + 1} default`}
             placeholder="default"
             spellCheck={false}
@@ -57,7 +56,7 @@ export function ParametersEditor({ parameters, onChange }: ParametersEditorProps
           />
           <input
             className={inputClass}
-            style={{ ...inputStyle, flex: 1, minWidth: '12rem' }}
+            style={{ flex: 1, minWidth: '12rem' }}
             aria-label={`Parameter ${i + 1} description`}
             placeholder="What it's for (optional)"
             value={p.description ?? ''}

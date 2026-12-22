@@ -9,6 +9,7 @@ export { Toggle } from './Toggle';
 export { SegmentedToggle } from './SegmentedToggle';
 export { IconButton } from './IconButton';
 export { RunButton } from './RunButton';
+export { Button } from './Button';
 export { ProgressMeter } from './ProgressMeter';
 export { DeltaChip } from './DeltaChip';
 export { StatCard } from './StatCard';

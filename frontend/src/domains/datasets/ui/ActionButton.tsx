@@ -25,8 +25,7 @@ export function ActionButton({
       disabled={disabled}
       title={title}
       aria-label={label}
-      className="os-well rounded-lg px-3 py-1.5 text-[12.5px]"
-      style={{ border: 'none', cursor: disabled ? 'default' : 'pointer', color: danger ? 'var(--danger)' : 'var(--text-body)', opacity: disabled ? 0.6 : 1 }}
+      className={`os-btn os-btn-sm ${danger ? 'os-btn-danger' : ''}`}
     >
       {children}
     </button>

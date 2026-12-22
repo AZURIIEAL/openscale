@@ -1,15 +1,15 @@
 import { Check } from 'lucide-react';
 import { ACCENT_PRESETS } from '@/app/accent-presets';
+import { useThemeStore } from '@/app/theme-store';
 
 interface ThemeColorPickerProps {
   accentId: string;
   onSelect: (id: string) => void;
 }
 
-/** Grid of the twelve accent presets -- Ember at four depths, plus eight
- * hues at two depths each. Unlike interface style, an accent's swatch color
- * is the same regardless of the current theme (see accent-presets.ts). */
+/** The accents, each shown in the value it has in the current theme. */
 export function ThemeColorPicker({ accentId, onSelect }: ThemeColorPickerProps) {
+  const theme = useThemeStore((s) => s.themeOverride);
   return (
     <div className="flex flex-wrap gap-2.5">
       {ACCENT_PRESETS.map((preset) => {
@@ -22,14 +22,13 @@ export function ThemeColorPicker({ accentId, onSelect }: ThemeColorPickerProps) 
             aria-label={`Use ${preset.name} accent`}
             aria-pressed={selected}
             onClick={() => onSelect(preset.id)}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-full cursor-pointer"
             style={{
-              background: preset.swatch,
-              border: selected ? '2px solid var(--text-heading)' : '1px solid var(--border-default)',
-              boxShadow: selected ? '0 0 0 3px var(--ring-tint)' : 'none',
+              background: preset[theme],
+              boxShadow: selected ? '0 0 0 2px var(--surface-card), 0 0 0 4px var(--text-heading)' : 'none',
             }}
           >
-            {selected && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+            {selected && <Check size={14} color="var(--text-on-brand)" strokeWidth={3} />}
           </button>
         );
       })}

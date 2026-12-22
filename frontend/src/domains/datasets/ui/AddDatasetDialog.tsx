@@ -9,9 +9,8 @@ import type { DatasetLayer } from '../domain/entities';
 
 type Mode = 'upload' | 'url';
 
-const inputClass = 'os-well rounded-lg px-3 py-2 text-[13px] w-full';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
-const labelClass = 'os-font-mono text-[10.5px] uppercase tracking-[0.06em]';
+const inputClass = 'os-field w-full';
+const labelClass = 'os-label';
 
 interface AddDatasetDialogProps {
   onClose: () => void;
@@ -66,7 +65,7 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.45)' }} role="dialog" aria-modal="true" aria-label="Add data">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} role="dialog" aria-modal="true" aria-label="Add data">
       <Panel className="flex w-full max-w-lg flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -113,7 +112,6 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
               </span>
               <input
                 className={`${inputClass} os-font-mono`}
-                style={inputStyle}
                 type="url"
                 placeholder="https://example.com/export.csv"
                 value={url}
@@ -135,7 +133,6 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
               </span>
               <input
                 className={`${inputClass} os-font-mono`}
-                style={inputStyle}
                 value={effectiveName}
                 onChange={(e) => {
                   setNameTouched(true);
@@ -154,7 +151,7 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
               <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
                 Layer
               </span>
-              <select className={`${inputClass} os-font-mono`} style={inputStyle} value={layer} onChange={(e) => setLayer(e.target.value as DatasetLayer)} disabled={pending}>
+              <select className={`${inputClass} os-font-mono`} value={layer} onChange={(e) => setLayer(e.target.value as DatasetLayer)} disabled={pending}>
                 <option value="bronze">bronze</option>
                 <option value="silver">silver</option>
                 <option value="gold">gold</option>

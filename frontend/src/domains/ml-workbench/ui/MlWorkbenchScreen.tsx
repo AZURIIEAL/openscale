@@ -17,7 +17,7 @@ import { mlRunsKey, useMlRuns } from '../application/useMlRuns';
 import type { MlRun } from '../domain/entities';
 import { bestRun, defaultMetric, featureList, formatMetric, higherIsBetter, metricKeys, metricLabel, runDuration, runTitle } from '../domain/rules';
 
-const headingClass = 'os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]';
+const headingClass = 'os-heading m-0';
 const STATUS_TONE: Record<string, 'success' | 'danger' | 'info' | 'neutral'> = {
   FINISHED: 'success',
   FAILED: 'danger',
@@ -128,7 +128,6 @@ export function MlWorkbenchScreen() {
               label={metric ? `Best ${metricLabel(metric)}` : 'Best run'}
               value={best && metric ? formatMetric(best.metrics[metric]) : '—'}
               icon={Trophy}
-              tone="brand"
             />
             <StatCard label="Last trained" value={list[0].startedAt ? shortDate(list[0].startedAt) : '—'} icon={Clock} />
           </div>
@@ -136,7 +135,7 @@ export function MlWorkbenchScreen() {
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Panel className="flex min-w-0 flex-col gap-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+                <h3 className={headingClass}>
                   Runs
                 </h3>
                 {keys.length > 1 && metric && (
@@ -215,7 +214,7 @@ function RunList({
               </div>
               {metric && (
                 <div className="flex w-40 flex-shrink-0 items-center gap-2">
-                  <div className="relative h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--shadow-lo, var(--surface-sunken))' }}>
+                  <div className="relative h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--track)' }}>
                     {value !== undefined && (
                       <div
                         className="absolute inset-y-0 left-0 rounded-full"
@@ -265,7 +264,7 @@ function RunDetail({ run, isBest }: { run: MlRun; isBest: boolean }) {
       <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }}>
         {metricKeys([run]).map((k) => (
           <Well key={k} className="flex flex-col gap-1 px-3 py-2.5">
-            <span className="os-font-mono text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+            <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
               {metricLabel(k)}
             </span>
             <span className="os-tabular-nums text-xl font-bold" style={{ color: 'var(--text-heading)' }}>
@@ -290,7 +289,7 @@ function RunDetail({ run, isBest }: { run: MlRun; isBest: boolean }) {
 
       {features.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+          <h4 className={headingClass}>
             Features
           </h4>
           <div className="flex flex-wrap gap-1.5">

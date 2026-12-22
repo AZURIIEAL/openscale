@@ -1,697 +1,156 @@
 /*
- * Canonical design tokens for the OpenScale UI.
+ * Design tokens for the OpenScale UI: "Blue hour". Everything rests in deep
+ * blue-grey layers one step apart, and warm light marks the main action and
+ * what is running. Dark is the default; `data-theme='light'` is the same
+ * system by day. See DESIGN.md.
  *
- * Source of truth: the "OpenScale redesign" Claude Design mockup (traced
- * from docs/screenshot-home.png). Flat is the implicit default look --
- * the base :root block below *is* Flat's token set, unmodified, exactly
- * like the mockup's own `STYLES.Flat = {}`. Every other interface style
- * (including the app's original Neumorphic look) is an explicit
- * `:root[data-mode='...']` override block further down this file.
- *
- * Do not fork these values into component files -- everything below reads
- * from these custom properties so the whole app re-themes from one place.
+ * Every color on screen reads from here. Do not fork these values into
+ * component files.
  */
-
 :root {
-  /* ---- Base ramps ---- */
-  --ember-50: #fef2ec;
-  --ember-100: #fde2d6;
-  --ember-200: #fac2ac;
-  --ember-300: #f79c7c;
-  --ember-400: #f4784f;
-  --ember-500: #ef5e2c;
-  --ember-600: #d64c1e;
-  --ember-700: #af3c16;
+  /* The person's accent, one value per theme (app/accent-presets.ts sets
+     both on <html>); hover, pressed and tint are derived. */
+  --accent-dark: #ffc27a;
+  --accent-light: #96500c;
 
-  --ink-950: #111111;
-  --ink-900: #1c1c1c;
-  --ink-800: #262626;
-  --ink-700: #3d3d3d;
-  --ink-600: #6b6b6b;
-  --ink-500: #8a8a8a;
-  --ink-400: #ababab;
-  --ink-300: #d4d4d4;
-  --ink-200: #e7e7e7;
-  --ink-100: #f2f2f2;
-  --ink-50: #f8f8f8;
-  --white: #ffffff;
+  --brand: var(--accent-dark);
+  --brand-hover: color-mix(in oklab, var(--brand) 86%, white);
+  --brand-press: color-mix(in oklab, var(--brand) 88%, black);
+  --brand-tint: color-mix(in oklab, var(--brand) 16%, var(--surface-card));
+  --text-on-brand: #141b27;
 
-  --green-500: #17a34a;
-  --green-100: #e7f6ec;
-  --red-500: #e5484d;
-  --red-100: #fdecec;
-  --amber-500: #e0a400;
-  --amber-100: #fbf2da;
-  --blue-500: #2e6be6;
-  --blue-100: #e8eefc;
+  /* Work in progress is always lamp light, whatever the accent. */
+  --live: #ffc27a;
+  --live-tint: color-mix(in oklab, var(--live) 16%, var(--surface-card));
 
-  /* ---- Semantic aliases ---- */
-  --brand: var(--ember-500);
-  --brand-hover: var(--ember-600);
-  --brand-press: var(--ember-700);
-  --brand-tint: var(--ember-50);
-  --brand-on: var(--white);
+  /* ---- Surfaces, darkest (furthest) to lightest (nearest) ---- */
+  --surface-rail: #151d2a;
+  --canvas: #1b2534;
+  --surface-sunken: #1c283a;
+  --surface-card: #223044;
+  --surface-pop: #2a3950;
+  --surface-hover: #2b3b53;
+  --surface-selected: #2f415c;
+  --scrim: rgb(8 13 21 / 0.62);
 
-  --canvas: #efefef; /* the desk behind the app shell */
-  --surface-shell: #f5f5f5; /* the rounded app shell */
-  --surface-card: var(--white); /* primary card */
-  --surface-sunken: #f7f7f7; /* card-in-card, table head, input, well */
-  --surface-inverse: var(--ink-900);
-  --surface-hover: var(--ink-50);
+  /* ---- Text ---- */
+  --text-heading: #f3f6fa;
+  --text-body: #c9d3e1;
+  --text-muted: #afbccf;
+  --text-subtle: #a5b3c7;
+  --text-link: var(--brand);
+  --text-link-hover: var(--brand-hover);
 
-  --text-heading: var(--ink-950);
-  --text-body: var(--ink-900);
-  --text-muted: var(--ink-600);
-  --text-subtle: var(--ink-500);
-  --text-on-inverse: var(--white);
-  --text-on-brand: var(--white);
-  --text-link: var(--ember-600);
-  --text-link-hover: var(--ember-700);
+  /* ---- Lines ---- */
+  --border-subtle: #32425a;
+  --border-default: #3f516d;
+  --border-strong: #5b7192;
+  --border-field: #7189a8; /* edges of anything you type in or pick from */
 
-  --border-subtle: #efefef;
-  --border-default: #e7e7e7;
-  --border-strong: var(--ink-300);
-  --border-focus: var(--ink-900);
+  /* ---- State ---- */
+  --success: #7cc5a4;
+  --success-tint: color-mix(in oklab, var(--success) 16%, var(--surface-card));
+  --danger: #ff9a89;
+  --danger-tint: color-mix(in oklab, var(--danger) 16%, var(--surface-card));
+  --warning: #ecd06f;
+  --warning-tint: color-mix(in oklab, var(--warning) 16%, var(--surface-card));
+  --info: #94c0f5;
+  --info-tint: color-mix(in oklab, var(--info) 16%, var(--surface-card));
 
-  --success: var(--green-500);
-  --success-tint: var(--green-100);
-  --danger: var(--red-500);
-  --danger-tint: var(--red-100);
-  --warning: var(--amber-500);
-  --warning-tint: var(--amber-100);
-  --info: var(--blue-500);
-  --info-tint: var(--blue-100);
+  /* ---- Charts ---- */
+  --chart-primary: var(--brand);
+  --chart-secondary: #7f97b8;
+  --chart-grid: #3a4c67;
+  --track: #35465f; /* the unfilled part of a meter */
 
-  --chart-primary: var(--ember-500);
-  --chart-secondary: var(--ink-900);
-  --chart-grid: #e7e7e7;
-
-  /* ---- Typography ---- */
-  --font-core: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* ---- Type ---- */
+  --font-core: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: var(--font-core);
 
-  --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-extrabold: 800;
 
-  --text-display: 56px;
-  --lh-display: 1.04;
-  --ls-display: -0.03em;
-  --text-h1: 40px;
-  --lh-h1: 1.08;
-  --ls-h1: -0.025em;
-  --text-h2: 28px;
-  --lh-h2: 1.15;
-  --ls-h2: -0.02em;
-  --text-h3: 22px;
-  --lh-h3: 1.25;
-  --ls-h3: -0.015em;
-  --text-title: 18px;
-  --lh-title: 1.35;
-  --ls-title: -0.01em;
-  --text-body-size: 16px;
-  --lh-body: 1.5;
-  --ls-body: 0em;
-  --text-body-sm: 14px;
-  --lh-body-sm: 1.45;
-  --ls-body-sm: 0em;
-  --text-caption: 13px;
-  --lh-caption: 1.4;
-  --ls-caption: 0em;
-  --text-micro: 11px;
-  --lh-micro: 1.3;
-  --ls-micro: 0.02em;
+  --text-page: 27px;
+  --text-section: 16px;
+  --text-control: 14px;
+  --text-small: 13px;
 
-  --numeric-tabular:
-    'tnum' 1,
-    'lnum' 1;
-
-  /* ---- Spacing & layout ---- */
-  --space-0: 0px;
-  --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 6px;
-  --space-4: 8px;
-  --space-5: 10px;
-  --space-6: 12px;
-  --space-7: 16px;
-  --space-8: 20px;
-  --space-9: 24px;
-  --space-10: 32px;
-  --space-11: 40px;
-  --space-12: 48px;
-  --space-13: 64px;
-
-  --gutter-card: 24px;
+  /* ---- Space & shape ---- */
+  --gutter-card: 20px;
   --gutter-card-sm: 16px;
-  --gap-grid: 20px;
-  --shell-pad: 32px;
-  --rail-width: 64px;
-  --topbar-height: 64px;
-  --container-max: 1440px;
+  --rail-width: 224px;
+  --topbar-height: 60px;
 
-  /* ---- Radius ---- */
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-shell: 32px;
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
 
-  /* ---- Shadow ---- */
-  --shadow-none: none;
-  --shadow-hairline: 0 0 0 1px var(--border-subtle);
-  --shadow-card: 0 1px 2px rgba(17, 17, 17, 0.04);
-  --shadow-raised: 0 8px 24px -10px rgba(17, 17, 17, 0.12);
-  --shadow-pop: 0 16px 40px -12px rgba(17, 17, 17, 0.18);
-  --shadow-shell: 0 24px 64px -24px rgba(17, 17, 17, 0.16);
-  --shadow-inset-track: inset 0 0 0 1px rgba(17, 17, 17, 0.04);
-  --ring-focus: 0 0 0 3px rgba(239, 94, 44, 0.28);
-  --ring-focus-ink: 0 0 0 3px rgba(17, 17, 17, 0.12);
-  --ring-tint: rgba(17, 17, 17, 0.12);
+  /* ---- Depth: only what floats casts a shadow ---- */
+  --shadow-card: none;
+  --shadow-pop: 0 18px 44px -14px rgb(4 8 14 / 0.75);
+  --ring: color-mix(in srgb, var(--brand) 30%, transparent);
 
   /* ---- Motion ---- */
   --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.6, 0, 0.4, 1);
-  --dur-instant: 80ms;
   --dur-fast: 140ms;
   --dur-base: 200ms;
   --dur-slow: 320ms;
-  --dur-enter: 420ms;
-  --press-scale: 0.985;
 
-  /* ---- Legacy raw shadow colors ----
-     Only meaningful in Neumorphic (its dual-corner emboss needs a raw
-     light/dark pair, not a single shadow recipe) and as hand-drawn fill
-     colors inside a couple of chart SVGs (track rails, hover states).
-     Everywhere else reads --shadow-card/--border-subtle/--surface-sunken
-     instead. */
-  --shadow-lo: rgba(17, 17, 17, 0.12);
-  --shadow-hi: rgba(255, 255, 255, 0.75);
-  --shadow-lo-soft: rgba(17, 17, 17, 0.07);
-  --shadow-hi-soft: rgba(255, 255, 255, 0.5);
-
-  color-scheme: light;
-
-  /* Depth/scale controls (Connections screen) -- unitless multipliers, not
-     color-dependent, so declared once here rather than duplicated across
-     the light/dark blocks below. --shadow-scale multiplies every scalable
-     shadow/glow/blur size below -- Neumorphic's emboss, Elevated/Paper's
-     drop shadow, Brutalist's offset, Clay's puff, Terminal/Aurora's glow,
-     Skeuomorphic's bevel, Glass's blur. Flat, Outlined, and High contrast
-     have no shadow at all, so it has no effect there (ConnectionsScreen
-     hides the slider for those three). --ui-scale drives #root's zoom in
-     index.css. */
-  --shadow-scale: 1;
+  /* Text-size setting; drives #root's zoom in index.css. */
   --ui-scale: 1;
-}
-
-/* No @media (prefers-color-scheme: dark) fallback here on purpose -- the
-   app defaults to light regardless of OS preference (see theme-store.ts).
-   Dark only applies once JS sets data-theme='dark', either from an explicit
-   toggle or a persisted choice restored from sessionStorage. */
-:root[data-theme='dark'] {
-  --canvas: #0e0e0e;
-  --surface-shell: #171717;
-  --surface-card: #242424;
-  --surface-sunken: #1c1c1c;
-  --surface-hover: #303030;
-  --surface-inverse: var(--brand);
-
-  --text-heading: #fafafa;
-  --text-body: #ededed;
-  --text-muted: var(--ink-400);
-  --text-subtle: var(--ink-500);
-  --text-on-inverse: #ffffff;
-
-  --ink-100: #333333;
-  --chart-secondary: #d0d0d0;
-
-  --border-subtle: #363636;
-  --border-default: #454545;
-  --border-strong: #565656;
-  --border-focus: #565656;
-
-  --success: #7be495;
-  --success-tint: rgba(123, 228, 149, 0.18);
-  --danger: #ff9b90;
-  --danger-tint: rgba(255, 155, 144, 0.18);
-  --warning: #f5c46b;
-  --warning-tint: rgba(245, 196, 107, 0.18);
-
-  --chart-grid: #303030;
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 22px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-raised: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
-  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.7);
-  --shadow-shell: 0 24px 64px -24px rgba(0, 0, 0, 0.6);
-  --ring-focus-ink: 0 0 0 3px rgba(255, 255, 255, 0.14);
-  --ring-tint: rgba(255, 255, 255, 0.18);
-
-  --shadow-lo: rgba(0, 0, 0, 0.55);
-  --shadow-hi: rgba(255, 255, 255, 0.05);
-  --shadow-lo-soft: rgba(0, 0, 0, 0.4);
-  --shadow-hi-soft: rgba(255, 255, 255, 0.03);
 
   color-scheme: dark;
 }
+
+/* The same building by day. No prefers-color-scheme rule on purpose: the
+   app is dark unless the person chooses otherwise. */
 :root[data-theme='light'] {
+  --brand: var(--accent-light);
+  --brand-hover: color-mix(in oklab, var(--brand) 88%, black);
+  --brand-press: color-mix(in oklab, var(--brand) 78%, black);
+  --brand-tint: color-mix(in oklab, var(--brand) 10%, white);
+  --text-on-brand: #ffffff;
+
+  --live: #8a5200;
+  --live-tint: #ffe3b8;
+
+  --surface-rail: #d5dfeb;
+  --canvas: #e8eef5;
+  --surface-sunken: #f0f4f9;
+  --surface-card: #ffffff;
+  --surface-pop: #ffffff;
+  --surface-hover: #e2eaf3;
+  --surface-selected: #ffffff;
+  --scrim: rgb(20 32 47 / 0.45);
+
+  --text-heading: #14202f;
+  --text-body: #2b3a4d;
+  --text-muted: #485a71;
+  --text-subtle: #4f6279;
+
+  --border-subtle: #d3deea;
+  --border-default: #bccadb;
+  --border-strong: #8ea3bd;
+  --border-field: #7288a1;
+
+  --success: #1b6f49;
+  --success-tint: #dcf0e6;
+  --danger: #b03020;
+  --danger-tint: #fbe3df;
+  --warning: #735300;
+  --warning-tint: #f8edc8;
+  --info: #1f5fae;
+  --info-tint: #e0ebfa;
+
+  --chart-secondary: #6d86a6;
+  --chart-grid: #d3deea;
+  --track: #d6e0eb;
+
+  --shadow-card: 0 1px 2px rgb(20 32 47 / 0.06);
+  --shadow-pop: 0 18px 44px -14px rgb(20 32 47 / 0.32);
+
   color-scheme: light;
-}
-
-/* ---------- interface-style modes (see VisualModeSelector) ----------
-   `flat` needs no override block -- it's exactly the base :root above,
-   unmodified, so it's the implicit default when data-mode matches none of
-   the blocks below (also the fallback if data-mode is ever unset). Every
-   other mode overrides the same primitive classes here. Kept unlayered
-   (unlike primitives.css's `@layer components`) so it always wins the
-   cascade regardless of selector order -- see primitives.css's top-of-file
-   note. Blocks appear in the same order as the mockup's STYLES object;
-   a `[data-theme='dark'][data-mode='X']` companion follows immediately
-   after any mode whose dark look isn't just "the same recipe against
-   dark's swapped surface tokens" -- ported from the mockup's DARK_STYLES.
-
-   Component mapping: this app doesn't have 1:1 equivalents of the
-   mockup's Card/StatCard/Badge/DataTable component boundaries, so each
-   mode's overrides are expressed against the existing `.os-*` primitive
-   classes instead -- .os-panel/.os-panel-sm (Card/StatCard), .os-well
-   (sunken groove -- table containers, log panels, list rows), .os-icon-btn
-   (IconButton), .os-run-btn (Button variant="brand"), .os-toggle (the
-   Appearance card's switches), .os-nav-item/.os-selectable/.os-lineage-node
-   (active-state rows), .os-status-pill (Badge). */
-
-/* Neumorphic -- the app's original soft-embossed dual-shadow look. No
-   longer the default; opt-in like every other mode. --shadow-scale
-   multiplies the emboss offset/blur, same as it always did. */
-:root[data-mode='neumorphic'] .os-panel,
-:root[data-mode='neumorphic'] .os-panel-sm,
-:root[data-mode='neumorphic'] .os-icon-btn {
-  background: var(--canvas);
-  border: none;
-  border-radius: 18px;
-  box-shadow:
-    calc(8px * var(--shadow-scale)) calc(8px * var(--shadow-scale)) calc(16px * var(--shadow-scale)) var(--shadow-lo),
-    calc(-8px * var(--shadow-scale)) calc(-8px * var(--shadow-scale)) calc(16px * var(--shadow-scale)) var(--shadow-hi) !important;
-}
-:root[data-mode='neumorphic'] .os-well,
-:root[data-mode='neumorphic'] .os-toggle {
-  background: var(--canvas);
-  border: none;
-  border-radius: 12px;
-  box-shadow:
-    inset calc(4px * var(--shadow-scale)) calc(4px * var(--shadow-scale)) calc(9px * var(--shadow-scale)) var(--shadow-lo),
-    inset calc(-4px * var(--shadow-scale)) calc(-4px * var(--shadow-scale)) calc(9px * var(--shadow-scale)) var(--shadow-hi) !important;
-}
-:root[data-mode='neumorphic'] .os-toggle[aria-checked='true'] {
-  background: var(--brand);
-}
-:root[data-mode='neumorphic'] .os-toggle .os-toggle-knob {
-  background: var(--canvas);
-  box-shadow:
-    calc(2px * var(--shadow-scale)) calc(2px * var(--shadow-scale)) calc(5px * var(--shadow-scale)) var(--shadow-lo),
-    calc(-2px * var(--shadow-scale)) calc(-2px * var(--shadow-scale)) calc(5px * var(--shadow-scale)) var(--shadow-hi) !important;
-}
-:root[data-mode='neumorphic'] .os-toggle[aria-checked='true'] .os-toggle-knob {
-  background: var(--text-on-brand);
-}
-:root[data-mode='neumorphic'] .os-run-btn {
-  background: var(--brand);
-  border: none;
-  box-shadow:
-    calc(4px * var(--shadow-scale)) calc(4px * var(--shadow-scale)) calc(10px * var(--shadow-scale)) var(--shadow-lo),
-    calc(-2px * var(--shadow-scale)) calc(-2px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) var(--shadow-hi-soft) !important;
-}
-:root[data-mode='neumorphic'] .os-nav-item[aria-current='page'],
-:root[data-mode='neumorphic'] .os-selectable[aria-selected='true'],
-:root[data-mode='neumorphic'] .os-lineage-node.active {
-  box-shadow:
-    inset calc(3px * var(--shadow-scale)) calc(3px * var(--shadow-scale)) calc(7px * var(--shadow-scale)) var(--shadow-lo),
-    inset calc(-3px * var(--shadow-scale)) calc(-3px * var(--shadow-scale)) calc(7px * var(--shadow-scale)) var(--shadow-hi) !important;
-  background: transparent;
-}
-
-/* Elevated -- solid surface, no border, a real (non-inset) drop shadow for
-   hierarchy instead of an emboss. --shadow-scale multiplies the offset/blur. */
-:root[data-mode='elevated'] .os-panel,
-:root[data-mode='elevated'] .os-panel-sm,
-:root[data-mode='elevated'] .os-icon-btn {
-  border: none;
-  box-shadow: 0 calc(16px * var(--shadow-scale)) calc(40px * var(--shadow-scale)) -12px rgba(17, 17, 17, 0.18) !important;
-}
-:root[data-theme='dark'][data-mode='elevated'] .os-panel,
-:root[data-theme='dark'][data-mode='elevated'] .os-panel-sm,
-:root[data-theme='dark'][data-mode='elevated'] .os-icon-btn {
-  box-shadow: 0 calc(18px * var(--shadow-scale)) calc(40px * var(--shadow-scale)) -14px rgba(0, 0, 0, 0.72) !important;
-}
-:root[data-mode='elevated'] .os-run-btn {
-  border: none;
-  box-shadow: 0 calc(10px * var(--shadow-scale)) calc(24px * var(--shadow-scale)) -10px rgba(17, 17, 17, 0.3) !important;
-}
-
-/* Glass -- translucent, blurred surfaces over the page background.
-   --shadow-scale multiplies the backdrop-blur radius. */
-:root[data-mode='glass'] .os-panel,
-:root[data-mode='glass'] .os-panel-sm,
-:root[data-mode='glass'] .os-icon-btn,
-:root[data-mode='glass'] .os-run-btn {
-  background: rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: var(--shadow-raised) !important;
-  backdrop-filter: blur(calc(16px * var(--shadow-scale))) saturate(160%);
-  -webkit-backdrop-filter: blur(calc(16px * var(--shadow-scale))) saturate(160%);
-}
-:root[data-mode='glass'] .os-run-btn {
-  background: var(--brand) !important;
-  border: 1px solid var(--brand) !important;
-}
-:root[data-mode='glass'] .os-well,
-:root[data-mode='glass'] .os-toggle {
-  background: rgba(255, 255, 255, 0.42) !important;
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-}
-:root[data-theme='dark'][data-mode='glass'] .os-panel,
-:root[data-theme='dark'][data-mode='glass'] .os-panel-sm,
-:root[data-theme='dark'][data-mode='glass'] .os-icon-btn {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 calc(16px * var(--shadow-scale)) calc(40px * var(--shadow-scale)) -12px rgba(0, 0, 0, 0.6) !important;
-}
-:root[data-theme='dark'][data-mode='glass'] .os-well,
-:root[data-theme='dark'][data-mode='glass'] .os-toggle {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-}
-
-/* Outlined -- no fill beyond the shell, just a bolder line. No shadow of
-   any kind, so the depth slider is hidden. */
-:root[data-mode='outlined'] .os-panel,
-:root[data-mode='outlined'] .os-panel-sm,
-:root[data-mode='outlined'] .os-well,
-:root[data-mode='outlined'] .os-icon-btn,
-:root[data-mode='outlined'] .os-toggle,
-:root[data-mode='outlined'] .os-run-btn {
-  border-color: var(--border-strong) !important;
-  border-width: 1.5px !important;
-  box-shadow: none !important;
-}
-:root[data-mode='outlined'] .os-run-btn {
-  background: transparent !important;
-  color: var(--brand) !important;
-  border-color: var(--brand) !important;
-}
-:root[data-mode='outlined'] .os-nav-item[aria-current='page'],
-:root[data-mode='outlined'] .os-selectable[aria-selected='true'],
-:root[data-mode='outlined'] .os-lineage-node.active {
-  background: transparent !important;
-  border: 1px solid var(--brand) !important;
-}
-
-/* Brutalist -- thick ink borders + a hard, unblurred offset shadow.
-   --shadow-scale multiplies the offset distance. */
-:root[data-mode='brutalist'] .os-panel,
-:root[data-mode='brutalist'] .os-panel-sm,
-:root[data-mode='brutalist'] .os-icon-btn,
-:root[data-mode='brutalist'] .os-run-btn {
-  border-radius: 0 !important;
-  border: 2.5px solid var(--ink-900) !important;
-  box-shadow: calc(5px * var(--shadow-scale)) calc(5px * var(--shadow-scale)) 0 var(--ink-900) !important;
-}
-:root[data-theme='dark'][data-mode='brutalist'] .os-panel,
-:root[data-theme='dark'][data-mode='brutalist'] .os-panel-sm,
-:root[data-theme='dark'][data-mode='brutalist'] .os-icon-btn,
-:root[data-theme='dark'][data-mode='brutalist'] .os-run-btn {
-  border-color: #f2f2f2 !important;
-  box-shadow: calc(5px * var(--shadow-scale)) calc(5px * var(--shadow-scale)) 0 #f2f2f2 !important;
-}
-:root[data-mode='brutalist'] .os-well,
-:root[data-mode='brutalist'] .os-toggle {
-  border-radius: 0 !important;
-  border: 2px solid var(--ink-900) !important;
-  box-shadow: none !important;
-}
-:root[data-theme='dark'][data-mode='brutalist'] .os-well,
-:root[data-theme='dark'][data-mode='brutalist'] .os-toggle {
-  border-color: #f2f2f2 !important;
-}
-:root[data-mode='brutalist'] .os-nav-item[aria-current='page'],
-:root[data-mode='brutalist'] .os-selectable[aria-selected='true'],
-:root[data-mode='brutalist'] .os-lineage-node.active {
-  box-shadow: none !important;
-  background: var(--brand) !important;
-  color: var(--text-on-brand) !important;
-}
-
-/* Clay (claymorphism) -- puffy soft-shadow surfaces: a monochrome outer
-   puff plus an inset highlight/shade. Larger radius and no border are what
-   separate this from Neumorphic's tight-radius, bordered-canvas emboss.
-   --shadow-scale multiplies every shadow layer's offset/blur. */
-:root[data-mode='clay'] .os-panel,
-:root[data-mode='clay'] .os-panel-sm {
-  border: none !important;
-  border-radius: 28px !important;
-  box-shadow:
-    inset 0 calc(-6px * var(--shadow-scale)) calc(12px * var(--shadow-scale)) rgba(17, 17, 17, 0.06),
-    0 calc(10px * var(--shadow-scale)) calc(20px * var(--shadow-scale)) -8px rgba(17, 17, 17, 0.14) !important;
-}
-:root[data-mode='clay'] .os-icon-btn,
-:root[data-mode='clay'] .os-run-btn {
-  border: none !important;
-  border-radius: 20px !important;
-  box-shadow:
-    inset 0 calc(-4px * var(--shadow-scale)) calc(8px * var(--shadow-scale)) rgba(17, 17, 17, 0.08),
-    0 calc(6px * var(--shadow-scale)) calc(14px * var(--shadow-scale)) -6px rgba(17, 17, 17, 0.2) !important;
-}
-:root[data-theme='dark'][data-mode='clay'] .os-panel,
-:root[data-theme='dark'][data-mode='clay'] .os-panel-sm {
-  background: #262626 !important;
-  box-shadow:
-    inset 0 calc(-6px * var(--shadow-scale)) calc(12px * var(--shadow-scale)) rgba(0, 0, 0, 0.5),
-    0 calc(10px * var(--shadow-scale)) calc(20px * var(--shadow-scale)) -8px rgba(0, 0, 0, 0.6) !important;
-}
-:root[data-mode='clay'] .os-well,
-:root[data-mode='clay'] .os-toggle {
-  border: none !important;
-  border-radius: 20px !important;
-  box-shadow: inset 0 calc(3px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) rgba(17, 17, 17, 0.08) !important;
-}
-:root[data-mode='clay'] .os-toggle {
-  border-radius: 999px !important;
-}
-:root[data-mode='clay'] .os-nav-item[aria-current='page'],
-:root[data-mode='clay'] .os-selectable[aria-selected='true'],
-:root[data-mode='clay'] .os-lineage-node.active {
-  box-shadow: inset 0 calc(3px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) rgba(17, 17, 17, 0.1) !important;
-  background: var(--surface-hover) !important;
-  border-radius: 14px !important;
-}
-
-/* Terminal -- monospace surfaces on a near-black canvas, always dark
-   regardless of the theme toggle (the mockup's Terminal is a dark skin
-   that can run while "Theme" says light). --shadow-scale multiplies the
-   glow radius. */
-:root[data-mode='terminal'] {
-  --font-core: var(--font-mono);
-  --canvas: #000000;
-  --surface-shell: #0c0c0c;
-  --surface-card: var(--ink-950);
-  --surface-sunken: var(--ink-900);
-  --surface-hover: var(--ink-800);
-  --surface-inverse: var(--brand);
-  --text-heading: #ffffff;
-  --text-body: #ededed;
-  --text-muted: var(--ink-400);
-  --text-subtle: var(--ink-500);
-  --text-on-inverse: #ffffff;
-  --border-subtle: var(--ink-800);
-  --border-default: var(--ink-700);
-  --border-strong: var(--ink-700);
-  --ink-100: #333333;
-  --chart-secondary: #c8c8c8;
-  --chart-grid: var(--ink-800);
-  --success: #7be495;
-  --success-tint: rgba(123, 228, 149, 0.18);
-  --danger: #ff9b90;
-  --danger-tint: rgba(255, 155, 144, 0.18);
-  --warning: #f5c46b;
-  --warning-tint: rgba(245, 196, 107, 0.18);
-  color-scheme: dark;
-}
-:root[data-mode='terminal'] .os-panel,
-:root[data-mode='terminal'] .os-panel-sm,
-:root[data-mode='terminal'] .os-icon-btn {
-  border: 1px solid var(--brand) !important;
-  box-shadow:
-    0 0 0 1px rgba(239, 94, 44, 0.35),
-    0 0 calc(18px * var(--shadow-scale)) rgba(239, 94, 44, 0.35) !important;
-}
-:root[data-mode='terminal'] .os-run-btn {
-  border: 1px solid var(--brand) !important;
-  box-shadow: 0 0 calc(14px * var(--shadow-scale)) rgba(239, 94, 44, 0.5) !important;
-}
-:root[data-mode='terminal'] .os-nav-item[aria-current='page'],
-:root[data-mode='terminal'] .os-selectable[aria-selected='true'],
-:root[data-mode='terminal'] .os-lineage-node.active {
-  box-shadow: none !important;
-  background: rgba(239, 94, 44, 0.14) !important;
-  border-left: 2px solid var(--brand) !important;
-}
-
-/* Aurora -- soft ember gradient wash + a diffuse ambient glow.
-   --shadow-scale multiplies the glow radius. */
-:root[data-mode='aurora'] {
-  --canvas: var(--ember-50);
-  --surface-shell: #fdf6f2;
-  --border-subtle: var(--ember-100);
-}
-:root[data-theme='dark'][data-mode='aurora'] {
-  --canvas: #181110;
-  --surface-shell: #221715;
-  --surface-card: #2a1d19;
-  --surface-sunken: #231816;
-  --surface-hover: #33231e;
-  --border-subtle: rgba(239, 94, 44, 0.24);
-}
-:root[data-mode='aurora'] .os-panel,
-:root[data-mode='aurora'] .os-panel-sm,
-:root[data-mode='aurora'] .os-icon-btn {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, var(--surface-card)), var(--surface-card) 65%) !important;
-  box-shadow: 0 calc(8px * var(--shadow-scale)) calc(28px * var(--shadow-scale)) color-mix(in srgb, var(--brand) 22%, transparent) !important;
-}
-:root[data-mode='aurora'] .os-run-btn {
-  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 70%, white 30%)) !important;
-  border: none !important;
-  box-shadow: 0 calc(6px * var(--shadow-scale)) calc(20px * var(--shadow-scale)) color-mix(in srgb, var(--brand) 35%, transparent) !important;
-}
-:root[data-mode='aurora'] .os-nav-item[aria-current='page'],
-:root[data-mode='aurora'] .os-selectable[aria-selected='true'],
-:root[data-mode='aurora'] .os-lineage-node.active {
-  box-shadow: none !important;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--brand) 20%, transparent),
-    color-mix(in srgb, var(--brand) 6%, transparent)
-  ) !important;
-}
-
-/* Paper -- warm, borderless "stacked sheet" look: a single soft shadow
-   instead of a border or emboss. --shadow-scale multiplies the offset/blur. */
-:root[data-mode='paper'] {
-  --canvas: #edeae3;
-  --surface-shell: #f6f3ec;
-  --surface-card: #fdfcf8;
-  --surface-sunken: #f3f0e8;
-  --border-subtle: #e3ded2;
-}
-:root[data-theme='dark'][data-mode='paper'] {
-  --canvas: #171613;
-  --surface-shell: #201f1a;
-  --surface-card: #27251f;
-  --surface-sunken: #221f19;
-  --surface-hover: #302d25;
-  --border-subtle: #35312a;
-}
-:root[data-mode='paper'] .os-panel,
-:root[data-mode='paper'] .os-panel-sm,
-:root[data-mode='paper'] .os-icon-btn {
-  border: none !important;
-  border-radius: 6px !important;
-  box-shadow: 0 calc(1px * var(--shadow-scale)) calc(2px * var(--shadow-scale)) var(--shadow-lo-soft), 0 calc(10px * var(--shadow-scale)) calc(20px * var(--shadow-scale)) var(--shadow-lo-soft) !important;
-}
-:root[data-mode='paper'] .os-run-btn {
-  border: none !important;
-  border-radius: 6px !important;
-  box-shadow: 0 calc(1px * var(--shadow-scale)) calc(2px * var(--shadow-scale)) var(--shadow-lo-soft), 0 calc(6px * var(--shadow-scale)) calc(14px * var(--shadow-scale)) color-mix(in srgb, var(--brand) 30%, transparent) !important;
-}
-:root[data-mode='paper'] .os-nav-item[aria-current='page'],
-:root[data-mode='paper'] .os-selectable[aria-selected='true'],
-:root[data-mode='paper'] .os-lineage-node.active {
-  box-shadow: none !important;
-  background: color-mix(in srgb, var(--brand) 10%, transparent) !important;
-  border-bottom: 2px solid var(--brand) !important;
-}
-
-/* Skeuomorphic -- beveled, gradient "hardware button" surfaces: an inset
-   top highlight + bottom shade plus an outer drop shadow. --shadow-scale
-   multiplies the outer drop shadow only -- the inset bevel lines stay a
-   crisp 1px, since scaling them would blur the edge rather than deepen it. */
-:root[data-mode='skeuomorphic'] .os-panel,
-:root[data-mode='skeuomorphic'] .os-panel-sm,
-:root[data-mode='skeuomorphic'] .os-icon-btn {
-  background: linear-gradient(180deg, color-mix(in srgb, white 8%, var(--surface-card)), var(--surface-card) 60%, color-mix(in srgb, black 4%, var(--surface-card))) !important;
-  border: 1px solid var(--border-default) !important;
-  border-radius: 12px !important;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 50%, transparent),
-    inset 0 -1px 0 var(--shadow-lo),
-    0 calc(3px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) var(--shadow-lo),
-    0 calc(1px * var(--shadow-scale)) calc(2px * var(--shadow-scale)) var(--shadow-lo-soft) !important;
-}
-:root[data-theme='dark'][data-mode='skeuomorphic'] .os-panel,
-:root[data-theme='dark'][data-mode='skeuomorphic'] .os-panel-sm,
-:root[data-theme='dark'][data-mode='skeuomorphic'] .os-icon-btn {
-  border-color: #3c3c3c !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 calc(3px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) rgba(0, 0, 0, 0.55) !important;
-}
-:root[data-mode='skeuomorphic'] .os-well,
-:root[data-mode='skeuomorphic'] .os-toggle {
-  background: linear-gradient(180deg, color-mix(in srgb, black 5%, var(--surface-sunken)), var(--surface-sunken) 60%) !important;
-  border: 1px solid var(--border-default) !important;
-  box-shadow: inset 0 calc(2px * var(--shadow-scale)) calc(4px * var(--shadow-scale)) var(--shadow-lo) !important;
-}
-:root[data-mode='skeuomorphic'] .os-toggle {
-  border-radius: 999px !important;
-}
-:root[data-mode='skeuomorphic'] .os-toggle[aria-checked='true'] {
-  background: linear-gradient(180deg, color-mix(in srgb, white 15%, var(--brand)), var(--brand)) !important;
-}
-:root[data-mode='skeuomorphic'] .os-run-btn {
-  background: linear-gradient(180deg, color-mix(in srgb, white 15%, var(--brand)), var(--brand)) !important;
-  border: 1px solid color-mix(in srgb, black 10%, var(--brand)) !important;
-  border-radius: 12px !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent), 0 calc(3px * var(--shadow-scale)) calc(6px * var(--shadow-scale)) var(--shadow-lo) !important;
-}
-:root[data-mode='skeuomorphic'] .os-nav-item[aria-current='page'],
-:root[data-mode='skeuomorphic'] .os-selectable[aria-selected='true'],
-:root[data-mode='skeuomorphic'] .os-lineage-node.active {
-  box-shadow: inset 0 calc(2px * var(--shadow-scale)) calc(4px * var(--shadow-scale)) var(--shadow-lo) !important;
-  background: color-mix(in srgb, var(--brand) 12%, transparent) !important;
-}
-
-/* High contrast -- pure-ink borders, no shadow, no color-only affordances:
-   active states pair a background fill with a border, not tint alone. No
-   shadow of any kind, so the depth slider is hidden. */
-:root[data-mode='high-contrast'] .os-panel,
-:root[data-mode='high-contrast'] .os-panel-sm,
-:root[data-mode='high-contrast'] .os-well,
-:root[data-mode='high-contrast'] .os-icon-btn,
-:root[data-mode='high-contrast'] .os-toggle,
-:root[data-mode='high-contrast'] .os-run-btn {
-  border: 2.5px solid var(--text-heading) !important;
-  box-shadow: none !important;
-  border-radius: 8px !important;
-}
-:root[data-mode='high-contrast'] .os-toggle {
-  border-radius: 999px !important;
-}
-:root[data-theme='dark'][data-mode='high-contrast'] .os-panel,
-:root[data-theme='dark'][data-mode='high-contrast'] .os-panel-sm,
-:root[data-theme='dark'][data-mode='high-contrast'] .os-well,
-:root[data-theme='dark'][data-mode='high-contrast'] .os-icon-btn,
-:root[data-theme='dark'][data-mode='high-contrast'] .os-toggle,
-:root[data-theme='dark'][data-mode='high-contrast'] .os-run-btn {
-  border-color: #ffffff !important;
-}
-:root[data-mode='high-contrast'] .os-nav-item[aria-current='page'],
-:root[data-mode='high-contrast'] .os-selectable[aria-selected='true'],
-:root[data-mode='high-contrast'] .os-lineage-node.active {
-  box-shadow: none !important;
-  background: var(--brand) !important;
-  color: var(--text-on-brand) !important;
-  border: 2px solid var(--text-heading) !important;
 }

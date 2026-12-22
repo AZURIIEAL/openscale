@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { RunButton } from '@/shared/design-system/RunButton';
 import type { PipelineParameter } from '../domain/entities';
 
-const inputClass = 'os-well os-font-mono rounded-lg px-2.5 py-2 text-[13px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
-const labelClass = 'os-font-mono text-[10.5px] uppercase tracking-[0.06em]';
+const inputClass = 'os-field os-field-sm os-font-mono';
+const labelClass = 'os-label';
 
 interface RunParametersFormProps {
   parameters: PipelineParameter[];
@@ -31,7 +30,6 @@ export function RunParametersForm({ parameters, pending, onSubmit }: RunParamete
           </span>
           <input
             className={inputClass}
-            style={inputStyle}
             spellCheck={false}
             value={values[p.name] ?? ''}
             onChange={(e) => setValues((v) => ({ ...v, [p.name]: e.target.value }))}

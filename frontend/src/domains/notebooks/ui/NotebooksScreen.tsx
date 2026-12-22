@@ -24,7 +24,7 @@ import {
 import { NotebookEditor, type EditorControls } from './NotebookEditor';
 import './notebook.css';
 
-const headingClass = 'os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]';
+const headingClass = 'os-heading m-0';
 const dirOf = (path: string) => path.split('/').slice(0, -1).join('/');
 const baseOf = (path: string) => path.split('/').pop() ?? path;
 const nameOf = (path: string) => (path.split('/').pop() ?? path).replace(/\.ipynb$/, '');
@@ -196,7 +196,7 @@ function NotebookWorkspace() {
       <Panel className="flex min-h-0 flex-col gap-5 overflow-y-auto p-4">
         <DropZone onDrop={(from) => void drop(from, root)} className="flex flex-col gap-1.5 rounded-lg">
           <div className="flex items-center justify-between">
-            <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+            <h3 className={headingClass}>
               Explorer
             </h3>
             <span className="flex gap-0.5">
@@ -304,7 +304,7 @@ function untitledName(taken: string[]): string {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className={headingClass} style={{ color: 'var(--text-subtle)' }}>
+      <h3 className={headingClass}>
         {title}
       </h3>
       {children}
@@ -527,7 +527,7 @@ function NameInput({
           onBlur={() => !name.trim() && onCancel()}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="os-well min-w-0 flex-1 rounded-lg px-2 py-1 text-[12.5px]"
+          className="os-field os-field-sm min-w-0 flex-1"
           style={{ border: 'none', outline: '1.5px solid var(--brand)', background: 'transparent', color: 'var(--text-body)' }}
         />
       </span>
@@ -556,7 +556,7 @@ function Welcome({ root, recent, onOpen, onCreate, ready }: { root: string; rece
       </RunButton>
       {recent.length > 0 && (
         <div className="flex w-full max-w-sm flex-col gap-1.5">
-          <span className="os-font-mono text-[11px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Recent
           </span>
           {recent.map((n) => (

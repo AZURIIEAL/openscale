@@ -17,7 +17,7 @@ export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
 
   return (
     <Panel className="flex flex-col gap-3 p-4">
-      <h3 className="os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+      <h3 className="os-heading m-0">
         Saved queries
       </h3>
       {list.length === 0 ? (
@@ -38,7 +38,7 @@ export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
                 {q.name}
               </button>
               {q.chart && (
-                <span className="os-font-mono text-[10px] uppercase" style={{ color: 'var(--text-subtle)' }}>
+                <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
                   {q.chart.type}
                 </span>
               )}

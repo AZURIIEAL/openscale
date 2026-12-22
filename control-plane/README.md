@@ -141,7 +141,7 @@ Project and other routes:
 | GET | `/api/assistant` | `{enabled, model}`: whether the in-app assistant is on (`OPENSCALE_ASSISTANT_API_KEY` set) |
 | POST | `/api/projects/{p}/assistant` | Any role: `{messages: [{role: user\|assistant, text}]}` (alternating, starting and ending with the user, 40 max) → `{reply, steps: [{tool, input, error}]}`. Runs the MCP tools below as the caller in a loop with the Claude API (12 rounds max). 404 when off, 403 when the project's AI access is off |
 | POST | `/api/mcp` | MCP server (streamable HTTP, JSON answers, no sessions) for AI assistants, as the caller: read-only tools `list_projects`, `project_overview`, `list_datasets`, `describe_dataset`, `run_query` (200 rows max), `list_saved_queries`, `list_pipelines`, `recent_runs`, plus `propose_change` and `list_suggestions`. Each tool is a request to this API with the caller's credentials. Projects whose `aiSettings.access` is `"none"` are hidden |
-| GET / PUT | `/api/appearance-settings` | The caller's own theme and UI settings (`themeOverride`, `visualMode`, `accentId`, `chartStyle`, `shadowScale`, `uiScale`); the install's default until they choose. Any role; 400 for values out of range |
+| GET / PUT | `/api/appearance-settings` | The caller's own theme and UI settings (`themeOverride`, `accentId`, `chartStyle`, `uiScale`); the install's default until they choose. Any role; 400 for values out of range |
 
 Every route under `/api/projects/{p}` goes through
 `ProjectsHandler.Middleware` (`internal/api/projects_handler.go`), which

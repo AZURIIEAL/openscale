@@ -1,6 +1,6 @@
 import { Panel } from '@/shared/design-system/Panel';
 import { StatusPill } from '@/shared/design-system/StatusPill';
-import { formatRunRows } from '@/domains/pipelines/domain/rules';
+import { formatRunRows, runTone, stateLabel } from '@/domains/pipelines/domain/rules';
 import type { PipelineRunSummary } from '../domain/entities';
 
 export function RecentRunsTable({ runs }: { runs: PipelineRunSummary[] }) {
@@ -40,7 +40,7 @@ export function RecentRunsTable({ runs }: { runs: PipelineRunSummary[] }) {
                   {run.durationLabel}
                 </td>
                 <td className="px-3.5 py-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  <StatusPill status={run.status}>{run.status === 'good' ? 'success' : 'partial'}</StatusPill>
+                  <StatusPill status={runTone(run.state)}>{stateLabel(run.state)}</StatusPill>
                 </td>
                 <td
                   className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"

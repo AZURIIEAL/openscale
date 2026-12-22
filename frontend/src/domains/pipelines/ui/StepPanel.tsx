@@ -4,9 +4,8 @@ import type { JobDefinition, PipelineStep } from '../domain/entities';
 import { addDependency, stepIdError } from '../domain/graph';
 import { RunJobForm } from './RunJobForm';
 
-const inputClass = 'os-well rounded-lg px-2.5 py-1.5 text-[12.5px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
-const labelClass = 'os-font-mono text-[10.5px] uppercase tracking-[0.08em]';
+const inputClass = 'os-field os-field-sm';
+const labelClass = 'os-label';
 
 interface StepPanelProps {
   step: PipelineStep;
@@ -36,7 +35,6 @@ export function StepPanel({ step, steps, jobs, otherOutputs, onRename, onChangeT
         </span>
         <input
           className={`${inputClass} os-font-mono`}
-          style={inputStyle}
           autoCapitalize="off"
           spellCheck={false}
           value={name}
@@ -60,7 +58,7 @@ export function StepPanel({ step, steps, jobs, otherOutputs, onRename, onChangeT
         <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
           Job
         </span>
-        <select className={inputClass} style={inputStyle} value={step.jobType} onChange={(e) => onChangeType(e.target.value)}>
+        <select className={inputClass} value={step.jobType} onChange={(e) => onChangeType(e.target.value)}>
           {!job && <option value={step.jobType}>{step.jobType}</option>}
           {jobs.map((j) => (
             <option key={j.type} value={j.type}>

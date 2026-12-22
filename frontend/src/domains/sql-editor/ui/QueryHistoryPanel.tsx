@@ -18,7 +18,7 @@ export function QueryHistoryPanel({ entries, onSelect, onClear }: QueryHistoryPa
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+        <h3 className="os-heading m-0">
           History
         </h3>
         {entries.length > 0 && (

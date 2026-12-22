@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { useGlobalSearch } from '@/shared/search/useGlobalSearch';
@@ -6,6 +7,7 @@ import { CATEGORY_LABEL } from '@/shared/search/rules';
 import type { SearchCategory, SearchResultItem } from '@/shared/search/entities';
 
 const CATEGORY_ORDER: SearchCategory[] = ['project', 'screen', 'job', 'table', 'run'];
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
 
 /**
  * The top bar's search field, plus its results dropdown -- real navigation,
@@ -23,7 +25,7 @@ export function SearchBar() {
   const [focused, setFocused] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [phoneOpen, setPhoneOpen] = useState(false);
 
   const { results, total } = useGlobalSearch(query, focused);
   const flat = useMemo<SearchResultItem[]>(
@@ -38,6 +40,7 @@ export function SearchBar() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        flushSync(() => setPhoneOpen(true));
         inputRef.current?.focus();
       }
     };
@@ -71,137 +74,102 @@ export function SearchBar() {
     }
   }
 
+  const inputVisible = phoneOpen || focused || query !== '';
   return (
-    <div ref={containerRef} className="relative hidden sm:flex" style={{ flex: 'none' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          cursor: 'text',
-          width: focused || query ? 280 : 240,
-          height: 36,
-          boxSizing: 'border-box',
-          background: 'var(--surface-card)',
-          borderRadius: 999,
-          padding: '0 10px 0 13px',
-          border: `1px solid ${focused ? 'var(--brand)' : 'var(--border-subtle)'}`,
-          boxShadow: focused ? '0 0 0 3px var(--ring-tint)' : 'var(--shadow-card)',
-          transition:
-            'width var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard)',
+    // On phones a magnifier button stands in for the field, which then
+    // covers the bar while in use.
+    <div className="flex flex-none sm:relative sm:ml-auto sm:min-w-0 sm:flex-[0_1_300px]">
+      <button
+        type="button"
+        aria-label="Search"
+        className="os-icon-btn sm:hidden"
+        onClick={() => {
+          flushSync(() => setPhoneOpen(true));
+          inputRef.current?.focus();
         }}
-        onClick={() => inputRef.current?.focus()}
       >
-        <Search size={16} color="var(--text-subtle)" strokeWidth={1.75} />
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder="Search screens, jobs, tables, runs"
-          aria-label="Search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={handleKeyDown}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            border: 'none',
-            outline: 'none',
-            background: 'transparent',
-            fontFamily: 'var(--font-core)',
-            fontSize: 13,
-            fontWeight: 600,
-            letterSpacing: '-0.01em',
-            color: 'var(--text-body)',
-          }}
-        />
-        {!focused && !query && (
-          <span className="os-kbd" style={{ flex: 'none' }}>
-            ⌘K
-          </span>
-        )}
-        {query && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setQuery('');
-              inputRef.current?.focus();
+        <Search size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+
+      <div
+        className={`${inputVisible ? 'flex' : 'hidden'} absolute inset-x-4 top-2.5 z-40 sm:static sm:flex sm:w-full`}
+        style={{ background: 'var(--canvas)', borderRadius: 'var(--radius-control)' }}
+      >
+        <div className="os-field flex w-full min-w-0 cursor-text items-center gap-2" style={{ paddingBlock: 0 }} onClick={() => inputRef.current?.focus()}>
+          <Search size={16} strokeWidth={1.75} aria-hidden="true" className="flex-none" style={{ color: 'var(--text-muted)' }} />
+          <input
+            ref={inputRef}
+            type="text"
+            role="combobox"
+            placeholder="Search jobs, tables, runs"
+            aria-label="Search screens, jobs, tables and runs"
+            aria-expanded={open}
+            aria-controls="search-results"
+            aria-activedescendant={open && flat.length > 0 ? `search-${highlighted}` : undefined}
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
+              setPhoneOpen(false);
             }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 22,
-              height: 22,
-              flex: 'none',
-              padding: 0,
-              border: 'none',
-              borderRadius: 999,
-              cursor: 'pointer',
-              background: 'var(--surface-sunken)',
-            }}
-          >
-            <X size={12} color="var(--text-muted)" />
-          </button>
-        )}
+            onKeyDown={handleKeyDown}
+            className="min-w-0 flex-1 bg-transparent placeholder:text-[var(--text-subtle)]"
+            style={{ outline: 'none' }}
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              className="os-icon-btn -mr-1.5"
+              style={{ width: 26, height: 26 }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setQuery('')}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="os-kbd hidden flex-none lg:block" aria-hidden="true">
+              {SHORTCUT}
+            </span>
+          )}
+        </div>
       </div>
 
       {open && (
-        <div
-          className="os-panel"
-          style={{
-            position: 'absolute',
-            top: 44,
-            right: 0,
-            width: 340,
-            maxHeight: 420,
-            overflowY: 'auto',
-            padding: 8,
-            zIndex: 40,
-            boxShadow: 'var(--shadow-pop)',
-          }}
-        >
+        <div id="search-results" role="listbox" aria-label="Search results" className="os-popover absolute inset-x-4 top-14 max-h-[min(440px,70dvh)] overflow-y-auto sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[360px]">
           {total === 0 ? (
-            <p className="m-0 p-3 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+            <p className="m-0 px-2.5 py-2 text-[13px]" style={{ color: 'var(--text-muted)' }}>
               No matches for &ldquo;{query.trim()}&rdquo;.
             </p>
           ) : (
             CATEGORY_ORDER.filter((cat) => results[cat].length > 0).map((cat) => (
-              <div key={cat} className="mb-2 last:mb-0">
-                <div
-                  className="os-font-mono px-2 pb-1 pt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em]"
-                  style={{ color: 'var(--text-subtle)' }}
-                >
-                  {CATEGORY_LABEL[cat]}
-                </div>
+              <div key={cat} role="group" aria-label={CATEGORY_LABEL[cat]} className="pb-1.5 last:pb-0">
+                <div className="os-label px-2.5 pb-1 pt-2">{CATEGORY_LABEL[cat]}</div>
                 {results[cat].map((item) => {
                   const index = flat.indexOf(item);
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
+                      id={`search-${index}`}
+                      role="option"
+                      aria-selected={index === highlighted}
+                      data-active={index === highlighted}
+                      className="os-menu-item"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => select(item)}
                       onMouseEnter={() => setHighlighted(index)}
-                      className="flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left"
-                      style={{
-                        border: 'none',
-                        cursor: 'pointer',
-                        background: index === highlighted ? 'var(--surface-sunken)' : 'transparent',
-                      }}
                     >
-                      <span className="truncate text-[13px] font-medium" style={{ color: 'var(--text-body)' }}>
-                        {item.title}
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{item.title}</span>
+                        {item.subtitle && (
+                          <span className="block truncate text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+                            {item.subtitle}
+                          </span>
+                        )}
                       </span>
-                      {item.subtitle && (
-                        <span className="truncate text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-                          {item.subtitle}
-                        </span>
-                      )}
-                    </button>
+                    </div>
                   );
                 })}
               </div>

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useSaveQuery } from '../application/useSavedQueries';
 import type { ChartSpec, ChartType } from '../domain/entities';
 
-const inputClass = 'os-well rounded-lg px-2.5 py-1.5 text-[12.5px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
+const inputClass = 'os-field os-field-sm';
 const CHARTS: { value: ChartType | ''; label: string }[] = [
   { value: '', label: 'No chart' },
   { value: 'line', label: 'Line' },
@@ -33,7 +32,7 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
   const ready = name.trim() && sql.trim() && (!type || (y && (type === 'number' || x)));
 
   const column = (label: string, value: string, set: (v: string) => void) => (
-    <select className={inputClass} style={inputStyle} aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
+    <select className={inputClass} aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
       <option value="">{label}…</option>
       {options.map((c) => (
         <option key={c} value={c}>
@@ -48,7 +47,7 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={`${inputClass} os-font-mono`}
-          style={{ ...inputStyle, width: '12rem' }}
+          style={{ width: '12rem' }}
           aria-label="Saved query name"
           placeholder="query_name"
           spellCheck={false}
@@ -56,7 +55,7 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <select className={inputClass} style={inputStyle} aria-label="Chart" value={type} onChange={(e) => setType(e.target.value as ChartType | '')}>
+        <select className={inputClass} aria-label="Chart" value={type} onChange={(e) => setType(e.target.value as ChartType | '')}>
           {CHARTS.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -67,8 +66,7 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
         {type && column('Y (values)', y, setY)}
         <button
           type="button"
-          className="os-well rounded-lg px-3 py-1.5 text-[12.5px] font-semibold"
-          style={{ border: 'none', cursor: ready ? 'pointer' : 'not-allowed', color: 'var(--text-body)', opacity: ready ? 1 : 0.5 }}
+          className="os-btn os-btn-sm"
           disabled={!ready || save.isPending}
           onClick={() => save.mutate({ name: name.trim(), sql: sql.trim(), chart })}
         >

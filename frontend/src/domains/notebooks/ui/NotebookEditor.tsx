@@ -235,7 +235,7 @@ export function NotebookEditor({ path, projectSlug, title, onRename, register }:
       </div>
 
       {undo && (
-        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-[13px]" style={{ background: 'var(--surface-inverse)', color: 'var(--text-on-inverse)', boxShadow: 'var(--shadow-pop)' }}>
+        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-[13px]" style={{ background: 'var(--surface-pop)', color: 'var(--text-heading)', boxShadow: 'var(--shadow-pop)' }}>
           Cell deleted
           <button
             type="button"

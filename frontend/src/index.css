@@ -3,25 +3,46 @@
 @import './shared/design-system/tokens.css';
 @import './shared/design-system/primitives.css';
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--text-body);
-  font-family: var(--font-core);
-  font-size: 14px;
-  line-height: 1.5;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--canvas);
+    color: var(--text-body);
+    font-family: var(--font-core);
+    font-size: 14px;
+    line-height: 1.5;
+    caret-color: var(--brand);
+    accent-color: var(--brand);
+    scrollbar-color: var(--border-strong) transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  option,
+  optgroup {
+    background: var(--surface-pop);
+    color: var(--text-heading);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 38%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
 #root {
-  min-height: 100vh;
-  /* Font-size control (Connections screen). zoom scales every px value
-     app-wide -- including the many hardcoded text-[Npx] sizes -- which a
-     root font-size trick alone wouldn't reach, since those aren't rem. */
+  min-height: 100dvh;
+  /* The text-size setting. zoom scales every px value app-wide, which a
+     root font-size change would not reach. */
   zoom: var(--ui-scale, 1);
 }

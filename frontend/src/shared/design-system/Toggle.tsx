@@ -4,7 +4,7 @@ interface ToggleProps {
   label: string;
 }
 
-/** Neomorphic switch. Controlled component -- state lives with the caller
+/** On/off switch. Controlled component -- state lives with the caller
  * (a domain's application layer or a UI-local store), never inside Toggle
  * itself, so it stays a pure presentational primitive. */
 export function Toggle({ checked, onChange, label }: ToggleProps) {

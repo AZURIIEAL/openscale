@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Download, FolderOpen } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { API_BASE_URL } from '@/shared/api/httpClient';
 import { useProjectsList } from './useProjects';
 import { parseProjectPath, projectPath } from './rules';
@@ -9,8 +9,7 @@ const NEW_PROJECT_VALUE = '__new__';
 /**
  * Top-bar project picker. Switching keeps the current screen (e.g. from
  * /p/a/pipelines to /p/b/pipelines); the project slug lives in the URL, so
- * refresh, deep links and the live-log WebSocket all keep working. A plain
- * <select> for now -- the same reasoning as RunJobForm's month pickers.
+ * refresh, deep links and the live-log WebSocket all keep working.
  */
 export function ProjectSwitcher() {
   const { data: projects } = useProjectsList();
@@ -25,13 +24,11 @@ export function ProjectSwitcher() {
   const subpath = parsed?.subpath ?? '';
 
   return (
-    <div className="flex items-center gap-2">
-      <label className="flex items-center gap-2" title="Switch project">
-        <FolderOpen size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} aria-hidden="true" />
-        <select
+    <div className="flex min-w-0 items-center gap-1">
+      <select
           aria-label="Project"
-          className="os-well os-font-mono rounded-lg px-2.5 py-1.5 text-[12.5px]"
-          style={{ background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none', maxWidth: 200 }}
+          title="Switch project"
+          className="os-field w-full min-w-0 cursor-pointer font-medium sm:w-auto sm:max-w-[220px]"
           value={currentSlug}
           onChange={(e) => {
             const next = e.target.value;
@@ -63,14 +60,13 @@ export function ProjectSwitcher() {
               ))}
           <option value={NEW_PROJECT_VALUE}>+ New project…</option>
         </select>
-      </label>
       {currentSlug && (
         <a
           href={`${API_BASE_URL}/api/projects/${encodeURIComponent(currentSlug)}/export`}
           download
           title="Export this project's definition (URL datasets, rules, pipelines) as a file"
           aria-label="Export project"
-          style={{ color: 'var(--text-muted)', display: 'flex' }}
+          className="os-icon-btn"
         >
           <Download size={16} strokeWidth={1.75} aria-hidden="true" />
         </a>

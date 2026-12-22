@@ -144,7 +144,7 @@ function ProfileTab({ name }: { name: string }) {
     <div className="overflow-x-auto">
       <table className="w-full text-[12px]" style={{ borderCollapse: 'collapse' }}>
         <thead>
-          <tr className="os-font-mono text-left text-[10.5px] uppercase tracking-[0.06em]" style={{ color: 'var(--text-subtle)' }}>
+          <tr className="os-label text-left" style={{ color: 'var(--text-subtle)' }}>
             <th className="py-1 pr-3">Column</th>
             <th className="py-1 pr-3">Type</th>
             <th className="py-1 pr-3 text-right">Nulls</th>

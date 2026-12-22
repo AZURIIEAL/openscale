@@ -37,13 +37,13 @@ export function SuggestionsScreen() {
       )}
       {decided.length > 0 && (
         <Panel className="flex flex-col gap-2 p-6">
-          <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Decided
           </span>
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px]">
             {decided.map((s) => (
               <li key={s.id} style={{ color: 'var(--text-body)' }}>
-                <span style={{ color: s.status === 'applied' ? 'var(--status-good, #16a34a)' : 'var(--text-muted)' }}>
+                <span style={{ color: s.status === 'applied' ? 'var(--success)' : 'var(--text-muted)' }}>
                   {s.status === 'applied' ? 'Applied' : 'Dismissed'}
                 </span>{' '}
                 · {s.title} <span style={{ color: 'var(--text-muted)' }}>— {kindLabel(s)}, by {s.decidedBy?.name || s.decidedBy?.email || 'someone'}</span>
@@ -69,7 +69,7 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
   return (
     <Panel className="flex flex-col gap-3 p-6">
       <div className="flex flex-col gap-1">
-        <span className="os-font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: 'var(--text-subtle)' }}>
+        <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
           {kindLabel(s)}
         </span>
         <span className="text-base font-medium" style={{ color: 'var(--text-heading)' }}>
@@ -88,7 +88,7 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
         {changePreview(s)}
       </pre>
       {shownError && (
-        <span className="text-[12.5px]" style={{ color: 'var(--status-crit, #dc2626)' }}>
+        <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
           Couldn’t apply: {shownError}
         </span>
       )}

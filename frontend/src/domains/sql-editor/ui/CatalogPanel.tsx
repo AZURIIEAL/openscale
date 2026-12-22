@@ -58,7 +58,7 @@ export function CatalogPanel({ onInsertTable }: { onInsertTable: (text: string) 
   return (
     <Panel className="flex flex-col gap-3 p-4">
       <div>
-        <h3 className="os-font-mono m-0 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+        <h3 className="os-heading m-0">
           Schema
         </h3>
         <p className="m-0 mt-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>

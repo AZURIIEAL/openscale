@@ -54,8 +54,8 @@ export function ColumnsTab({ dataset }: { dataset: Dataset }) {
               </span>
               {locked === null && (
                 <select
-                  className="os-well rounded-lg px-2 py-1 text-[12px]"
-                  style={{ border: 'none', color: changed.includes(c.name) ? 'var(--text-heading)' : 'var(--text-body)' }}
+                  className="os-field os-field-sm"
+                  style={{ color: changed.includes(c.name) ? 'var(--text-heading)' : 'var(--text-body)' }}
                   aria-label={`Type of ${c.name}`}
                   disabled={save.isPending}
                   value={types[c.name] ?? ''}

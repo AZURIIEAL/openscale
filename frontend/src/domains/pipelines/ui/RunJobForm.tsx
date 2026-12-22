@@ -25,9 +25,8 @@ interface RunJobFormProps {
   initial?: Record<string, unknown>;
 }
 
-const inputClass = 'os-well os-font-mono rounded-lg px-2.5 py-2 text-[13px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
-const labelClass = 'os-font-mono text-[10.5px] uppercase tracking-[0.06em]';
+const inputClass = 'os-field os-field-sm os-font-mono';
+const labelClass = 'os-label';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -65,7 +64,7 @@ function MonthYearField({ spec, value, onChange }: { spec: ParamSpec; value: str
 
   return (
     <div className="flex gap-1.5">
-      <select className={inputClass} style={inputStyle} value={month} onChange={(e) => update(e.target.value, year)}>
+      <select className={inputClass} value={month} onChange={(e) => update(e.target.value, year)}>
         <option value="" disabled>
           Month
         </option>
@@ -80,7 +79,6 @@ function MonthYearField({ spec, value, onChange }: { spec: ParamSpec; value: str
       </select>
       <select
         className={inputClass}
-        style={inputStyle}
         value={year}
         onChange={(e) => {
           const nextYear = e.target.value;
@@ -118,7 +116,6 @@ function DatasetField({ value, onChange, choices }: { value: string; onChange: (
       <>
         <input
           className={inputClass}
-          style={inputStyle}
           list={listId}
           placeholder="dataset_name"
           autoCapitalize="off"
@@ -137,7 +134,7 @@ function DatasetField({ value, onChange, choices }: { value: string; onChange: (
     );
   }
   return (
-    <select className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)}>
+    <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{isLoading ? 'Loading…' : ready.length ? 'Choose a dataset' : 'No ready datasets'}</option>
       {ready.map((d) => (
         <option key={d.id} value={d.name}>
@@ -162,7 +159,7 @@ function ColumnsText({ value, onChange }: { value: string[]; onChange: (v: strin
   return (
     <input
       className={inputClass}
-      style={{ ...inputStyle, minWidth: '14rem' }}
+      style={{ minWidth: '14rem' }}
       placeholder="col_a, col_b"
       spellCheck={false}
       value={text}
@@ -210,7 +207,7 @@ interface ParamInputProps {
 function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamInputProps) {
   const value = typeof rawValue === 'string' ? rawValue : '';
   if (spec.format === 'python') return <PythonCodeField value={value} onChange={onChange} />;
-  if (spec.format === 'notebook') return <NotebookField value={value} onChange={onChange} className={inputClass} style={inputStyle} />;
+  if (spec.format === 'notebook') return <NotebookField value={value} onChange={onChange} className={inputClass} />;
   switch (spec.type) {
     case 'month':
       return <MonthYearField spec={spec} value={value} onChange={onChange} />;
@@ -228,10 +225,10 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
     case 'column': {
       const columns = columnsOf(spec, values, choices);
       if (columns.length === 0 && choices.otherOutputs) {
-        return <input className={inputClass} style={inputStyle} placeholder="column" spellCheck={false} value={value} onChange={(e) => onChange(e.target.value)} />;
+        return <input className={inputClass} placeholder="column" spellCheck={false} value={value} onChange={(e) => onChange(e.target.value)} />;
       }
       return (
-        <select className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)}>
+        <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{columns.length ? 'Choose a column' : 'Choose a dataset first'}</option>
           {columns.map((c) => (
             <option key={c} value={c}>
@@ -246,7 +243,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
         <textarea
           className={inputClass}
           // A pipeline step's side panel is narrow: fill it instead.
-          style={{ ...inputStyle, width: choices.otherOutputs ? '100%' : 'min(44rem, 80vw)', minHeight: '7rem', resize: 'vertical' }}
+          style={{ width: choices.otherOutputs ? '100%' : 'min(44rem, 80vw)', minHeight: '7rem', resize: 'vertical' }}
           spellCheck={false}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -256,7 +253,6 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <input
           className={inputClass}
-          style={inputStyle}
           placeholder="new_dataset"
           autoCapitalize="off"
           spellCheck={false}
@@ -268,7 +264,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return <Toggle checked={value === 'true'} onChange={(checked) => onChange(String(checked))} label={spec.label} />;
     case 'enum':
       return (
-        <select className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)}>
+        <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
           {!spec.required && <option value="">—</option>}
           {spec.required && value === '' && (
             <option value="" disabled>
@@ -288,7 +284,6 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
         return (
           <input
             className={inputClass}
-            style={inputStyle}
             placeholder="YYYY-MM-DD or {{run.date}}"
             spellCheck={false}
             value={value}
@@ -299,7 +294,6 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <input
           className={inputClass}
-          style={inputStyle}
           type="date"
           value={value}
           min={typeof spec.min === 'string' ? spec.min : undefined}
@@ -312,7 +306,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <input
           className={inputClass}
-          style={{ ...inputStyle, width: '9rem' }}
+          style={{ width: '9rem' }}
           type="number"
           inputMode={spec.type === 'integer' ? 'numeric' : 'decimal'}
           step={spec.type === 'integer' ? 1 : 'any'}
@@ -323,7 +317,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
         />
       );
     default:
-      return <input className={inputClass} style={inputStyle} value={value} onChange={(e) => onChange(e.target.value)} />;
+      return <input className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />;
   }
 }
 

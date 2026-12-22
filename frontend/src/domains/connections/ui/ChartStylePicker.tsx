@@ -7,7 +7,7 @@ interface ChartStyleOption {
 }
 
 const CHART_STYLES: ChartStyleOption[] = [
-  { key: 'hatch', label: 'Hatched', hint: 'The console default — wide stacked bars with the ember hatch.' },
+  { key: 'hatch', label: 'Hatched', hint: 'The console default — wide stacked bars with a fine hatch.' },
   { key: 'grid', label: 'Hairline grid', hint: 'Thin flat columns. The quietest option on dense screens.' },
   { key: 'paired', label: 'Grouped pairs', hint: 'Series side by side, for comparing rather than totalling.' },
   { key: 'lollipop', label: 'Lollipop', hint: 'Stem and dot — least ink per data point.' },
@@ -154,17 +154,16 @@ export function ChartStylePicker({ value, onChange }: ChartStylePickerProps) {
               aria-checked={selected}
               title={cs.label}
               onClick={() => onChange(cs.key)}
-              className="flex flex-col items-stretch gap-2 rounded-2xl p-2.5 text-left transition-transform active:scale-[0.97]"
+              className="flex flex-col items-stretch gap-2 cursor-pointer rounded-lg p-2.5 text-left"
               style={{
-                background: selected ? 'var(--surface-sunken)' : 'var(--surface-card)',
+                background: selected ? 'var(--brand-tint)' : 'var(--surface-sunken)',
                 border: selected ? '1px solid var(--brand)' : '1px solid var(--border-subtle)',
-                boxShadow: selected ? '0 0 0 3px var(--ring-tint)' : 'none',
               }}
             >
               <ChartSketch variant={cs.key} />
               <span
                 className="truncate"
-                style={{ fontSize: 12, fontWeight: selected ? 700 : 600, color: selected ? 'var(--text-heading)' : 'var(--text-muted)' }}
+                style={{ fontSize: 12, fontWeight: selected ? 600 : 500, color: selected ? 'var(--text-heading)' : 'var(--text-muted)' }}
               >
                 {cs.label}
               </span>

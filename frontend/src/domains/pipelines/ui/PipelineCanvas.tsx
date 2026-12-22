@@ -26,14 +26,14 @@ function StepNode({ data, selected }: NodeProps<Node<StepData>>) {
           {step.id}
         </span>
         {stage && (
-          <span className="os-font-mono shrink-0 text-[9.5px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label shrink-0" style={{ color: 'var(--text-subtle)' }}>
             {stage}
           </span>
         )}
       </div>
       <div className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
         {label}
-        {state && state !== 'pending' && state !== 'succeeded' ? ` · ${state}` : ''}
+        {state && state !== 'pending' ? ` · ${state}` : ''}
       </div>
       <div className="os-font-mono mt-1 truncate text-[10.5px]" style={{ color: 'var(--text-subtle)' }} title={describeParams(step.params)}>
         {describeParams(step.params)}

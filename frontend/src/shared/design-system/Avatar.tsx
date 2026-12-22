@@ -3,8 +3,7 @@ interface AvatarProps {
   size?: number;
 }
 
-/** Initials avatar -- no photo upload in this tool, so it's always the
- * two-letter monogram derived from `name`. */
+/** Initials: there is no photo upload. */
 export function Avatar({ name, size = 32 }: AvatarProps) {
   const initials = name
     .split(' ')
@@ -14,21 +13,9 @@ export function Avatar({ name, size = 32 }: AvatarProps) {
     .join('');
   return (
     <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: size,
-        height: size,
-        flex: '0 0 auto',
-        borderRadius: 999,
-        background: 'var(--brand)',
-        color: '#FFFFFF',
-        fontFamily: 'var(--font-core)',
-        fontSize: size * 0.36,
-        fontWeight: 700,
-        letterSpacing: '0.01em',
-      }}
+      aria-hidden="true"
+      className="inline-flex flex-none items-center justify-center rounded-full"
+      style={{ width: size, height: size, background: 'var(--border-default)', color: 'var(--text-heading)', fontSize: size * 0.37, fontWeight: 600 }}
     >
       {initials}
     </span>

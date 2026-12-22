@@ -6,8 +6,8 @@ import { useThemeStore, type AppearanceSnapshot } from '@/app/theme-store';
 const gateway = httpAppearanceGateway;
 
 /**
- * Keeps the theme store's appearance settings (interface style, theme,
- * accent color, chart style, shadow/font scale) in sync with the signed-in
+ * Keeps the theme store's appearance settings (theme, accent
+ * color, chart style, text size) in sync with the signed-in
  * person's settings on the control-plane, the source of truth across sessions:
  *
  * - On mount, fetches the stored settings and hydrates the theme store with
@@ -15,8 +15,8 @@ const gateway = httpAppearanceGateway;
  *   any other store update, so sessionStorage picks up the server's values
  *   automatically -- no separate sessionStorage write needed here.
  * - After that initial hydration, every subsequent change to the theme
- *   store (from any setter, anywhere -- VisualModeSelector, the dark-mode
- *   Toggle, etc.) is debounced and PUT back to the control-plane, so the
+ *   store (from any setter, anywhere -- the accent picker, the
+ *   dark-mode Toggle, etc.) is debounced and PUT back to the control-plane, so the
  *   next load (any tab, any session) sees it.
  *
  * If the control-plane is unreachable on load, the hydrate step is simply
@@ -54,20 +54,16 @@ export function useAppearanceSync() {
     const current = useThemeStore.getState();
     const changed =
       current.themeOverride !== stored.themeOverride ||
-      current.visualMode !== stored.visualMode ||
       current.accentId !== stored.accentId ||
       current.chartStyle !== stored.chartStyle ||
-      current.shadowScale !== stored.shadowScale ||
       current.uiScale !== stored.uiScale;
     if (changed) skipNextSaveRef.current = true;
     useThemeStore.getState().hydrate(stored);
   }, [stored, isFetched]);
 
   const themeOverride = useThemeStore((s) => s.themeOverride);
-  const visualMode = useThemeStore((s) => s.visualMode);
   const accentId = useThemeStore((s) => s.accentId);
   const chartStyle = useThemeStore((s) => s.chartStyle);
-  const shadowScale = useThemeStore((s) => s.shadowScale);
   const uiScale = useThemeStore((s) => s.uiScale);
 
   useEffect(() => {
@@ -77,9 +73,9 @@ export function useAppearanceSync() {
       return;
     }
     const timeout = setTimeout(() => {
-      save({ themeOverride, visualMode, accentId, chartStyle, shadowScale, uiScale });
+      save({ themeOverride, accentId, chartStyle, uiScale });
     }, 500);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [themeOverride, visualMode, accentId, chartStyle, shadowScale, uiScale]);
+  }, [themeOverride, accentId, chartStyle, uiScale]);
 }

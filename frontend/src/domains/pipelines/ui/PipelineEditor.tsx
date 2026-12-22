@@ -23,8 +23,7 @@ import { PipelineCanvas } from './PipelineCanvas';
 import { ParametersEditor } from './ParametersEditor';
 import { StepPanel } from './StepPanel';
 
-const inputClass = 'os-well rounded-lg px-2.5 py-1.5 text-[12.5px]';
-const inputStyle = { background: 'transparent', border: 'none', color: 'var(--text-body)', outline: 'none' } as const;
+const inputClass = 'os-field os-field-sm';
 
 interface PipelineEditorProps {
   /** Absent for a new pipeline. */
@@ -99,7 +98,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={`${inputClass} os-font-mono`}
-          style={{ ...inputStyle, width: '14rem' }}
+          style={{ width: '14rem' }}
           aria-label="Pipeline name"
           placeholder="pipeline_name"
           autoCapitalize="off"
@@ -110,7 +109,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
         />
         <input
           className={inputClass}
-          style={{ ...inputStyle, flex: 1, minWidth: '14rem' }}
+          style={{ flex: 1, minWidth: '14rem' }}
           aria-label="Description"
           placeholder="Description (optional)"
           value={description}
@@ -121,7 +120,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
       <div className="flex flex-wrap items-center gap-2">
         <select
           className={inputClass}
-          style={{ ...inputStyle, minWidth: '14rem' }}
+          style={{ minWidth: '14rem' }}
           aria-label="Schedule"
           value={preset}
           onChange={(e) => {
@@ -139,7 +138,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
         {preset === 'custom' && (
           <input
             className={`${inputClass} os-font-mono`}
-            style={{ ...inputStyle, width: '12rem' }}
+            style={{ width: '12rem' }}
             aria-label="Cron expression"
             placeholder="m h dom mon dow"
             spellCheck={false}
@@ -158,12 +157,12 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
 
       <section className="flex flex-col gap-2" aria-label="Steps">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="os-font-mono text-[10.5px] uppercase tracking-[0.08em]" style={{ color: 'var(--text-subtle)' }}>
+          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
             Steps
           </span>
           <select
             className={inputClass}
-            style={{ ...inputStyle, minWidth: '13rem' }}
+            style={{ minWidth: '13rem' }}
             aria-label="Add a step"
             value=""
             disabled={jobs.length === 0}
