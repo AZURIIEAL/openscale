@@ -58,7 +58,7 @@ export function ProjectSwitcher() {
                   {p.name}
                 </option>
               ))}
-          <option value={NEW_PROJECT_VALUE}>+ New project…</option>
+          <option value={NEW_PROJECT_VALUE}>New project…</option>
         </select>
       {currentSlug && (
         <a

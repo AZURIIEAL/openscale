@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { RunButton } from '@/shared/design-system/RunButton';
+import { Spinner } from '@/shared/design-system/Spinner';
 import { useAuthStatus, useLogin, useSetup, useSignup, useSsoProviders } from '../useAuth';
 import { ROLE_HINTS, apiErrorMessage, passwordProblem, roleLabel, ssoErrorMessage, ssoStartUrl } from '../rules';
 import type { DemoInfo } from '../entities';
@@ -32,7 +34,7 @@ export function SetupScreen() {
       title="Set up this install"
       intro="Create the first account. It owns your organization and administers this OpenScale install; invite everyone else from Members afterwards."
     >
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus autoComplete="name" />
         <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         <Field
@@ -104,7 +106,7 @@ export function LoginScreen() {
       title="Sign in to OpenScale"
       intro="Forgot your password? Ask an admin of your organization for a reset link."
     >
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus autoComplete="username" />
         <Field label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         <FormError message={login.isError ? apiErrorMessage(login.error) : ''} />
@@ -115,8 +117,8 @@ export function LoginScreen() {
       <SsoButtons verb="Sign in" next={window.location.pathname + window.location.search} />
       <FormError message={ssoError} />
       {status?.signupAllowed && (
-        <p className="mt-4 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          New here? <Link to="/signup">Create an account</Link>
+        <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+          New here? <Link className="os-link" to="/signup">Create an account</Link>
         </p>
       )}
     </AuthFrame>
@@ -132,31 +134,28 @@ function DemoPicker({ demo }: { demo: DemoInfo }) {
       title="Try OpenScale as anyone"
       intro="Each person has a different role, so each sees different projects and can do different things. Sign out from the account menu to switch."
     >
-      <div className="flex flex-col gap-2">
+      <div className="os-list -mx-2.5" style={{ width: 'auto' }}>
         {demo.accounts.map((a) => (
           <button
             key={a.email}
             type="button"
             disabled={login.isPending}
             onClick={() => login.mutate({ email: a.email, password: demo.password })}
-            className="os-well flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left"
-            style={{ border: 'none', cursor: login.isPending ? 'default' : 'pointer', background: 'transparent' }}
+            className="os-list-item flex items-center justify-between gap-3"
           >
             <span className="min-w-0">
               <span className="block text-[14px] font-semibold" style={{ color: 'var(--text-heading)' }}>
-                {a.name} <span style={{ color: 'var(--brand)' }}>· {roleLabel(a.role)}</span>
+                {a.name}, {roleLabel(a.role)}
               </span>
-              <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                {a.org} — {ROLE_HINTS[a.role]}
+              <span className="block text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                {a.org}. {ROLE_HINTS[a.role]}.
               </span>
             </span>
-            <span className="flex-none text-[12px] font-semibold" style={{ color: 'var(--text-subtle)', whiteSpace: 'nowrap' }}>
-              {pending === a.email ? 'Signing in…' : 'Sign in →'}
-            </span>
+            {pending === a.email ? <Spinner /> : <ArrowRight className="flex-none" size={16} strokeWidth={1.75} aria-hidden="true" />}
           </button>
         ))}
       </div>
-      <p className="m-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+      <p className="m-0 text-[13px]" style={{ color: 'var(--text-muted)' }}>
         Or sign in by hand: any address above, password <code className="os-font-mono">{demo.password}</code>.
       </p>
       <FormError message={login.isError ? apiErrorMessage(login.error) : ''} />
@@ -169,16 +168,12 @@ function SsoButtons({ verb, next }: { verb: string; next: string }) {
   const providers = useSsoProviders().data ?? [];
   if (providers.length === 0) return null;
   return (
-    <div className="mt-4 flex flex-col gap-2">
-      <span className="text-center text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-        or
-      </span>
+    <div className="flex flex-col gap-2 border-t pt-5" style={{ borderColor: 'var(--border-subtle)' }}>
       {providers.map((p) => (
         <a
           key={p.name}
           href={ssoStartUrl(p.name, next)}
-          className="os-well flex items-center justify-center rounded-xl px-4 py-2.5 text-[14px] font-semibold no-underline"
-          style={{ color: 'var(--text-heading)' }}
+          className="os-btn no-underline"
         >
           {verb} with {p.label}
         </a>
@@ -216,7 +211,7 @@ export function SignupScreen() {
       title="Start with OpenScale"
       intro="You get your own organization to create projects in and invite your team to. If someone already invited your email, you join them instead."
     >
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus autoComplete="name" />
         <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         <Field
@@ -252,8 +247,8 @@ export function SignupScreen() {
         </RunButton>
       </form>
       <SsoButtons verb="Sign up" next="/" />
-      <p className="mt-4 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
-        Already have an account? <Link to="/">Sign in</Link>
+      <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+        Already have an account? <Link className="os-link" to="/">Sign in</Link>
       </p>
     </AuthFrame>
   );

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { Spinner } from '@/shared/design-system/Spinner';
+import { Loading } from '@/shared/design-system/Notice';
 import { authGateway } from '../httpAuthGateway';
 import { useAcceptInvitation, useAuthStatus, useLogout } from '../useAuth';
 import { apiErrorMessage, passwordProblem, roleLabel } from '../rules';
@@ -24,15 +24,17 @@ export function AcceptInviteScreen() {
 
   if (info.isLoading || status.isLoading) {
     return (
-      <AuthFrame title="Opening invitation…">
-        <Spinner />
+      <AuthFrame title="Your invitation">
+        <Loading>Opening the invitation</Loading>
       </AuthFrame>
     );
   }
   if (info.isError || !info.data) {
     return (
       <AuthFrame title="This link doesn’t work" intro={apiErrorMessage(info.error)}>
-        <Link to="/">Go to OpenScale</Link>
+        <Link className="os-link self-start" to="/">
+          Go to OpenScale
+        </Link>
       </AuthFrame>
     );
   }
@@ -56,7 +58,7 @@ export function AcceptInviteScreen() {
           </RunButton>
         ) : (
           <>
-            <p className="m-0 text-sm" style={{ color: 'var(--text-muted)' }}>
+            <p className="m-0" style={{ color: 'var(--text-muted)' }}>
               You’re signed in as {user.email}. Sign out, then open this link again.
             </p>
             <RunButton onClick={() => logout.mutate()}>Sign out</RunButton>
@@ -82,7 +84,7 @@ export function AcceptInviteScreen() {
 
   return (
     <AuthFrame title={`Join ${inv.orgName}`} intro={intro}>
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <Field label="Email" value={inv.email} disabled readOnly />
         <Field label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus autoComplete="name" />
         <Field
@@ -115,7 +117,9 @@ export function ResetPasswordScreen() {
   if (reset.isSuccess) {
     return (
       <AuthFrame title="Password changed" intro="You’ve been signed out everywhere. Sign in with your new password.">
-        <Link to="/">Sign in</Link>
+        <Link className="os-link self-start" to="/">
+          Sign in
+        </Link>
       </AuthFrame>
     );
   }
@@ -128,7 +132,7 @@ export function ResetPasswordScreen() {
 
   return (
     <AuthFrame title="Choose a new password">
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <Field
           label="New password"
           type="password"

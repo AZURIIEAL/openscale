@@ -160,6 +160,14 @@
   padding: 3px 10px;
   font-size: var(--text-small);
 }
+.os-file {
+  position: relative;
+  cursor: pointer;
+}
+.os-file:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
 .os-btn-danger {
   color: var(--danger);
 }
@@ -385,6 +393,7 @@
 /* ---- Tables: a heading row on a sunken fill, a fine line between rows.
    The frame scrolls sideways, never the page. ---- */
 .os-table-frame {
+  position: relative; /* so hidden labels inside scroll with it */
   overflow: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);

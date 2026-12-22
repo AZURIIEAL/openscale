@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@/shared/design-system/Button';
+import { Field } from '@/shared/design-system/Field';
+import { Empty, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useCreateFromSample, useCreateProject, useImportProject, useSamples } from './useProjects';
 import { isValidSlug, projectPath, slugify } from './rules';
 import { useAuthStatus } from '@/shared/auth/useAuth';
-import { allowed } from '@/shared/auth/rules';
+import { allowed, apiErrorMessage } from '@/shared/auth/rules';
 
 const inputClass = 'os-field w-full';
 
@@ -39,7 +43,7 @@ export function NewProjectScreen() {
   }
 
   // A project file (an export, or samples/nyc_taxi/project.json). Name and
-  // slug typed above win over the file's, so a file can be imported twice.
+  // slug typed in the form win over the file's, so a file can be imported twice.
   async function onImport(file: File) {
     setFileError('');
     let bundle: { project?: Record<string, unknown> };
@@ -56,15 +60,12 @@ export function NewProjectScreen() {
   }
   if (auth && orgs.length === 0) {
     return (
-      <Panel className="mx-auto flex max-w-lg flex-col gap-2 p-6">
-        <h2 className="m-0 text-lg" style={{ color: 'var(--text-heading)' }}>
-          No projects yet
-        </h2>
-        <p className="m-0 text-sm" style={{ color: 'var(--text-muted)' }}>
+      <Panel className="max-w-2xl p-5">
+        <Empty title="No projects yet">
           {auth.orgs.length === 0
             ? 'You don’t belong to any organization. Ask an admin for an invitation.'
             : 'Your role doesn’t allow creating projects. Ask an admin of your organization to create one or to make you an editor.'}
-        </p>
+        </Empty>
       </Panel>
     );
   }
@@ -73,151 +74,116 @@ export function NewProjectScreen() {
     const overrides = name.trim() ? { name: name.trim(), slug: effectiveSlug } : {};
     fromSample.mutate({ orgId, sample: key, ...overrides }, { onSuccess: (p) => navigate(projectPath(p.slug), { replace: true }) });
   }
-  const sampleError = fromSample.error?.message.replace(/^\w+ \S+ failed: \d+ /, '') ?? '';
-
-  const importError = fileError || (importer.error?.message.replace(/^\w+ \S+ failed: \d+ /, '') ?? '');
+  const sampleError = fromSample.error ? apiErrorMessage(fromSample.error) : '';
+  const importError = fileError || (importer.error ? apiErrorMessage(importer.error) : '');
+  const hasSamples = (samples.data?.length ?? 0) > 0;
 
   return (
-    <Panel className="mx-auto flex max-w-lg flex-col gap-4 p-6">
-      <div>
-        <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-          Projects
-        </span>
-        <h2 className="m-0 mt-1 text-lg" style={{ color: 'var(--text-heading)' }}>
-          Create a project
-        </h2>
-        <p className="m-0 mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          A project holds its own datasets, runs, queries and dashboards. Pick a short name; the URL slug is derived from it.
-        </p>
-      </div>
-
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
-        {orgs.length > 1 && (
-          <label className="flex flex-col gap-1">
-            <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-              Organization
-            </span>
-            <select className={inputClass} value={orgId} onChange={(e) => setPickedOrg(e.target.value)}>
-              {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="flex flex-col gap-1">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Name
-          </span>
-          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus />
-        </label>
-
-        <label className="flex flex-col gap-1">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Slug
-          </span>
-          <input
-            className={`${inputClass} os-font-mono`}
-            value={effectiveSlug}
-            onChange={(e) => {
-              setSlugTouched(true);
-              setSlug(e.target.value);
-            }}
-            maxLength={48}
-            spellCheck={false}
-          />
-          <span className="text-[12px]" style={{ color: slugOk || !effectiveSlug ? 'var(--text-muted)' : 'var(--danger)' }}>
-            {effectiveSlug ? `/p/${effectiveSlug}` : 'lowercase letters, digits and hyphens'}
-            {!slugOk && effectiveSlug ? ' — lowercase letters, digits and single hyphens only' : ''}
-          </span>
-        </label>
-
-        <label className="flex flex-col gap-1">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Description (optional)
-          </span>
-          <textarea className={inputClass} style={{ resize: 'vertical' }} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
-        </label>
-
-        {create.isError && (
-          <p className="m-0 text-[13px]" style={{ color: 'var(--danger)' }}>
-            {create.error instanceof Error ? create.error.message : 'Could not create the project.'}
-          </p>
-        )}
-
-        <div className="flex items-center gap-3">
-          <RunButton type="submit" disabled={create.isPending || !name.trim() || !slugOk}>
-            {create.isPending ? 'Creating…' : 'Create project'}
-          </RunButton>
-          <button type="button" className="text-[13px] underline" style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }} onClick={() => navigate(-1)}>
-            Cancel
-          </button>
-        </div>
-      </form>
-
-      {(samples.data?.length ?? 0) > 0 && (
-        <div className="flex flex-col gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Or start from a sample
-          </span>
-          <p className="m-0 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-            Public data with quality rules, a pipeline and a dashboard ready to run. A name typed above replaces the sample’s.
-          </p>
-          {samples.data!.map((s) => (
-            <div key={s.key} className="os-well flex items-start justify-between gap-3 rounded-xl px-4 py-3">
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-semibold" style={{ color: 'var(--text-heading)' }}>
-                  {s.name}
-                </div>
-                <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  {s.description}
-                </div>
-                <div className="os-label mt-1" style={{ color: 'var(--text-subtle)' }}>
-                  {s.datasets} dataset{s.datasets === 1 ? '' : 's'} · {s.pipelines} pipeline{s.pipelines === 1 ? '' : 's'} · {s.queries} charts
-                </div>
-              </div>
-              <button
-                type="button"
-                className="flex-none text-[12.5px] font-semibold"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand)', whiteSpace: 'nowrap' }}
-                disabled={fromSample.isPending || !orgId}
-                onClick={() => onSample(s.key)}
-              >
-                {fromSample.isPending && fromSample.variables?.sample === s.key ? 'Creating…' : 'Use this →'}
-              </button>
-            </div>
-          ))}
-          {sampleError && (
-            <p className="m-0 text-[13px]" style={{ color: 'var(--danger)' }}>
-              {sampleError.includes('already exists') ? `${sampleError}. Type a different name above and try again.` : sampleError}
-            </p>
+    <div className="grid max-w-6xl grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <Panel className="flex flex-col gap-5 p-5">
+        <PanelHeader
+          title="Create a project"
+          intro="A project holds its own datasets, runs, queries and dashboards. Pick a short name; the URL slug is derived from it."
+        />
+        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+          {orgs.length > 1 && (
+            <Field label="Organization">
+              <select className={inputClass} value={orgId} onChange={(e) => setPickedOrg(e.target.value)}>
+                {orgs.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
           )}
-        </div>
-      )}
+          <Field label="Name">
+            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus />
+          </Field>
+          <Field
+            label="Slug"
+            hint={effectiveSlug ? `The project’s address: /p/${effectiveSlug}` : 'Lowercase letters, digits and hyphens.'}
+            error={effectiveSlug && !slugOk ? 'Use lowercase letters, digits and single hyphens only.' : null}
+          >
+            <input
+              className={`${inputClass} os-font-mono`}
+              value={effectiveSlug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+              maxLength={48}
+              spellCheck={false}
+            />
+          </Field>
+          <Field label="Description (optional)">
+            <textarea className={`${inputClass} resize-y`} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
+          </Field>
+          {create.isError && <Notice>{apiErrorMessage(create.error)}</Notice>}
+          <div className="flex flex-wrap items-center gap-2">
+            <RunButton type="submit" disabled={create.isPending || !name.trim() || !slugOk}>
+              {create.isPending ? 'Creating…' : 'Create project'}
+            </RunButton>
+            <Button onClick={() => navigate(-1)}>Cancel</Button>
+          </div>
+        </form>
+      </Panel>
 
-      <div className="flex flex-col gap-1 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
-        <label className="flex flex-wrap items-center gap-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          <span>Or import a project file (an export from another install):</span>
-          <input
-            type="file"
-            accept=".json,application/json"
-            aria-label="Import a project file"
-            disabled={importer.isPending}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (file) void onImport(file);
-            }}
-          />
-        </label>
-        {importer.isPending && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Importing…</span>}
-        {importError && (
-          <p className="m-0 text-[13px]" style={{ color: 'var(--danger)' }}>
-            {importError}
-          </p>
+      <div className="flex min-w-0 flex-col gap-5">
+        {hasSamples && (
+          <Panel className="flex flex-col gap-3 p-5">
+            <PanelHeader
+              title="Start from a sample"
+              intro="Public data with quality rules, a pipeline and a dashboard ready to run. A name typed in the form replaces the sample’s."
+            />
+            <ul className="m-0 flex list-none flex-col p-0">
+              {samples.data!.map((s) => (
+                <li key={s.key} className="flex items-start justify-between gap-4 py-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                  <div className="min-w-0">
+                    <h3 className="m-0 text-[14px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+                      {s.name}
+                    </h3>
+                    <p className="m-0 text-[13px]">{s.description}</p>
+                    <p className="m-0 mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                      {count(s.datasets, 'dataset')}, {count(s.pipelines, 'pipeline')}, {count(s.queries, 'chart')}
+                    </p>
+                  </div>
+                  <Button size="sm" className="flex-none" aria-label={`Use the sample ${s.name}`} disabled={fromSample.isPending || !orgId} onClick={() => onSample(s.key)}>
+                    {fromSample.isPending && fromSample.variables?.sample === s.key ? 'Creating…' : 'Use this'}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {sampleError && (
+              <Notice>{sampleError.includes('already exists') ? `${sampleError}. Type a different name in the form and try again.` : sampleError}</Notice>
+            )}
+          </Panel>
         )}
+
+        <Panel className="flex flex-col items-start gap-3 p-5">
+          <PanelHeader title="Import a project file" intro="An export from another install. A name typed in the form replaces the file’s." />
+          <label className="os-btn os-file">
+            {importer.isPending ? 'Importing…' : 'Choose a file'}
+            <input
+              className="sr-only"
+              type="file"
+              accept=".json,application/json"
+              aria-label="Import a project file"
+              disabled={importer.isPending}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void onImport(file);
+              }}
+            />
+          </label>
+          {importError && <Notice>{importError}</Notice>}
+        </Panel>
       </div>
-    </Panel>
+    </div>
   );
+}
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? '' : 's'}`;
 }
