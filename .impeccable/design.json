@@ -545,6 +545,27 @@
       "description": "What floats over the page.",
       "html": "<div class=\"ds-pop\"><button class=\"ds-pop-item\">Members</button><button class=\"ds-pop-item\">Sign out</button></div>",
       "css": ".ds-pop{width:220px;padding:6px;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-pop);box-shadow:var(--shadow-pop)}.ds-pop-item{display:block;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:6px;background:none;color:var(--text-body);font:400 14px 'Onest',sans-serif;text-align:left;cursor:pointer}.ds-pop-item:hover{background:var(--border-subtle);color:var(--text-heading)}.ds-pop-item:active{background:var(--surface-hover)}.ds-pop-item:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}"
+    },
+    {
+      "name": "List item",
+      "kind": "custom",
+      "description": "Something to pick from a list; the picked one has a tone step.",
+      "html": "<button class=\"ds-item\" aria-current=\"true\">co2_countries</button>",
+      "css": ".ds-item{display:block;width:220px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--text-body);font:400 14px 'Onest',sans-serif;text-align:left;cursor:pointer}.ds-item:hover{background:var(--surface-hover)}.ds-item[aria-current]{background:var(--surface-selected);color:var(--text-heading)}.ds-item:focus-visible{outline:2px solid var(--brand);outline-offset:2px}"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "description": "One message in the page, with an icon.",
+      "html": "<div class=\"ds-notice\" role=\"alert\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8v4M12 16h.01\"/></svg>Kafka isn’t responding.</div>",
+      "css": ".ds-notice{display:flex;align-items:center;gap:8px;color:var(--danger);font:400 13px 'Onest',sans-serif}"
+    },
+    {
+      "name": "Table",
+      "kind": "custom",
+      "description": "Rows of data inside a frame that scrolls.",
+      "html": "<div class=\"ds-frame\"><table class=\"ds-table\"><thead><tr><th>Name</th><th>Rows</th></tr></thead><tbody><tr><td>co2_raw</td><td>56,412</td></tr></tbody></table></div>",
+      "css": ".ds-frame{overflow-x:auto;border:1px solid var(--border-subtle);border-radius:10px}.ds-table{width:100%;border-collapse:collapse;color:var(--text-body);font:400 13px 'Onest',sans-serif}.ds-table th{padding:9px 14px;background:var(--surface-sunken);color:var(--text-muted);font-size:13px;font-weight:500;text-align:left}.ds-table td{padding:11px 14px;border-top:1px solid var(--border-subtle)}.ds-table :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}"
     }
   ],
   "narrative": {
@@ -590,6 +611,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "b15d7ad882464d2b169c3455d484d6d522d91aa05d66dc07c36b695ae4fe5148"
+    "digest": "9d810d7f2d7190bd60ada8fd89f88924dd5ec9e726b6136c597e8ef85983a69f"
   }
 }

@@ -144,7 +144,7 @@ Cool, close neutrals with one warm light. The values above are the dark theme; `
 - **Success** (#7cc5a4), **Danger** (#ff9a89), **Warning** (#ecd06f), **Info** (#94c0f5): always beside a word or an icon, never the only signal.
 
 ### Code
-- The notebook editor has its own light and dark syntax set (`--nb-*` in `frontend/src/domains/notebooks/ui/notebook.css`). These are the only colors kept outside `tokens.css`.
+- Code has one syntax set, `--code-*` in `tokens.css`, for the SQL Editor and notebooks, in light and dark. CodeMirror takes it from `shared/code/highlight.ts`.
 
 ### Named Rules
 **The Lamp Rule.** Warm light means "act here" or "this is running". Repeated actions in a list use the quiet button.
@@ -169,7 +169,7 @@ A 224px sidebar runs the full height, with a 60px top bar beside it. The top bar
 
 Spacing between related items is 8 or 12px, and 16 or 20px between panels.
 
-Below 1024px the sidebar becomes a drawer. On phones the project picker moves to a second row, and search opens from an icon. Home shows its cards two abreast from 700px, and puts activity in a 300px column beside them from 1180px. Wide tables scroll inside their own panel, so the page itself does not scroll sideways.
+Below 1024px the sidebar becomes a drawer. On phones the project picker moves to a second row, and search opens from an icon. Home shows its cards two abreast from 700px, and puts activity in a 300px column beside them from 1180px. The SQL Editor (from 1100px) and Notebooks (from 1000px) fill the window, with their lists in a side column; below that the lists sit above the work. Wide tables scroll inside their own panel, so the page itself does not scroll sideways.
 
 The text-size setting zooms the whole interface.
 
@@ -191,7 +191,7 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 ### Buttons
 - **Main (`RunButton`)**: filled lamp, 36px high. One per area of a screen.
 - **Quiet (`Button`)**: raised blue with a border. Used for every other action and for actions repeated in a list. `danger` turns the text red.
-- **Small (`ActionButton`, or `Button size="sm"`)**: the quiet button at 30px, for tools inside a panel. It is the most used button. The two components look the same; use `Button` in new work.
+- **Small (`Button size="sm"`)**: the quiet button at 30px, for tools inside a panel and actions in a list.
 - **Icon (`IconButton`)**: 36px square, no border, always with a label that also shows as a tooltip.
 - Hover changes the fill, focus shows a 2px accent outline, and disabled drops to 50% opacity.
 
@@ -199,15 +199,25 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 - **`os-field`**: sunken fill with a visible border. Focus turns the border to the accent and adds a 3px ring; `aria-invalid` turns it red.
 
 ### Cards / Containers
+- **`PanelHeader`**: every panel opens with one: a title, at most one line about it, and its actions on the right.
 - **`Panel`**: a card with a fine border. **`Well`**: a sunken area inside a panel. Panels are not nested in panels.
 
 ### Tables
-- **Roomy:** a heading row on a sunken fill, 12px by 14px cell padding and a fine line between rows. Used for runs and containers. Query results share the heading fill and row lines.
-- **Compact:** plain headings and 4 to 8px of vertical padding. Used for dataset columns and members.
-- Numbers use tabular numerals; identifiers and times in run tables are mono.
+- **`os-table`** inside `os-table-frame`: a heading row on a sunken fill and a fine line between rows. `os-table-compact` is for query results and logs. Numbers use `os-num` (right-aligned, tabular). The frame scrolls sideways, not the page.
 
-### Dialogs
-- A `Panel` up to 512px wide, centered over the scrim. Adding data is the only one; other forms open in place.
+### Lists
+- **`os-list` with `os-list-item`**: things to pick from (datasets, topics, training runs). `aria-current` marks the picked one with a tone step, never an outline.
+
+### Dialogs and tabs
+- **`Dialog`**: the browser's own, so focus stays inside and returns. Buttons at the bottom right, the main one last. In-page forms put the main button first, on the left.
+- **`Tabs`** and `TabPanel`: views of one thing; arrow keys move between them.
+
+### Messages
+- **`Notice`**: one line in the page with an icon, for errors, warnings, success and information. **`Loading`** and **`Empty`** cover the other two states. Every list that loads has all three: loading, failed and empty never look alike.
+- **`CopyBlock`**: text to take elsewhere (a link, a token), with a button that says when it has copied.
+
+### Charts
+- One series, in the person's accent. Round axis steps, hairline grid, only the labels that fit, text in text colors. A readout follows the pointer and the arrow keys, dragging zooms, and every chart can be shown as a table. Failures are red and other runs use `--history`.
 
 ### Choices
 - **`SegmentedToggle`** for a few exclusive options, **`Toggle`** for on and off. An on toggle is filled with the accent.
@@ -229,7 +239,7 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** read every color from `tokens.css` (code editors aside), and check both themes.
+- **Do** read every color from `tokens.css`, and check both themes.
 - **Do** use `RunButton` once per area and `Button` for the rest.
 - **Do** keep the `[OpenScale]` wordmark, brackets included.
 - **Do** put a word or icon beside every status color.
@@ -240,12 +250,3 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 - **Don't** set small uppercase mono labels above headings.
 - **Don't** mark state with a thick stripe on one side of a rounded box.
 - **Don't** pack tables tightly; the look to avoid is a dense enterprise console.
-
-## Known Drift
-Older styles the redesign has not reached. They are here to be cleaned up, not copied.
-
-- **Text under 12px** (10 to 11.5px) on most tool screens, including the SQL Editor, Pipelines and Data Catalog.
-- **18px bold panel headings** on Pipelines, ML Workbench, Streaming, Infrastructure and the license panel. Titles are 16px semibold.
-- **A small label above the heading** in the Add data dialog.
-- **Characters used as icons**, such as the reset-zoom arrow on charts and the clock beside a pipeline's schedule.
-- **800-weight figures** in some of the CPU and memory meter styles.
