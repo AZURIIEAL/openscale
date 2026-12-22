@@ -339,9 +339,10 @@ listening on the network:
 - it puts the API, MLflow, Jupyter, Grafana and Prometheus under the same
   address (`/api`, `/mlflow/`, `/jupyter/`, `/grafana/`, `/prometheus/`), so
   every screen and link works on any domain or IP;
-- it lets people into MLflow, Grafana and Prometheus only when they are
-  signed in to OpenScale, and into Jupyter only when they administer the
-  install (it asks the control-plane, `/api/auth/check`, on every request).
+- it lets people into Grafana and Prometheus only when they are signed in to
+  OpenScale, and into Jupyter and MLflow only when they administer the
+  install: MLflow has no idea of projects, and members see their own
+  project's runs in the ML Workbench (it asks the control-plane, `/api/auth/check`, on every request).
 
 Every other service's port is bound to `127.0.0.1`, so Postgres, Redis,
 MinIO and the rest are reachable only from the server itself.

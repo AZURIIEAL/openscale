@@ -25,13 +25,13 @@ import (
 // endpoints that go through the query engine.
 type DatasetsHandler struct {
 	db             *db.DB
-	lake           *lake.Client
+	lake           lakeStore
 	engine         *queryengine.Client
 	dispatcher     *Dispatcher
 	maxUploadBytes int64
 }
 
-func NewDatasetsHandler(database *db.DB, lakeClient *lake.Client, engine *queryengine.Client, dispatcher *Dispatcher, maxUploadBytes int64) *DatasetsHandler {
+func NewDatasetsHandler(database *db.DB, lakeClient lakeStore, engine *queryengine.Client, dispatcher *Dispatcher, maxUploadBytes int64) *DatasetsHandler {
 	return &DatasetsHandler{db: database, lake: lakeClient, engine: engine, dispatcher: dispatcher, maxUploadBytes: maxUploadBytes}
 }
 
@@ -141,7 +141,9 @@ func (h *DatasetsHandler) createFromURL(w http.ResponseWriter, r *http.Request, 
 		writeDatasetErr(w, err)
 		return
 	}
-	h.queueJob(ctx, w, ds, jobDatasetFetch, map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name, "url": in.URL})
+	after, cancelAfter := afterRequest(r.Context())
+	defer cancelAfter()
+	h.queueJob(after, w, ds, jobDatasetFetch, map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name, "url": in.URL})
 }
 
 // createFromUpload streams the multipart `file` part to the lake. It reads
@@ -219,15 +221,20 @@ func (h *DatasetsHandler) createFromUpload(w http.ResponseWriter, r *http.Reques
 				http.Error(w, "only an uploaded dataset can be replaced; this one is "+ds.Source.Kind, http.StatusConflict)
 				return
 			}
-			if err := h.lake.DeletePrefix(ctx, datasets.RawPrefix(projectID, ds.ID)); err != nil {
-				http.Error(w, "couldn't clear the dataset's old files: "+err.Error(), http.StatusBadGateway)
-				return
-			}
 		}
 		key := datasets.RawObjectKey(projectID, ds.ID, filename)
 		if _, err := h.lake.PutObject(ctx, key, part, -1, part.Header.Get("Content-Type")); err != nil {
+			// The object store only shows an object once it is whole, so a
+			// failed upload changed nothing: an existing dataset is still
+			// what it was, and a new one goes, freeing its name for a retry.
 			reason := "upload to lake failed: " + err.Error()
-			_ = h.db.MarkDatasetFailed(ctx, ds.ID, reason)
+			if existingName == "" {
+				after, cancel := afterRequest(r.Context())
+				defer cancel()
+				if derr := h.db.DeleteDataset(after, ds.ID); derr != nil {
+					_ = h.db.MarkDatasetFailed(after, ds.ID, reason)
+				}
+			}
 			status := http.StatusBadGateway
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
@@ -239,17 +246,51 @@ func (h *DatasetsHandler) createFromUpload(w http.ResponseWriter, r *http.Reques
 		}
 		landed = true
 
+		// The file is in; finish the job even if the client has gone.
+		after, cancelAfter := afterRequest(r.Context())
+		defer cancelAfter()
 		if existingName != "" {
-			if err := h.db.MarkDatasetPending(ctx, ds.ID); err != nil {
+			if fields["replace"] == "true" {
+				// Only now: until the new file landed the old ones were the
+				// only copy.
+				if err := h.deleteOtherRawFiles(after, ds, key); err != nil {
+					http.Error(w, "the new file is in, but the old ones couldn't be removed: "+err.Error(), http.StatusBadGateway)
+					return
+				}
+			}
+			if err := h.db.MarkDatasetPending(after, ds.ID); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 		}
-		h.queueJob(ctx, w, ds, jobDatasetIngest, map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name})
+		h.queueJob(after, w, ds, jobDatasetIngest, map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name})
 		return
 	}
 
 	http.Error(w, "multipart body has no `file` part", http.StatusBadRequest)
+}
+
+// afterRequest is a context for the bookkeeping that must happen even when
+// the client hung up: with the request's own context every write would fail
+// too, and the dataset would sit at pending forever.
+func afterRequest(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+}
+
+func (h *DatasetsHandler) deleteOtherRawFiles(ctx context.Context, ds datasets.Dataset, keep string) error {
+	files, err := h.lake.ListPrefix(ctx, datasets.RawPrefix(ds.ProjectID, ds.ID))
+	if err != nil {
+		return err
+	}
+	for _, f := range files {
+		if f.Key == keep {
+			continue
+		}
+		if err := h.lake.DeleteObject(ctx, f.Key); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // queueJob dispatches the worker job that completes the dataset and

@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/db/dbtest"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/metrics"
 )
@@ -19,6 +20,13 @@ import (
 // database is real: routes that need Redis, Kafka, MinIO, Docker or the
 // query engine are not exercised here.
 func testServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	_, srv := testServerDB(t)
+	return srv
+}
+
+// testServerDB is testServer plus its database, for rows only jobs write.
+func testServerDB(t *testing.T) (*db.DB, *httptest.Server) {
 	t.Helper()
 	d := dbtest.New(t)
 	srv := httptest.NewServer(NewRouter(Deps{
@@ -34,7 +42,7 @@ func testServer(t *testing.T) *httptest.Server {
 		},
 	}))
 	t.Cleanup(srv.Close)
-	return srv
+	return d, srv
 }
 
 // client is one browser: its own cookie jar.
@@ -328,7 +336,9 @@ func TestForwardAuthCheck(t *testing.T) {
 	viewer := invite(t, srv, owner, orgID, "val@example.com", "viewer")
 	owner.mustDo(http.StatusOK, "GET", "/api/auth/check?resource=jupyter", nil)
 	viewer.mustDo(http.StatusForbidden, "GET", "/api/auth/check?resource=jupyter", nil)
-	viewer.mustDo(http.StatusOK, "GET", "/api/auth/check?resource=mlflow", nil)
+	// MLflow holds every project's runs and has no accounts of its own.
+	owner.mustDo(http.StatusOK, "GET", "/api/auth/check?resource=mlflow", nil)
+	viewer.mustDo(http.StatusForbidden, "GET", "/api/auth/check?resource=mlflow", nil)
 	viewer.mustDo(http.StatusOK, "GET", "/api/auth/check?resource=grafana", nil)
 	viewer.mustDo(http.StatusBadRequest, "GET", "/api/auth/check?resource=nope", nil)
 }

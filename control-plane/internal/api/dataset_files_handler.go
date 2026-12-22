@@ -25,6 +25,14 @@ type lakeFiles interface {
 	GetObject(ctx context.Context, key string) (io.ReadCloser, int64, error)
 }
 
+// lakeStore is lakeFiles plus the writes uploads and deletes need.
+type lakeStore interface {
+	lakeFiles
+	PutObject(ctx context.Context, key string, body io.Reader, size int64, contentType string) (int64, error)
+	DeleteObject(ctx context.Context, key string) error
+	DeletePrefix(ctx context.Context, prefix string) error
+}
+
 // DatasetFilesHandler hands a dataset's Parquet files to clients that read
 // whole datasets (the notebook helper, openscale.dataset). They go through
 // here, not to the lake, so project membership and roles apply.

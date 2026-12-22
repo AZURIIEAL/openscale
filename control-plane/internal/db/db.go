@@ -209,6 +209,24 @@ func (d *DB) cancelActive(ctx context.Context, where, arg string) ([]CancelledRu
 		return nil, err
 	}
 
+	// The worker skips a run cancelled while queued, so the dataset that run
+	// was going to load has to leave pending here. (A running job's dataset
+	// is left to the job, which records why it stopped.)
+	var queued []string
+	for _, id := range ids {
+		if !wasRunning[id] {
+			queued = append(queued, id)
+		}
+	}
+	if _, err := tx.Exec(ctx,
+		`UPDATE control_plane.datasets SET status = 'failed', error = 'Loading was cancelled', updated_at = now()
+		  WHERE status = 'pending' AND id::text IN (
+		        SELECT params->>'dataset_id' FROM control_plane.job_runs WHERE id = ANY($1::uuid[]))`,
+		queued,
+	); err != nil {
+		return nil, fmt.Errorf("db: cancel active runs: release datasets: %w", err)
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return nil, fmt.Errorf("db: cancel active runs: commit: %w", err)
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/AZURIIEAL/openscale/control-plane/internal/docker"
@@ -28,7 +29,7 @@ var watchedServices = []docker.WatchedService{
 	{ID: "prometheus", Name: "Prometheus", ContainerName: "openscale-prometheus", Label: ":9090", ConsoleURL: "/prometheus/"},
 	{ID: "grafana", Name: "Grafana", ContainerName: "openscale-grafana", Label: ":3000", ConsoleURL: "/grafana/"},
 	{ID: "worker", Name: "Worker", ContainerName: "openscale-worker", Label: "job queue"},
-	{ID: "jupyter", Name: "Jupyter", ContainerName: "openscale-jupyter", Label: ":8888", ConsoleURL: "/jupyter/lab?token=openscale-dev"},
+	{ID: "jupyter", Name: "Jupyter", ContainerName: "openscale-jupyter", Label: ":8888", ConsoleURL: "/jupyter/lab"},
 	{ID: "mlflow", Name: "MLflow", ContainerName: "openscale-mlflow", Label: ":5000", ConsoleURL: "/mlflow/"},
 }
 
@@ -55,11 +56,24 @@ func NewHealthHandler(watcher *docker.Watcher) *HealthHandler {
 	return &HealthHandler{watcher: watcher}
 }
 
+// consolesFor drops the links to web UIs the gateway would refuse this
+// caller (see checkResources).
+func consolesFor(services []health.ServiceHealth, instanceAdmin bool) []health.ServiceHealth {
+	out := slices.Clone(services)
+	for i := range out {
+		if checkResources[out[i].ID] && !instanceAdmin {
+			out[i].ConsoleURL = ""
+		}
+	}
+	return out
+}
+
 func (h *HealthHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	services := h.watcher.CheckAll(ctx, watchedServices)
+	id, _ := identityFrom(r.Context())
+	services := consolesFor(h.watcher.CheckAll(ctx, watchedServices), id.User.IsInstanceAdmin)
 	summary := health.Summary{
 		Services:      services,
 		OverallStatus: health.DeriveOverallStatus(services),

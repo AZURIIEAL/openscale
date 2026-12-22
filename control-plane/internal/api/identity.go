@@ -167,8 +167,42 @@ func requireInstanceAdmin(next http.Handler) http.Handler {
 	})
 }
 
-// clientIP is the caller's address without its port (RealIP has already
-// applied X-Forwarded-For from the gateway).
+// forwardedFor sets RemoteAddr to the browser's address when the request
+// came through our own gateway. chi's RealIP isn't used because it believes
+// True-Client-IP, X-Real-IP and the first X-Forwarded-For entry, which any
+// client can send: a new made-up address per guess walked straight past the
+// sign-in limiter.
+func forwardedFor(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if xff := r.Header.Values("X-Forwarded-For"); len(xff) > 0 {
+			r.RemoteAddr = forwardedClient(r.RemoteAddr, xff[len(xff)-1])
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// forwardedClient is the client's address given the connection's peer and
+// its X-Forwarded-For. Only the last entry counts, the one the nearest
+// proxy wrote, and only from a peer on a private network, where the gateway
+// is.
+func forwardedClient(peer, xff string) string {
+	host, _, err := net.SplitHostPort(peer)
+	if err != nil {
+		host = peer
+	}
+	ip := net.ParseIP(host)
+	if ip == nil || !(ip.IsPrivate() || ip.IsLoopback()) {
+		return host
+	}
+	last := strings.TrimSpace(xff[strings.LastIndex(xff, ",")+1:])
+	if net.ParseIP(last) == nil {
+		return host
+	}
+	return last
+}
+
+// clientIP is the caller's address without its port (forwardedFor has
+// already applied the gateway's X-Forwarded-For).
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

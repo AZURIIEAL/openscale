@@ -134,6 +134,14 @@ func (c *Client) PutObject(ctx context.Context, key string, body io.Reader, size
 	return info.Size, nil
 }
 
+// DeleteObject removes one object; a missing one is not an error.
+func (c *Client) DeleteObject(ctx context.Context, key string) error {
+	if err := c.mc.RemoveObject(ctx, bucket, key, minio.RemoveObjectOptions{}); err != nil && !isNotFound(err) {
+		return fmt.Errorf("lake: delete %q: %w", key, err)
+	}
+	return nil
+}
+
 // DeletePrefix removes every object under prefix. A prefix with nothing
 // under it is not an error.
 func (c *Client) DeletePrefix(ctx context.Context, prefix string) error {

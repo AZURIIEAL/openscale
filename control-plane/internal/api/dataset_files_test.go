@@ -37,6 +37,29 @@ func (f fakeLake) GetObject(_ context.Context, key string) (io.ReadCloser, int64
 	return io.NopCloser(bytes.NewReader(v)), int64(len(v)), nil
 }
 
+func (f fakeLake) PutObject(_ context.Context, key string, body io.Reader, _ int64, _ string) (int64, error) {
+	raw, err := io.ReadAll(body)
+	if err != nil {
+		return 0, err
+	}
+	f[key] = raw
+	return int64(len(raw)), nil
+}
+
+func (f fakeLake) DeleteObject(_ context.Context, key string) error {
+	delete(f, key)
+	return nil
+}
+
+func (f fakeLake) DeletePrefix(_ context.Context, prefix string) error {
+	for k := range f {
+		if strings.HasPrefix(k, prefix) {
+			delete(f, k)
+		}
+	}
+	return nil
+}
+
 type fileJSON struct {
 	Name      string `json:"name"`
 	SizeBytes int64  `json:"sizeBytes"`

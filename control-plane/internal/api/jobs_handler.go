@@ -233,7 +233,7 @@ var validSpeedMultipliers = map[float64]bool{1: true, 2: true, 3: true, 5: true,
 // works for every job (the worker's runner stops the job's process);
 // pause, resume and setSpeed are only read by rate-limited send loops
 // (worker/jobs/stream_dataset.py).
-// This deliberately doesn't check the run's current DB status first: the
+// It checks the run is this project's, but not its current status: the
 // same "fire and let the worker notice, or no-op if nobody's listening"
 // tolerance for staleness this feature already has elsewhere (a command
 // reaching a job that already finished is harmless -- the control hash
@@ -249,6 +249,13 @@ func (h *JobsHandler) Control(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
+
+	// A run of another project is as unknown here as one that never existed.
+	project, _ := ProjectFromContext(r.Context())
+	if run, err := h.db.GetJobRun(ctx, id); err != nil || run.ProjectID != project.ID {
+		http.Error(w, "job not found", http.StatusNotFound)
+		return
+	}
 
 	var err error
 	switch req.Action {

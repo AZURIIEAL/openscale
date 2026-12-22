@@ -525,9 +525,12 @@ func (h *AuthHandler) CompletePasswordReset(w http.ResponseWriter, r *http.Reque
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Resources the gateway guards with Check. Jupyter runs arbitrary code
-// next to the data, so only instance admins get it.
-var checkResources = map[string]bool{"jupyter": true, "mlflow": false, "grafana": false, "prometheus": false}
+// Resources the gateway guards with Check, and whether each is for instance
+// admins only. Jupyter runs arbitrary code next to the data. MLflow knows
+// nothing of projects: its UI and API read, change and delete every
+// organization's runs. Members see their own project's runs in the ML
+// Workbench, which goes through the control-plane.
+var checkResources = map[string]bool{"jupyter": true, "mlflow": true, "grafana": false, "prometheus": false}
 
 // Check handles GET /api/auth/check?resource=: the gateway's forward-auth
 // probe before proxying an embedded tool. 200 lets the request through,

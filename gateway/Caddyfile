@@ -11,8 +11,8 @@
 # The app has its own accounts: the control-plane answers 401 to anyone not
 # signed in. The embedded tools have none, so each asks the control-plane
 # first (forward_auth to /api/auth/check): any signed-in user may open
-# MLflow, Grafana and Prometheus; only instance admins may open Jupyter,
-# which is a shell on the server.
+# Grafana and Prometheus; only instance admins may open Jupyter, which is a
+# shell on the server, and MLflow, which shows every project's runs.
 {
 	admin off
 }

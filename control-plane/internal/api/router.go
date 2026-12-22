@@ -32,8 +32,8 @@ type Deps struct {
 	Streaming *streaming.Client
 	Lake      *lake.Client
 	Engine    *queryengine.Client
-	// LakeFiles overrides Lake for reading dataset files (tests fake it).
-	LakeFiles lakeFiles
+	// LakeFiles overrides Lake (tests fake it).
+	LakeFiles lakeStore
 	// MLflow is the tracking store the ML Workbench reads runs from.
 	MLflow         *mlflow.Client
 	Orchestrator   *Orchestrator
@@ -60,7 +60,7 @@ func NewRouter(d Deps) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	r.Use(forwardedFor)
 	r.Use(d.Metrics.Middleware)
 	r.Use(middleware.Recoverer)
 	r.Use(cors.Handler(cors.Options{
@@ -93,14 +93,14 @@ func NewRouter(d Deps) http.Handler {
 	projectsHandler := NewProjectsHandler(d.DB, dispatcher)
 	savedQueriesHandler := NewSavedQueriesHandler(d.DB)
 	pipelinesHandler := NewPipelinesHandler(d.DB, d.Redis, d.Orchestrator, d.Code != nil)
-	datasetsHandler := NewDatasetsHandler(d.DB, d.Lake, d.Engine, dispatcher, d.MaxUploadBytes)
 	projectQueryHandler := NewProjectQueryHandler(d.DB, d.Engine, maxQueryRows)
 	samplesHandler := NewSamplesHandler(d.Samples, projectsHandler)
 	mlHandler := NewMLHandler(d.MLflow)
-	var files lakeFiles = d.LakeFiles
+	files := d.LakeFiles
 	if files == nil && d.Lake != nil {
 		files = d.Lake
 	}
+	datasetsHandler := NewDatasetsHandler(d.DB, files, d.Engine, dispatcher, d.MaxUploadBytes)
 	datasetFilesHandler := NewDatasetFilesHandler(d.DB, files)
 	// The MCP tools call this same router as the caller, so they need it.
 	var self http.Handler = r
