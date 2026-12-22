@@ -13,3 +13,11 @@ backups/
 
 # Notebooks people create from the Notebooks screen (one folder per project).
 notebooks/projects/
+
+# Impeccable, the design skill each developer installs for their own editor.
+# What it records about this product (.impeccable/, DESIGN.md) stays tracked.
+.claude/agents/impeccable-*
+.claude/skills/impeccable/
+.github/agents/impeccable-*
+.github/hooks/impeccable.json
+.github/skills/impeccable/
