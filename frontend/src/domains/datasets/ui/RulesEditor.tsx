@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Badge } from '@/shared/design-system/Badge';
-import { Spinner } from '@/shared/design-system/Spinner';
-import { Well } from '@/shared/design-system/Well';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Button } from '@/shared/design-system/Button';
+import { Field } from '@/shared/design-system/Field';
+import { IconButton } from '@/shared/design-system/IconButton';
+import { Empty, Loading, Notice } from '@/shared/design-system/Notice';
+import { RunButton } from '@/shared/design-system/RunButton';
 import { useSaveRules, useTestRules } from '../application/useDatasets';
 import type { Dataset, QualityRule, RuleStat, RulesTestResult } from '../domain/entities';
-import { RULE_TIERS, describeStat, flagColumn, moveRule, nextRuleId, normalizeRules, ruleErrors, sameRules, tierTone } from '../domain/qualityRules';
-import { ActionButton } from './ActionButton';
+import { RULE_TIERS, describeStat, flagColumn, moveRule, nextRuleId, normalizeRules, ruleErrors, sameRules } from '../domain/qualityRules';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 
-const inputClass = 'os-field os-field-sm os-font-mono';
+const code = 'os-field os-font-mono w-full';
 
 /**
  * The dataset's quality rules as an editable list. Order is priority: a row
@@ -38,6 +41,8 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
   };
   const update = (i: number, patch: Partial<QualityRule>) => setDraft((rules) => rules.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
+  const addRule = () => setDraft((rules) => [...rules, { id: nextRuleId(rules), tier: 'reject', when: '' }]);
+
   function onTest() {
     const rules = normalizeRules(draft);
     test.mutate({ name: dataset.name, rules }, { onSuccess: (result) => setTested({ rules, result }) });
@@ -48,79 +53,83 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="m-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-        Rules run in order when you validate this dataset. Each condition is SQL over the columns below; a row removed by one rule isn't
-        removed again by a later one.
-      </p>
-      {dataset.columns.length > 0 && (
-        <p className="os-font-mono m-0 text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-          {dataset.columns.map((c) => c.name).join(' · ')}
+    <div className="flex flex-col gap-4">
+      <div className="max-w-[75ch]" style={{ color: 'var(--text-muted)' }}>
+        <p className="m-0">
+          Rules run in order when you validate this dataset. Each condition is SQL over the dataset’s columns; a row removed by one rule isn’t removed
+          again by a later one.
         </p>
-      )}
-
-      {draft.length === 0 && (
-        <Well className="px-4 py-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          No rules yet. Add one, e.g. reject rows where <span className="os-font-mono">amount &lt; 0</span>.
-        </Well>
-      )}
-
-      {draft.map((rule, i) => (
-        <RuleCard
-          key={i}
-          index={i}
-          count={draft.length}
-          rule={rule}
-          error={errors[i]}
-          stat={stats.get(rule.id.trim())}
-          onChange={(patch) => update(i, patch)}
-          onMove={(by) => setDraft((rules) => moveRule(rules, i, by))}
-          onRemove={() => setDraft((rules) => rules.filter((_, j) => j !== i))}
-        />
-      ))}
-      {errors[-1] && <ErrorText text={errors[-1]} />}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <ActionButton onClick={() => setDraft((rules) => [...rules, { id: nextRuleId(rules), tier: 'reject', when: '' }])}>+ Add rule</ActionButton>
-        <span className="flex-1" />
-        {dirty && <ActionButton onClick={() => setDraft(dataset.rules)}>Discard changes</ActionButton>}
-        <ActionButton
-          onClick={onTest}
-          disabled={!ready || !valid || draft.length === 0 || test.isPending}
-          title={ready ? 'Count what these rules would do, without saving' : 'Available once the dataset is ready'}
-        >
-          {test.isPending ? 'Testing…' : 'Test'}
-        </ActionButton>
-        {canWrite && (
-          <ActionButton onClick={onSave} disabled={!dirty || !valid || save.isPending}>
-            {save.isPending ? 'Saving…' : 'Save rules'}
-          </ActionButton>
+        {dataset.columns.length > 0 && (
+          <p className="m-0 mt-2 text-[12px]" style={{ overflowWrap: 'anywhere' }}>
+            Columns: <span className="os-font-mono">{dataset.columns.map((c) => c.name).join(', ')}</span>
+          </p>
         )}
       </div>
 
-      {save.isError && <ErrorText text={cleanError(save.error)} />}
-      {save.isSuccess && !dirty && (
-        <p className="m-0 text-[12px]" style={{ color: 'var(--success)' }}>
-          Saved. The next validate run uses these rules.
-        </p>
+      {draft.length === 0 ? (
+        <Empty
+          title="No rules yet"
+          action={
+            <Button onClick={addRule}>
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add rule
+            </Button>
+          }
+        >
+          Add one, for example reject rows where <span className="os-font-mono text-[13px]">amount &lt; 0</span>.
+        </Empty>
+      ) : (
+        <ol className="m-0 flex list-none flex-col gap-3 p-0">
+          {draft.map((rule, i) => (
+            <RuleRow
+              key={i}
+              index={i}
+              count={draft.length}
+              rule={rule}
+              error={errors[i]}
+              stat={stats.get(rule.id.trim())}
+              onChange={(patch) => update(i, patch)}
+              onMove={(by) => setDraft((rules) => moveRule(rules, i, by))}
+              onRemove={() => setDraft((rules) => rules.filter((_, j) => j !== i))}
+            />
+          ))}
+        </ol>
       )}
-      {test.isPending && (
-        <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          <Spinner /> Counting over every row…
+      {errors[-1] && <Notice>{errors[-1]}</Notice>}
+
+      {(draft.length > 0 || dirty) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {canWrite && (
+            <RunButton onClick={onSave} disabled={!dirty || !valid || save.isPending}>
+              {save.isPending ? 'Saving…' : 'Save rules'}
+            </RunButton>
+          )}
+          <Button
+            onClick={onTest}
+            disabled={!ready || !valid || draft.length === 0 || test.isPending}
+            title={ready ? 'Count what these rules would do, without saving' : 'Available once the dataset is ready'}
+          >
+            {test.isPending ? 'Testing…' : 'Test'}
+          </Button>
+          {dirty && <Button onClick={() => setDraft(dataset.rules)}>Discard changes</Button>}
+          {draft.length > 0 && (
+            <Button className="sm:ml-auto" onClick={addRule}>
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add rule
+            </Button>
+          )}
         </div>
       )}
-      {test.isError && <ErrorText text={cleanError(test.error)} />}
+
+      {save.isError && <Notice>{cleanError(save.error)}</Notice>}
+      {save.isSuccess && !dirty && <Notice tone="success">Saved. The next validate run uses these rules.</Notice>}
+      {test.isPending && <Loading>Counting over every row…</Loading>}
+      {test.isError && <Notice>{cleanError(test.error)}</Notice>}
       {current && <TestSummary result={current} />}
-      {tested && !current && !test.isPending && (
-        <p className="m-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-          The rules changed since the last test.
-        </p>
-      )}
+      {tested && !current && !test.isPending && <Notice tone="info">The rules changed since the last test.</Notice>}
     </div>
   );
 }
 
-interface RuleCardProps {
+interface RuleRowProps {
   index: number;
   count: number;
   rule: QualityRule;
@@ -131,110 +140,89 @@ interface RuleCardProps {
   onRemove: () => void;
 }
 
-function RuleCard({ index, count, rule, error, stat, onChange, onMove, onRemove }: RuleCardProps) {
+function RuleRow({ index, count, rule, error, stat, onChange, onMove, onRemove }: RuleRowProps) {
   const tier = RULE_TIERS.find((t) => t.value === rule.tier);
   return (
-    <Well className="flex flex-col gap-2 px-3 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="os-font-mono os-tabular-nums w-5 text-right text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-          {index + 1}
+    <li className="os-well rule-row" aria-label={`Rule ${index + 1}`}>
+      <div className="flex items-center gap-1">
+        <span className="os-tabular-nums mr-auto font-semibold" style={{ color: 'var(--text-heading)' }}>
+          Rule {index + 1}
         </span>
-        <input
-          className={inputClass}
-          style={{ width: '10rem' }}
-          aria-label="Rule id"
-          spellCheck={false}
-          value={rule.id}
-          onChange={(e) => onChange({ id: e.target.value })}
-        />
-        <select
-          className={inputClass}
-          aria-label="What happens to matching rows"
-          title={tier?.description}
-          value={rule.tier}
-          onChange={(e) => onChange({ tier: e.target.value as QualityRule['tier'] })}
-        >
-          {RULE_TIERS.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        {rule.tier === 'flag' && (
-          <input
-            className={inputClass}
-            style={{ width: '12rem' }}
-            aria-label="Flag column"
-            title="The true/false column added to kept rows"
-            spellCheck={false}
-            placeholder={flagColumn({ id: rule.id })}
-            value={rule.column ?? ''}
-            onChange={(e) => onChange({ column: e.target.value })}
-          />
-        )}
-        <Badge tone={tierTone(rule.tier)}>{tier?.description}</Badge>
-        <span className="flex-1" />
-        <ActionButton onClick={() => onMove(-1)} disabled={index === 0} title="Move up (earlier rules win)" label="Move rule up">
-          ↑
-        </ActionButton>
-        <ActionButton onClick={() => onMove(1)} disabled={index === count - 1} title="Move down" label="Move rule down">
-          ↓
-        </ActionButton>
-        <ActionButton onClick={onRemove} danger title="Remove rule" label="Remove rule">
-          ✕
-        </ActionButton>
+        <IconButton label="Move rule up (earlier rules win)" onClick={() => onMove(-1)} disabled={index === 0}>
+          <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Move rule down" onClick={() => onMove(1)} disabled={index === count - 1}>
+          <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
+        </IconButton>
+        <IconButton label="Remove rule" variant="crit" onClick={onRemove}>
+          <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+        </IconButton>
       </div>
-      <textarea
-        className={inputClass}
-        style={{ minHeight: '2.6rem', resize: 'vertical' }}
-        aria-label="Condition"
-        spellCheck={false}
-        rows={1}
-        placeholder="SQL condition that marks a bad row, e.g. fare < 0"
-        value={rule.when}
-        onChange={(e) => onChange({ when: e.target.value })}
-      />
-      <input
-        className="os-field os-field-sm"
-        aria-label="Note"
-        placeholder="Note (optional): what this rule catches"
-        value={rule.note ?? ''}
-        onChange={(e) => onChange({ note: e.target.value })}
-      />
+      <Field label="Condition that marks a bad row">
+        <textarea
+          className={code}
+          style={{ minHeight: 40, resize: 'vertical' }}
+          spellCheck={false}
+          rows={1}
+          placeholder="fare < 0"
+          value={rule.when}
+          onChange={(e) => onChange({ when: e.target.value })}
+        />
+      </Field>
+      <div className="rule-fields">
+        <Field label="Matching rows" hint={tier?.description}>
+          <select className="os-field" value={rule.tier} onChange={(e) => onChange({ tier: e.target.value as QualityRule['tier'] })}>
+            {RULE_TIERS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {rule.tier === 'flag' && (
+          <Field label="Flag column">
+            <input
+              className={code}
+              title="The true/false column added to kept rows"
+              spellCheck={false}
+              placeholder={flagColumn({ id: rule.id })}
+              value={rule.column ?? ''}
+              onChange={(e) => onChange({ column: e.target.value })}
+            />
+          </Field>
+        )}
+        <Field label="Rule id">
+          <input className={code} spellCheck={false} value={rule.id} onChange={(e) => onChange({ id: e.target.value })} />
+        </Field>
+        <Field label="Note (optional)">
+          <input className="os-field w-full" placeholder="What this rule catches" value={rule.note ?? ''} onChange={(e) => onChange({ note: e.target.value })} />
+        </Field>
+      </div>
       {error ? (
-        <ErrorText text={error} />
+        <Notice>{error}</Notice>
       ) : (
         stat && (
-          <p className="os-tabular-nums m-0 text-[12px]" style={{ color: 'var(--text-body)' }}>
+          <p className="os-tabular-nums m-0" style={{ color: 'var(--text-heading)' }}>
             {describeStat(stat)}
           </p>
         )
       )}
-    </Well>
+    </li>
   );
 }
 
 function TestSummary({ result }: { result: RulesTestResult }) {
-  if (result.error) return <ErrorText text={result.error} />;
+  if (result.error) return <Notice>{result.error}</Notice>;
   const n = (v?: number) => (v ?? 0).toLocaleString();
   return (
-    <p className="os-tabular-nums m-0 text-[12.5px]" style={{ color: 'var(--text-body)' }}>
-      {n(result.rowsIn)} rows → <strong>{n(result.rowsOut)} kept</strong> · {n(result.rejected)} rejected · {n(result.quarantined)} quarantined
-      <span style={{ color: 'var(--text-subtle)' }}> · {n(result.durationMs)} ms</span>
+    <p className="os-tabular-nums m-0" role="status">
+      Of {n(result.rowsIn)} rows, <strong style={{ color: 'var(--text-heading)' }}>{n(result.rowsOut)} would be kept</strong>, {n(result.rejected)} rejected and{' '}
+      {n(result.quarantined)} quarantined. <span style={{ color: 'var(--text-muted)' }}>Counted in {n(result.durationMs)} ms; nothing was changed.</span>
     </p>
   );
 }
 
-function ErrorText({ text }: { text: string }) {
-  return (
-    <p className="m-0 whitespace-pre-wrap text-[12px]" style={{ color: 'var(--danger)' }}>
-      {text}
-    </p>
-  );
-}
-
-/** "PUT /api/... failed: 400 rule x: ..." -> "rule x: ..." */
+/** "PUT /api/... failed: 400 invalid rules: rule x: ..." -> "rule x: ..." */
 function cleanError(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
-  return message.replace(/^\w+ \S+ failed: \d+ /, '').replace(/^invalid rules: /, '');
+  return apiErrorMessage(err).replace(/^invalid rules: /, '');
 }

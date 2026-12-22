@@ -8,19 +8,6 @@ export const RULE_TIERS: { value: RuleTier; label: string; description: string }
   { value: 'monitor', label: 'Monitor', description: 'Change nothing; only count the rows that match.' },
 ];
 
-export function tierTone(tier: RuleTier): 'danger' | 'warning' | 'info' | 'neutral' {
-  switch (tier) {
-    case 'reject':
-      return 'danger';
-    case 'quarantine':
-      return 'warning';
-    case 'flag':
-      return 'info';
-    default:
-      return 'neutral';
-  }
-}
-
 // Mirrors control-plane/internal/datasets/rules.go.
 export const MAX_RULES = 200;
 export const MAX_RULE_WHEN = 4000;

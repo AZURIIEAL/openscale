@@ -28,26 +28,34 @@ export function isValidDatasetName(name: string): boolean {
   return /^[a-z][a-z0-9_]{0,62}$/.test(name);
 }
 
-export function statusTone(status: DatasetStatus): 'success' | 'warning' | 'danger' {
+/** The pill's tone: an ingest is work in progress, not a warning. */
+export function statusTone(status: DatasetStatus): 'good' | 'crit' | 'live' {
   switch (status) {
     case 'ready':
-      return 'success';
+      return 'good';
     case 'failed':
-      return 'danger';
+      return 'crit';
     default:
-      return 'warning';
+      return 'live';
   }
 }
 
 export function statusLabel(status: DatasetStatus): string {
   switch (status) {
     case 'ready':
-      return 'ready';
+      return 'Ready';
     case 'failed':
-      return 'failed';
+      return 'Failed';
     default:
-      return 'ingesting';
+      return 'Ingesting';
   }
+}
+
+/** Datasets whose name, layer or source contains the text. */
+export function filterDatasets(datasets: Dataset[], text: string): Dataset[] {
+  const q = text.trim().toLowerCase();
+  if (q === '') return datasets;
+  return datasets.filter((d) => [d.name, d.layer, sourceLabel(d)].some((s) => s.toLowerCase().includes(q)));
 }
 
 export function formatRows(n: number | undefined): string {

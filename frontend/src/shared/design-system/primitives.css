@@ -379,6 +379,189 @@
   }
 }
 
+/* ---- Tables: a heading row on a sunken fill, a fine line between rows.
+   The frame scrolls sideways, never the page. ---- */
+.os-table-frame {
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.os-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+  text-align: left;
+}
+.os-table th {
+  padding: 9px 14px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.os-table thead.os-sticky th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.os-table td {
+  padding: 11px 14px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-body);
+}
+.os-table-compact td {
+  padding-block: 7px;
+}
+.os-table .os-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+/* A row whose name is a button: the whole row takes the click. */
+.os-table tr.os-row-link {
+  position: relative;
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+.os-table tr.os-row-link:hover {
+  background: var(--surface-hover);
+}
+.os-row-link button.os-row-target::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* ---- Tabs ---- */
+.os-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-default);
+}
+.os-tabs > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: var(--text-control);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.os-tabs > button:focus-visible {
+  outline-offset: -2px;
+}
+.os-tabs > button:hover {
+  color: var(--text-heading);
+}
+.os-tabs > button[aria-selected='true'] {
+  border-bottom-color: var(--brand);
+  color: var(--text-heading);
+}
+
+/* ---- Lists you pick one item from ---- */
+.os-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-list-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  color: var(--text-body);
+  font-size: var(--text-control);
+  text-align: left;
+  cursor: pointer;
+}
+.os-list-item:hover {
+  background: var(--surface-hover);
+}
+.os-list-item[aria-current='true'] {
+  background: var(--surface-selected);
+  color: var(--text-heading);
+}
+:root[data-theme='light'] .os-list-item[aria-current='true'] {
+  background: var(--surface-hover);
+}
+
+/* ---- Dialog: the browser's own, so focus stays inside and returns ---- */
+.os-dialog {
+  width: min(512px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text-body);
+  padding: var(--gutter-card);
+}
+.os-dialog::backdrop {
+  background: var(--scrim);
+}
+
+/* ---- Messages ---- */
+.os-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.os-notice > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.os-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 62ch;
+  padding: 20px 0 8px;
+}
+.os-link {
+  color: var(--text-heading);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  cursor: pointer;
+}
+.os-link:hover {
+  text-decoration-color: currentColor;
+}
+.os-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 1px dashed var(--border-field);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  text-align: center;
+  cursor: pointer;
+}
+.os-drop:hover,
+.os-drop[data-over='true'] {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+.os-drop:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 /* ---- Type ---- */
 .os-label {
   font-family: var(--font-core);

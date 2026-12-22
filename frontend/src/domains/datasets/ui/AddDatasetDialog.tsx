@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Panel } from '@/shared/design-system/Panel';
+import { FileUp } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { formatBytes } from '@/domains/data-catalog/domain/rules';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Button } from '@/shared/design-system/Button';
+import { Dialog } from '@/shared/design-system/Dialog';
+import { Field } from '@/shared/design-system/Field';
+import { Notice } from '@/shared/design-system/Notice';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { ProgressMeter } from '@/shared/design-system/ProgressMeter';
 import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
@@ -8,9 +14,6 @@ import { isSupportedFilename, isValidDatasetName, nameFromFilename, SUPPORTED_EX
 import type { DatasetLayer } from '../domain/entities';
 
 type Mode = 'upload' | 'url';
-
-const inputClass = 'os-field w-full';
-const labelClass = 'os-label';
 
 interface AddDatasetDialogProps {
   onClose: () => void;
@@ -31,7 +34,7 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
   const [nameTouched, setNameTouched] = useState(false);
   const [layer, setLayer] = useState<DatasetLayer>('bronze');
   const [progress, setProgress] = useState<number | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
 
   const upload = useUploadDataset();
   const fromUrl = useCreateDatasetFromUrl();
@@ -43,14 +46,6 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
   const nameOk = isValidDatasetName(effectiveName);
   const fileOk = file !== null && isSupportedFilename(file.name);
   const canSubmit = !pending && nameOk && (mode === 'upload' ? fileOk : url.trim().length > 0);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -65,120 +60,106 @@ export function AddDatasetDialog({ onClose, onCreated }: AddDatasetDialogProps) 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'var(--scrim)' }} role="dialog" aria-modal="true" aria-label="Add data">
-      <Panel className="flex w-full max-w-lg flex-col gap-4 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-              Data Catalog
-            </span>
-            <h2 className="m-0 mt-1 text-lg" style={{ color: 'var(--text-heading)' }}>
-              Add data
-            </h2>
+    <Dialog title="Add data" onClose={onClose} busy={pending}>
+      <form className="flex flex-col gap-4" onSubmit={submit}>
+        <div><SegmentedToggle<Mode>
+          value={mode}
+          onChange={setMode}
+          items={[
+            { value: 'upload', label: 'Upload a file' },
+            { value: 'url', label: 'From a URL' },
+          ]}
+        /></div>
+
+        {mode === 'upload' ? (
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="os-drop"
+              data-over={over}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(true);
+              }}
+              onDragLeave={() => setOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setOver(false);
+                if (!pending && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+              }}
+            >
+              <input
+                type="file"
+                className="sr-only"
+                accept={SUPPORTED_EXTENSIONS.join(',')}
+                onChange={(e) => e.target.files?.[0] && setFile(e.target.files[0])}
+                disabled={pending}
+              />
+              <FileUp size={22} strokeWidth={1.5} aria-hidden="true" style={{ color: 'var(--text-muted)' }} />
+              <span className="font-semibold" style={{ color: 'var(--text-heading)', overflowWrap: 'anywhere' }}>
+                {file ? file.name : 'Drop a file here, or choose one'}
+              </span>
+              <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                {file ? `${formatBytes(file.size)}. Choose another file to replace it.` : 'CSV, TSV, Parquet or JSON lines; .gz is fine.'}
+              </span>
+            </label>
+            {file && !fileOk && <Notice>That file type isn’t supported. Use CSV, TSV, Parquet or JSON lines; .gz is fine.</Notice>}
           </div>
-          <SegmentedToggle<Mode>
-            value={mode}
-            onChange={setMode}
-            items={[
-              { value: 'upload', label: 'Upload a file' },
-              { value: 'url', label: 'From a URL' },
-            ]}
-          />
+        ) : (
+          <Field label="URL" hint="The worker downloads it; public http(s) addresses only.">
+            <input
+              className="os-field os-font-mono w-full"
+              type="url"
+              placeholder="https://example.com/export.csv"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              disabled={pending}
+              spellCheck={false}
+              autoFocus
+            />
+          </Field>
+        )}
+
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+          <Field
+            label="Name"
+            hint="This is the table name in SQL."
+            error={effectiveName && !nameOk ? 'Use lowercase letters, digits and underscores, starting with a letter.' : null}
+          >
+            <input
+              className="os-field os-font-mono w-full"
+              aria-invalid={effectiveName !== '' && !nameOk}
+              value={effectiveName}
+              onChange={(e) => {
+                setNameTouched(true);
+                setName(e.target.value);
+              }}
+              placeholder={mode === 'upload' ? 'taken from the file name' : 'taken from the URL'}
+              maxLength={63}
+              spellCheck={false}
+              disabled={pending}
+            />
+          </Field>
+          <Field label="Layer">
+            <select className="os-field" value={layer} onChange={(e) => setLayer(e.target.value as DatasetLayer)} disabled={pending}>
+              <option value="bronze">bronze</option>
+              <option value="silver">silver</option>
+              <option value="gold">gold</option>
+            </select>
+          </Field>
         </div>
 
-        <form className="flex flex-col gap-3" onSubmit={submit}>
-          {mode === 'upload' ? (
-            <label className="flex flex-col gap-1">
-              <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-                File
-              </span>
-              <input
-                ref={fileInput}
-                type="file"
-                accept={SUPPORTED_EXTENSIONS.join(',')}
-                className="text-[13px]"
-                style={{ color: 'var(--text-body)' }}
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                disabled={pending}
-              />
-              <span className="text-[12px]" style={{ color: file && !fileOk ? 'var(--danger)' : 'var(--text-muted)' }}>
-                {file && !fileOk ? 'Unsupported type. ' : ''}CSV, TSV, Parquet or JSON lines; .gz is fine.
-              </span>
-            </label>
-          ) : (
-            <label className="flex flex-col gap-1">
-              <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-                URL
-              </span>
-              <input
-                className={`${inputClass} os-font-mono`}
-                type="url"
-                placeholder="https://example.com/export.csv"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                disabled={pending}
-                spellCheck={false}
-                autoFocus
-              />
-              <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                The worker downloads it; public http(s) addresses only.
-              </span>
-            </label>
-          )}
+        {progress !== null && <ProgressMeter value={Math.round(progress * 100)} leftLabel="Uploading" rightLabel={`${Math.round(progress * 100)}%`} />}
+        {error && <Notice>{apiErrorMessage(error)}</Notice>}
 
-          <div className="grid grid-cols-[1fr_auto] gap-3">
-            <label className="flex flex-col gap-1">
-              <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-                Name
-              </span>
-              <input
-                className={`${inputClass} os-font-mono`}
-                value={effectiveName}
-                onChange={(e) => {
-                  setNameTouched(true);
-                  setName(e.target.value);
-                }}
-                placeholder="derived from the file name"
-                maxLength={63}
-                spellCheck={false}
-                disabled={pending}
-              />
-              <span className="text-[12px]" style={{ color: effectiveName && !nameOk ? 'var(--danger)' : 'var(--text-muted)' }}>
-                {effectiveName && !nameOk ? 'lowercase letters, digits and underscores, starting with a letter' : 'This is the table name in SQL.'}
-              </span>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-                Layer
-              </span>
-              <select className={`${inputClass} os-font-mono`} value={layer} onChange={(e) => setLayer(e.target.value as DatasetLayer)} disabled={pending}>
-                <option value="bronze">bronze</option>
-                <option value="silver">silver</option>
-                <option value="gold">gold</option>
-              </select>
-            </label>
-          </div>
-
-          {progress !== null && (
-            <ProgressMeter value={Math.round(progress * 100)} leftLabel="Uploading" rightLabel={`${Math.round(progress * 100)}%`} />
-          )}
-
-          {error && (
-            <p className="m-0 text-[13px]" style={{ color: 'var(--danger)' }}>
-              {error instanceof Error ? error.message : 'Could not add the dataset.'}
-            </p>
-          )}
-
-          <div className="flex items-center gap-3">
-            <RunButton type="submit" disabled={!canSubmit}>
-              {pending ? (mode === 'upload' ? 'Uploading…' : 'Queuing…') : mode === 'upload' ? 'Upload' : 'Fetch'}
-            </RunButton>
-            <button type="button" className="text-[13px] underline" style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }} onClick={onClose} disabled={pending}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      </Panel>
-    </div>
+        <div className="flex justify-end gap-2">
+          <Button onClick={onClose} disabled={pending}>
+            Cancel
+          </Button>
+          <RunButton type="submit" disabled={!canSubmit}>
+            {pending ? (mode === 'upload' ? 'Uploading…' : 'Queuing…') : mode === 'upload' ? 'Upload' : 'Fetch'}
+          </RunButton>
+        </div>
+      </form>
+    </Dialog>
   );
 }

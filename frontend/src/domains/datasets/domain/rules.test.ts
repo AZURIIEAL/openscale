@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dataset, ProfileColumn } from './entities';
-import { countOf, formatNullShare, formatRows, formatStat, hasPendingDataset, isSupportedFilename, isValidDatasetName, nameFromFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from './rules';
+import { countOf, filterDatasets, formatNullShare, formatRows, formatStat, hasPendingDataset, isSupportedFilename, isValidDatasetName, nameFromFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from './rules';
 
 const ds = (over: Partial<Dataset> = {}): Dataset => ({
   id: 'id',
@@ -48,10 +48,10 @@ describe('isValidDatasetName / isSupportedFilename', () => {
 
 describe('status helpers', () => {
   it('maps status to tone and label', () => {
-    expect(statusTone('ready')).toBe('success');
-    expect(statusTone('failed')).toBe('danger');
-    expect(statusTone('pending')).toBe('warning');
-    expect(statusLabel('pending')).toBe('ingesting');
+    expect(statusTone('ready')).toBe('good');
+    expect(statusTone('failed')).toBe('crit');
+    expect(statusTone('pending')).toBe('live');
+    expect(statusLabel('pending')).toBe('Ingesting');
   });
   it('detects pending datasets for polling', () => {
     expect(hasPendingDataset(undefined)).toBe(false);
@@ -94,5 +94,17 @@ describe('profileWarnings', () => {
   });
   it('is quiet on an empty dataset', () => {
     expect(profileWarnings(col({ distinct: 1 }), 0)).toEqual([]);
+  });
+});
+
+describe('filterDatasets', () => {
+  const list = [ds({ name: 'orders' }), ds({ name: 'trips', layer: 'gold', source: { kind: 'url', url: 'https://x.example/taxi.csv' } })];
+  it('matches name, layer and source, ignoring case', () => {
+    expect(filterDatasets(list, ' ORD ').map((d) => d.name)).toEqual(['orders']);
+    expect(filterDatasets(list, 'gold').map((d) => d.name)).toEqual(['trips']);
+    expect(filterDatasets(list, 'taxi').map((d) => d.name)).toEqual(['trips']);
+  });
+  it('returns everything for a blank filter', () => {
+    expect(filterDatasets(list, '  ')).toHaveLength(2);
   });
 });

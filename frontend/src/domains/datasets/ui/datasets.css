@@ -1,0 +1,45 @@
+.datasets {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+}
+/* With a dataset open: list and detail side by side when there is room,
+   otherwise the detail alone, with a way back. */
+.datasets[data-open='true'] > .datasets-list {
+  display: none;
+}
+@media (min-width: 1180px) {
+  .datasets[data-open='true'] {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .datasets[data-open='true'] > .datasets-list {
+    display: flex;
+  }
+  .datasets-back {
+    display: none;
+  }
+}
+@media (max-width: 1179px) {
+  .datasets-close {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .datasets-wide {
+    display: none;
+  }
+}
+.rule-row {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.rule-fields {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .rule-fields {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+}

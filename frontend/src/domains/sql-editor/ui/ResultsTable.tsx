@@ -1,4 +1,5 @@
-import { Panel } from '@/shared/design-system/Panel';
+import { Download } from 'lucide-react';
+import { Button } from '@/shared/design-system/Button';
 import { buildCsv, formatCellValue, formatDurationMs, isNumericCell } from '../domain/rules';
 import type { QueryResult } from '../domain/entities';
 
@@ -17,50 +18,32 @@ function downloadCsv(result: QueryResult) {
   URL.revokeObjectURL(url);
 }
 
-/** Dynamic-column results grid -- columns aren't known ahead of time,
- * unlike this app's other bespoke tables, so headers/cells render straight
- * from the query response. Numeric columns get the same os-tabular-nums
- * right-alignment treatment as JobRunsTable/RecentRunsTable. */
-export function ResultsTable({ result }: { result: QueryResult }) {
+/** A result as a table, with its size, timing and a CSV download. The
+ * columns come from the query, so numbers are told apart cell by cell. */
+export function ResultsTable({ result, maxHeight }: { result: QueryResult; maxHeight?: number | string }) {
+  const numeric = result.columns.map((_, j) => result.rows.some((r) => isNumericCell(r[j])));
   return (
-    <Panel className="flex flex-col gap-3 p-4">
+    <div className="flex min-h-0 min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="os-font-mono os-tabular-nums text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          {result.rowCount.toLocaleString()} row{result.rowCount === 1 ? '' : 's'} · {formatDurationMs(result.durationMs)}
-          {result.truncated ? ' · results truncated at 500 rows' : ''}
+        <span className="os-tabular-nums text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          {result.rowCount.toLocaleString()} row{result.rowCount === 1 ? '' : 's'} in {formatDurationMs(result.durationMs)}
+          {result.truncated ? '. Only the first 500 are shown.' : ''}
         </span>
-        <button
-          type="button"
-          disabled={result.rows.length === 0}
-          className="text-[12px] font-semibold"
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: result.rows.length === 0 ? 'default' : 'pointer',
-            padding: 0,
-            color: 'var(--brand)',
-            opacity: result.rows.length === 0 ? 0.5 : 1,
-          }}
-          onClick={() => downloadCsv(result)}
-        >
-          Export CSV
-        </button>
+        <Button size="sm" disabled={result.rows.length === 0} onClick={() => downloadCsv(result)}>
+          <Download size={14} strokeWidth={1.75} aria-hidden="true" /> Export CSV
+        </Button>
       </div>
       {result.rows.length === 0 ? (
-        <p className="m-0 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-          Query succeeded with no rows returned.
+        <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+          The query ran and returned no rows.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr style={{ background: 'var(--surface-sunken)' }}>
+        <div className="os-table-frame" style={{ maxHeight }} tabIndex={0} role="region" aria-label="Query results">
+          <table className="os-table os-table-compact os-font-mono">
+            <thead className="os-sticky">
+              <tr>
                 {result.columns.map((col, i) => (
-                  <th
-                    key={`${col}-${i}`}
-                    className="os-font-mono text-left"
-                    style={{ padding: '10px 12px', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
-                  >
+                  <th key={`${col}-${i}`} className={numeric[i] ? 'os-num' : undefined}>
                     {col}
                   </th>
                 ))}
@@ -72,12 +55,8 @@ export function ResultsTable({ result }: { result: QueryResult }) {
                   {row.map((cell, j) => (
                     <td
                       key={j}
-                      className={`os-font-mono px-3 py-2 text-[12.5px] ${isNumericCell(cell) ? 'os-tabular-nums text-right' : 'text-left'}`}
-                      style={{
-                        borderTop: '1px solid var(--border-subtle)',
-                        color: cell === null || cell === undefined ? 'var(--text-subtle)' : 'var(--text-body)',
-                        whiteSpace: 'nowrap',
-                      }}
+                      className={isNumericCell(cell) ? 'os-num' : undefined}
+                      style={{ whiteSpace: 'nowrap', color: cell === null || cell === undefined ? 'var(--text-subtle)' : undefined }}
                     >
                       {formatCellValue(cell)}
                     </td>
@@ -88,6 +67,6 @@ export function ResultsTable({ result }: { result: QueryResult }) {
           </table>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }
