@@ -75,7 +75,7 @@ def sql_transform(ctx: JobContext) -> None:
             set_variables(con, ctx.variables)
         except InvalidRule as exc:
             raise JobFailed(str(exc)) from exc
-        lockdown(con)
+        lockdown(con, project_id)
 
         # Everything that can be checked is checked before the output row is
         # touched, so a typo never leaves a failed dataset behind.

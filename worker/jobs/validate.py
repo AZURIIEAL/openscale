@@ -59,7 +59,7 @@ def validate(ctx: JobContext) -> None:
         try:
             clear_output_files(project_id, out_id)
             con = connect(project_id=project_id, memory_limit=MEMORY_LIMIT)
-            lockdown(con)
+            lockdown(con, project_id)
             ctx.log(f"validating {name} with {len(rules)} rule(s) into {output}")
             run = apply_rules(
                 con,

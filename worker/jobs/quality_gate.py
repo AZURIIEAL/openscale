@@ -55,7 +55,7 @@ def quality_gate(ctx: JobContext) -> None:
         con = connect(project_id=project_id, memory_limit=MEMORY_LIMIT)
         attach_views(con, [DatasetView(d["name"], paths.data_glob(project_id, d["id"])) for d in datasets])
         set_variables(con, ctx.variables)
-        lockdown(con)
+        lockdown(con, project_id)
         check_single_select(con, sql)
         passed = gate_verdict(con.execute(sql).fetchall())
     except (GateError, RejectedSQL, InvalidRule) as exc:

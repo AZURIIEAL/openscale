@@ -33,7 +33,7 @@ class Session:
     def open(cls, project_id: str, views: list[DatasetView]) -> "Session":
         con = connect(project_id=project_id, memory_limit=MEMORY_LIMIT, threads=THREADS)
         attach_views(con, views)
-        lockdown(con)
+        lockdown(con, project_id)
         return cls(con)
 
     def close(self) -> None:

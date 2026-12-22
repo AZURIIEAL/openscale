@@ -133,3 +133,25 @@ def test_referenced_tables_rejects_unparseable_sql(con):
     with pytest.raises(RejectedSQL):
         referenced_tables(con, "SELEC 1")
 
+
+
+@pytest.mark.parametrize("url", [
+    "http://mlflow:5000/version",
+    "https://example.com/x.csv",
+    "s3://openscale-lake/projects/other/datasets/d/data/part-00000.parquet",
+    "s3://openscale-lake/projects/*/datasets/*/data/*.parquet",
+    "s3://openscale-lake/projects/p1/../other/x.parquet",
+    "s3://openscale-lake/projects/p10/x.parquet",
+])
+def test_lockdown_reaches_nothing_but_the_project(con, url):
+    # The refusal must come from the configuration, before any connection:
+    # untrusted SQL could otherwise read every service on the network.
+    lockdown(con, project_id="p1")
+    with pytest.raises(duckdb.PermissionException, match="disabled by configuration"):
+        con.execute(f"SELECT * FROM read_text('{url}')").fetchall()
+
+
+def test_lockdown_without_a_project_reads_nothing_external(con):
+    lockdown(con)
+    with pytest.raises(duckdb.PermissionException, match="disabled by configuration"):
+        con.execute("SELECT * FROM read_text('s3://openscale-lake/projects/p1/x')").fetchall()

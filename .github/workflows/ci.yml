@@ -55,7 +55,7 @@ jobs:
           cache-dependency-path: worker/requirements.txt
       # The unit tests import only pandas/duckdb-level modules; installing
       # the full Spark/MLflow stack would add minutes for nothing.
-      - run: pip install pandas==2.3.3 pyarrow requests pytest duckdb -e ../libs/openscale
+      - run: pip install pandas==2.3.3 pyarrow requests pytest duckdb==2.0.1 -e ../libs/openscale
       - run: python -m pytest
 
   python-libs:

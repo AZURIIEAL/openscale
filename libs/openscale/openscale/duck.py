@@ -3,9 +3,8 @@
 connect() builds an in-memory connection with httpfs and a MinIO secret
 from the same env vars the Go control-plane and the worker use
 (MINIO_ENDPOINT, MINIO_ACCESS_KEY, MINIO_SECRET_KEY). Pass `scope` to limit
-the secret to one project's prefix: reads outside it then carry no
-credentials and fail against a private bucket, which is how the query
-engine keeps one project's SQL out of another's files.
+the secret to one project's prefix, so reads outside it carry no
+credentials. lockdown() is what makes a connection safe for untrusted SQL.
 """
 
 import os
@@ -76,10 +75,17 @@ def attach_views(con: duckdb.DuckDBPyConnection, views: list[DatasetView]) -> No
         con.execute(f"CREATE OR REPLACE VIEW {quote_ident(v.name)} AS SELECT * FROM read_parquet({_q(v.path)})")
 
 
-def lockdown(con: duckdb.DuckDBPyConnection) -> None:
-    """Turns the connection into a query-only sandbox for untrusted SQL:
-    no local filesystem, and the configuration (secrets included) frozen.
-    Must run after connect() and attach_views(). External (S3) access stays
-    on because that is where the data is; the scoped secret bounds it."""
+def lockdown(con: duckdb.DuckDBPyConnection, project_id: str | None = None) -> None:
+    """Turns the connection into a sandbox for untrusted SQL: it can reach
+    the project's own prefix in the lake and nothing else -- no local files,
+    no other project, and no HTTP, which would otherwise let a query read
+    every service on the network (read_text('http://mlflow:5000/...')) or
+    send data out in a URL. The configuration, secrets included, is frozen.
+    Must run after connect() and attach_views(). Without project_id nothing
+    outside the connection is readable."""
+    if project_id:
+        # DuckDB matches this as a directory prefix, after refusing "..".
+        con.execute(f"SET allowed_directories = [{_q(project_scope(project_id))}]")
+    con.execute("SET enable_external_access = false")
     con.execute("SET disabled_filesystems = 'LocalFileSystem'")
     con.execute("SET lock_configuration = true")
