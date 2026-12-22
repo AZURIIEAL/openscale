@@ -34,8 +34,9 @@ Milestone 1 ("upload a CSV and query it") is complete on `main`.
 ### Redesign ("Blue hour", agreed 2026-12)
 `DESIGN.md` is the design system; `PRODUCT.md` says who it is for. Done: tokens, shared components, sidebar, top bar,
 notifications (`domains/notifications`: failed runs of the last 24 h + pending suggestions). There is one look: the 12
-interface styles and shadow depth are gone (migration 0021). Next: Home (verdict of the last 24 h, one card per
-pipeline, needs per-pipeline recent runs from the API), then the SQL Editor (query above results, one side panel).
+interface styles and shadow depth are gone (migration 0021). Home is done too: `domains/home/domain/jobs.ts` (pure:
+cards, verdict, activity) over `GET .../home/jobs` (`db.ProjectHomeJobs`: every pipeline + one-off jobs of 7 days, one per
+job and dataset). Next: the SQL Editor (query above results, one foldable side panel, syntax colours).
 Colours come only from `tokens.css`; `RunButton` once per area, `Button` for the rest.
 
 ### Known follow-ups

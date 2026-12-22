@@ -100,7 +100,7 @@ Dark is the default. The light theme is the same building by day: the same layer
 Cool, close neutrals with one warm light. The values above are the dark theme; `frontend/src/shared/design-system/tokens.css` holds both themes and is the source of truth.
 
 ### Primary
-- **Lamp** (#ffc27a dark, #96500c light): the main action, the icon of the current screen, focus, the first chart series and the wordmark's brackets. People can choose another accent; each has one value per theme and is tested for contrast in both (`frontend/src/app/accent-presets.test.ts`).
+- **Lamp** (#ffc27a dark, #96500c light): the main action, the icon of the current screen, focus, the first series of dashboard charts and the wordmark's brackets. People can choose another accent; each has one value per theme and is tested for contrast in both (`frontend/src/app/accent-presets.test.ts`).
 - **Live** (#ffc27a dark, #8a5200 light): running and queued work. It stays amber whichever accent is chosen.
 
 ### Neutral
@@ -120,7 +120,8 @@ Cool, close neutrals with one warm light. The values above are the dark theme; `
 **Font:** Onest, self-hosted, for everything people read. **Mono:** JetBrains Mono, for SQL, code, identifiers and log output.
 
 ### Hierarchy
-- **Title** (600, 16px, 1.3, -0.01em): panel headings and the screen name in the top bar. Home's panels use 18px.
+- **Title** (600, 16px, 1.3, -0.01em): panel headings and the screen name in the top bar.
+- **Verdict** (600, 22 to 27px, 1.2, -0.022em): the sentence Home opens with. One per screen, and only there.
 - **Body** (400, 14px, 1.5): text and controls. Prose stays under 75 characters a line.
 - **Label** (500, 13px): field labels, table headings and captions, in sentence case.
 - **Figures** use tabular numerals wherever they line up or update.
@@ -161,6 +162,11 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 
 ### Status
 - **`StatusPill`**, **`Led`** and **`Badge`** pair a color with a word. Running and queued work is lamp light, not warning yellow. **`Spinner`** fades instead of spinning when reduced motion is on.
+
+### Job cards (Home)
+- One card per pipeline or one-off job, 174px high, failures first. A failed card has a red border, the reason, and its log.
+- A running card is **lit** (#ffdca8 with dark text, the same in both themes). It dims when the run ends: this is Home's only animation, and it is skipped under reduced motion.
+- Past runs are neutral bars (#5b708d dark, #9db0c7 light), as tall as the run was long, with failures in red. They never use the accent, which could be mistaken for red.
 
 ### Notifications
 - The bell lists runs that failed in the last 24 hours and suggestions waiting for a decision. Its dot appears only when something is new since the list was last opened.

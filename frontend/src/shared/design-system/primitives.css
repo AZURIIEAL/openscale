@@ -368,6 +368,17 @@
   }
 }
 
+/* A chart axis too narrow for every label keeps each fourth, ending on
+   the newest. */
+.os-axis {
+  container-type: inline-size;
+}
+@container (max-width: 620px) {
+  .os-axis > :not(:nth-last-child(4n + 1)) > .os-axis-label {
+    visibility: hidden;
+  }
+}
+
 /* ---- Type ---- */
 .os-label {
   font-family: var(--font-core);

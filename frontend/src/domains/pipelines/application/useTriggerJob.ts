@@ -16,7 +16,7 @@ export function useTriggerJob() {
       // The runs table polls every 10s; invalidating makes the new queued
       // row show up on the next tick rather than guessing at the page shape.
       queryClient.invalidateQueries({ queryKey: runsQueryKey(slug) });
-      queryClient.invalidateQueries({ queryKey: ['home', slug, 'overview'] });
+      queryClient.invalidateQueries({ queryKey: ['home', slug] });
     },
   });
 }

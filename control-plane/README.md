@@ -117,6 +117,7 @@ Project and other routes:
 | GET | `/api/projects/{p}/ws/jobs/{id}` | WebSocket: live `status`/`log` events for one of the project's runs (`404` before the upgrade for another project's run) |
 | GET | `/api/projects/{p}/saved-queries` | The project's saved queries; those with a `chart` are its dashboard tiles |
 | PUT / DELETE | `/api/projects/{p}/saved-queries/{name}` | Create or replace `{"sql", "chart"?: {"type": "line"\|"bar"\|"hbar"\|"number", "x"?, "y"}}` (`internal/queries`: one read-only statement, x required except for number) · delete |
+| GET | `/api/projects/{p}/home/jobs` | Home's job cards: every pipeline, and one-off jobs of the last 7 days (one per job and dataset), each with its newest 14 runs: progress in steps, the failed step's own error, and `logRunId` for its log |
 | GET | `/api/projects/{p}/home/stats` | Home: dataset/row/byte totals, pipeline and saved-query counts, job runs per day for 14 days (`runsByDay`, zeros included), `lastRunAt` |
 | GET / POST | `/api/projects/{p}/datasets` | List datasets · create one: `multipart/form-data` (`name`?, `layer`?, `file`) streams the file to the lake and queues `dataset_ingest`; JSON `{"name"?, "layer"?, "url"}` queues `dataset_fetch` (download + ingest). Returns `202 {dataset, run}` |
 | GET / DELETE | `/api/projects/{p}/datasets/{name}` | One dataset (schema, counts, status, error) · delete it and its lake files |

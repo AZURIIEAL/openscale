@@ -175,6 +175,11 @@
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Drawer and toggle movement."
+      },
+      {
+        "name": "lights-out",
+        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A running job's card dimming when it ends."
       }
     ],
     "breakpoints": [
@@ -235,6 +240,13 @@
       "description": "A state in words, with a dot.",
       "html": "<span class=\"ds-pill\"><i></i>running</span>",
       "css": ".ds-pill{display:inline-flex;align-items:center;gap:8px;color:var(--live);font:500 13px 'Onest',sans-serif}.ds-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Lit job card",
+      "kind": "custom",
+      "description": "A job that is running now, on Home.",
+      "html": "<article class=\"ds-lit\"><strong>emissions_refresh</strong><span>2 of 5 steps done</span></article>",
+      "css": ".ds-lit{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:12px;background:var(--lit);color:var(--lit-ink);font:400 14px/1.4 'Onest',sans-serif}.ds-lit strong{font-weight:600;font-size:16px}.ds-lit span{color:var(--lit-muted)}"
     }
   ],
   "narrative": {
@@ -275,6 +287,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "81e2bab52543e93c903e645a3871394e42a21d171324696f2bcf354d5fc8ee3e"
+    "digest": "003239c5d1bf6b1b0768bfa7004599a44be5c5db6b5f220341ee7363025d7e49"
   }
 }

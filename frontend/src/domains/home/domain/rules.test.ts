@@ -16,18 +16,19 @@ function stats(overrides: Partial<ProjectHomeStats> = {}): ProjectHomeStats {
 }
 
 describe('toHomeStats', () => {
-  it('turns the project stats into the four headline cards', () => {
+  it('turns the project stats into the figures strip', () => {
     expect(toHomeStats(stats())).toEqual([
       { id: 'datasets', label: 'datasets', value: '3' },
-      { id: 'rows', label: 'rows stored', value: '1.3M' },
-      { id: 'storage', label: 'storage used', value: '5.00 MB' },
+      { id: 'rows', label: 'rows', value: '1.3M' },
+      { id: 'storage', label: 'stored', value: '5.00 MB' },
       { id: 'pipelines', label: 'pipelines', value: '2' },
+      { id: 'queries', label: 'saved queries', value: '4' },
     ]);
   });
 
   it('shows zeros, not dashes, for an empty project', () => {
-    const cards = toHomeStats(stats({ datasets: 0, totalRows: 0, storageBytes: 0, pipelines: 0 }));
-    expect(cards.map((c) => c.value)).toEqual(['0', '0', '0 B', '0']);
+    const cards = toHomeStats(stats({ datasets: 0, totalRows: 0, storageBytes: 0, pipelines: 0, savedQueries: 0 }));
+    expect(cards.map((c) => c.value)).toEqual(['0', '0', '0 B', '0', '0']);
   });
 });
 

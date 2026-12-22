@@ -299,11 +299,11 @@ export function ConsoleBarChart({
             )}
           </div>
           {variant === 'area' && areaPlot()}
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', gap, paddingLeft: platePad, paddingRight: platePad, boxSizing: 'border-box' }}>
+          <div className={data.length > 7 ? 'os-axis' : undefined} style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', gap, paddingLeft: platePad, paddingRight: platePad, boxSizing: 'border-box' }}>
             {data.map((d, i) => (
               <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, height: '100%' }}>
                 {variant === 'area' ? <div style={{ flex: 1 }} /> : plot(d)}
-                <span style={{ height: 18, fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{d.label}</span>
+                <span className="os-axis-label" style={{ height: 18, fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{d.label}</span>
               </div>
             ))}
           </div>

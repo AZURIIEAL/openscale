@@ -32,7 +32,7 @@ function useRefreshRuns() {
   return () => {
     queryClient.invalidateQueries({ queryKey: pipelineRunsQueryKey(slug) });
     queryClient.invalidateQueries({ queryKey: runsQueryKey(slug) });
-    queryClient.invalidateQueries({ queryKey: ['home', slug, 'overview'] });
+    queryClient.invalidateQueries({ queryKey: ['home', slug] });
   };
 }
 

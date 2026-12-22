@@ -23,6 +23,14 @@
   --live: #ffc27a;
   --live-tint: color-mix(in oklab, var(--live) 16%, var(--surface-card));
 
+  /* A card with the light on (a running job): the same by day and night. */
+  --lit: #ffdca8;
+  --lit-ink: #2b1a05;
+  --lit-muted: #6b4a1c;
+  --lit-status: #7a4a00;
+  --lit-track: #e9bd7d;
+  --lit-fill: #8a5200;
+
   /* ---- Surfaces, darkest (furthest) to lightest (nearest) ---- */
   --surface-rail: #151d2a;
   --canvas: #1b2534;
@@ -61,6 +69,7 @@
   --chart-primary: var(--brand);
   --chart-secondary: #7f97b8;
   --chart-grid: #3a4c67;
+  --history: #5b708d; /* past runs on Home's cards */
   --track: #35465f; /* the unfilled part of a meter */
 
   /* ---- Type ---- */
@@ -147,6 +156,7 @@
 
   --chart-secondary: #6d86a6;
   --chart-grid: #d3deea;
+  --history: #9db0c7;
   --track: #d6e0eb;
 
   --shadow-card: 0 1px 2px rgb(20 32 47 / 0.06);

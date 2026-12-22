@@ -48,13 +48,14 @@ export function toLiveGauges(totals: ResourceTotals): ResourceGauge[] {
   ];
 }
 
-/** The Home screen's four headline cards. */
+/** What the project holds. */
 export function toHomeStats(stats: ProjectHomeStats): HomeStat[] {
   return [
     { id: 'datasets', label: 'datasets', value: String(stats.datasets) },
-    { id: 'rows', label: 'rows stored', value: formatCount(stats.totalRows) },
-    { id: 'storage', label: 'storage used', value: formatBytes(stats.storageBytes) },
+    { id: 'rows', label: 'rows', value: formatCount(stats.totalRows) },
+    { id: 'storage', label: 'stored', value: formatBytes(stats.storageBytes) },
     { id: 'pipelines', label: 'pipelines', value: String(stats.pipelines) },
+    { id: 'queries', label: 'saved queries', value: String(stats.savedQueries) },
   ];
 }
 

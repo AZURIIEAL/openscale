@@ -22,8 +22,9 @@ export interface NavEntry {
   path: string;
   label: string;
   icon: LucideIcon;
-  /** One-line copy shown under the screen title in the top bar. */
-  subtitle: string;
+  /** One line shown above the screen; left out where the screen opens with
+   * its own (Home's verdict). */
+  subtitle?: string;
   /** Project screens live under /p/{slug}; system screens (Infrastructure,
    * Settings) describe the whole stack and sit outside any project. */
   scope: NavScope;
@@ -37,7 +38,7 @@ export interface NavEntry {
  * this instead of maintaining three parallel lists.
  */
 export const NAV_ENTRIES: NavEntry[] = [
-  { path: '', label: 'Home', icon: HomeIcon, subtitle: 'Project health at a glance: recent runs, stats and live container load.', scope: 'project' },
+  { path: '', label: 'Home', icon: HomeIcon, scope: 'project' },
   {
     path: 'pipelines',
     label: 'Pipelines',

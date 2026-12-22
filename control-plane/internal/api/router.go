@@ -231,6 +231,7 @@ func NewRouter(d Deps) http.Handler {
 				r.With(write).Delete("/saved-queries/{name}", savedQueriesHandler.Delete)
 
 				r.Get("/home/stats", homeHandler.Stats)
+				r.Get("/home/jobs", homeHandler.Jobs)
 
 				// Proposed changes: anyone who reads may propose; applying
 				// replays the change as the applier (so it needs write, and

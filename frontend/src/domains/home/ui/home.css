@@ -1,0 +1,167 @@
+/* Home's job cards. A running job's card is lit: the one place on the
+   screen where the light is on. */
+.home-verdict {
+  font-size: clamp(22px, 4.5vw, var(--text-page));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+.home-top {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1180px) {
+  .home-top {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+.home-cards {
+  display: grid;
+  gap: 14px;
+}
+/* Fill the row beside a taller activity list. */
+.home-cards-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.home-cards-column > .home-cards {
+  width: 100%;
+  flex: 1;
+}
+@media (min-width: 700px) {
+  .home-cards[data-several='true'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.home-card {
+  display: flex;
+  min-width: 0;
+  min-height: 150px;
+  flex-direction: column;
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 700px) {
+  .home-card {
+    min-height: 174px;
+  }
+}
+.home-card[data-state='failed'] {
+  border-color: color-mix(in oklab, var(--danger) 60%, var(--surface-card));
+}
+.home-card[data-state='running'] {
+  --text-heading: var(--lit-ink);
+  --text-muted: var(--lit-muted);
+  --text-body: var(--lit-ink);
+  --live: var(--lit-status);
+  --brand: var(--lit-status);
+  border-color: var(--lit);
+  background: var(--lit);
+}
+.home-card-title {
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+.home-card-foot {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.home-reason {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+.home-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--lit-track);
+}
+.home-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--lit-fill);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+/* The last runs, oldest first: height is how long each took. */
+.home-history {
+  display: grid;
+  height: 34px;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-history > li {
+  min-height: 2px;
+  border-radius: 1.5px;
+  background: var(--border-subtle);
+}
+.home-history > li[data-state] {
+  min-height: 6px;
+  background: var(--history);
+}
+.home-history > li[data-state='failed'] {
+  background: var(--danger);
+}
+.home-history > li[data-state='partial'] {
+  background: var(--warning);
+}
+.home-history > li[data-state='cancelled'] {
+  background: var(--border-strong);
+  opacity: 0.6;
+}
+.home-link {
+  color: var(--text-heading);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.home-link:hover {
+  text-decoration-color: currentColor;
+}
+.home-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-activity > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+.home-activity > li > * {
+  display: block;
+  padding: 10px 0;
+  color: var(--text-heading);
+  text-decoration: none;
+}
+.home-activity a:hover .home-activity-text {
+  text-decoration: underline;
+}
+.home-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+  padding: 16px 20px;
+}
+@media (min-width: 1180px) {
+  .home-usage {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}

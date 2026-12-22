@@ -58,6 +58,7 @@ export interface HomeOverview {
   activityTrend: ActivityTrend;
   stats: HomeStat[];
   recentRuns: PipelineRunSummary[];
+  projectDatasets: number;
 }
 
 export interface ContainerResourceStat {

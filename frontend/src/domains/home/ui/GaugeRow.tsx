@@ -24,30 +24,13 @@ export function GaugeRow({ gauges, activityTrend }: GaugeRowProps) {
   }));
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,2.2fr)]">
+    <div className="home-usage grid grid-cols-1 gap-4">
       <Panel>
         <header>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Container Load</h3>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>Live, across every running service</p>
+          <h2 className="os-heading m-0">Runs per day</h2>
+          <p className="m-0 mt-0.5 text-[13px]" style={{ color: 'var(--text-muted)' }}>Last 14 days</p>
         </header>
-        {/* This panel stretches to match Job Activity's height (the grid
-           row no longer clips it to its own content via items-start,
-           which left a gap of bare canvas below a shorter Container Load
-           on compact meter treatments like ticks/grid); any surplus height
-           just settles below the meters rather than being distributed
-           around them, which read as the content floating unanchored from
-           its own header. */}
-        <div className="mt-4">
-          <ContainerLoadMeters gauges={gauges} variant={chartStyle} />
-        </div>
-      </Panel>
-
-      <Panel>
-        <header>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Job Activity</h3>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>Last 14 days</p>
-        </header>
-        <div className="my-3 flex items-baseline gap-2.5">
+        <div className="my-3 flex flex-wrap items-baseline gap-x-2.5">
           <span className="os-tabular-nums" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
             {activityTrend.totalLabel}
           </span>
@@ -55,9 +38,20 @@ export function GaugeRow({ gauges, activityTrend }: GaugeRowProps) {
             <DeltaChip value={activityTrend.changeLabel.replace(/[▲▼]\s*/, '')} direction={positive ? 'up' : 'down'} caption="than last week" />
           )}
         </div>
-        {/* The second series is failures here, so it takes the failed color. */}
-        <div style={{ '--chart-secondary': 'var(--danger)' } as CSSProperties}>
+        {/* Failures are red, so runs stay neutral: a red or orange accent
+            would hide them. */}
+        <div style={{ '--chart-primary': 'var(--history)', '--chart-secondary': 'var(--danger)' } as CSSProperties}>
           <ConsoleBarChart data={chartData} seriesLabels={['Runs', 'Failed']} variant={chartStyle} height={180} />
+        </div>
+      </Panel>
+
+      <Panel>
+        <header>
+          <h2 className="os-heading m-0">CPU and memory</h2>
+          <p className="m-0 mt-0.5 text-[13px]" style={{ color: 'var(--text-muted)' }}>Live, across every running service</p>
+        </header>
+        <div className="mt-4">
+          <ContainerLoadMeters gauges={gauges} variant={chartStyle} />
         </div>
       </Panel>
     </div>

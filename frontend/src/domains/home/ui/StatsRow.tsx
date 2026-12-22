@@ -1,27 +1,17 @@
-import { Database, HardDrive, Rows3, Workflow } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { StatCard } from '@/shared/design-system/StatCard';
 import type { HomeStat } from '../domain/entities';
 
-const STAT_ICON: Record<string, LucideIcon> = {
-  datasets: Database,
-  rows: Rows3,
-  storage: HardDrive,
-  pipelines: Workflow,
-};
-
-/** What the project holds: datasets, rows, storage, pipelines. */
+/** What the project holds, in one strip. */
 export function StatsRow({ stats }: { stats: HomeStat[] }) {
   return (
-    <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+    <dl className="os-panel home-figures">
       {stats.map((stat) => (
-        <StatCard
-          key={stat.id}
-          label={stat.label}
-          value={stat.value}
-          icon={STAT_ICON[stat.id]}
-        />
+        <div key={stat.id} className="flex flex-row-reverse items-baseline justify-end gap-2">
+          <dt style={{ color: 'var(--text-muted)' }}>{stat.label}</dt>
+          <dd className="os-tabular-nums m-0 text-[20px] font-semibold" style={{ letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>
+            {stat.value}
+          </dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
