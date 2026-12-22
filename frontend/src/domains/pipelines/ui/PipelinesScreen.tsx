@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Panel } from '@/shared/design-system/Panel';
-import { Well } from '@/shared/design-system/Well';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Badge } from '@/shared/design-system/Badge';
 import { Button } from '@/shared/design-system/Button';
-import { Spinner } from '@/shared/design-system/Spinner';
+import { Loading, Notice } from '@/shared/design-system/Notice';
+import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
+import { StatusPill } from '@/shared/design-system/StatusPill';
 import { hasFeature, useCurrentProject } from '@/shared/project';
 import { listedJobs, stepJobs } from '../domain/rules';
 import { useCancelAllRuns, useClearRuns, useJobRunsPage } from '../application/useJobRuns';
@@ -48,11 +51,24 @@ export function PipelinesScreen() {
   const historyQuery = useJobRunsPage(historyPage);
   const clearRuns = useClearRuns();
   const cancelAllRuns = useCancelAllRuns();
-  const { mutate, isPending } = useTriggerJob();
+  const trigger = useTriggerJob();
   const [openJobType, setOpenJobType] = useState<string | null>(navState?.openJobType ?? null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(navState?.selectedRunId ?? null);
 
+  const logRef = useRef<HTMLDivElement>(null);
+  // Counts requests to look at a log, so asking twice scrolls twice.
+  const [jump, setJump] = useState(navState?.selectedRunId ? 1 : 0);
+
   const selectRun = useCallback((id: string) => setSelectedRunId(id), []);
+  const openRun = useCallback((id: string) => {
+    setSelectedRunId(id);
+    setJump((n) => n + 1);
+  }, []);
+  // Waits for the pipelines above to load, or the log would move again.
+  const settled = catalogQuery.isFetched && recentPage !== undefined;
+  useEffect(() => {
+    if (jump > 0 && settled) logRef.current?.scrollIntoView({ block: 'start' });
+  }, [jump, settled]);
   const hasActiveRuns = runs?.some((run) => run.state === 'queued' || run.state === 'running') ?? false;
 
   // selectedRunId is component state, so a page refresh loses it -- if a
@@ -66,156 +82,27 @@ export function PipelinesScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PipelinesPanel jobs={pipelineJobs} onSelectRun={selectRun} />
+      <PipelinesPanel jobs={pipelineJobs} onSelectRun={selectRun} onOpenRun={openRun} />
 
-      <Panel>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Job Catalog</h3>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
-              {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}, each run on its own
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {hasActiveRuns && canWrite && (
-              <button
-                type="button"
-                disabled={cancelAllRuns.isPending}
-                className="text-[13px] font-semibold"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: cancelAllRuns.isPending ? 'default' : 'pointer',
-                  padding: 0,
-                  color: 'var(--danger)',
-                }}
-                onClick={() => cancelAllRuns.mutate()}
-              >
-                {cancelAllRuns.isPending ? 'Stopping…' : 'Stop all'}
-              </button>
-            )}
-          </div>
-        </header>
-
-        <div className="mt-4 flex flex-col gap-3">
-          {catalogQuery.isError && (
-            <div className="text-sm" style={{ color: 'var(--danger)' }}>
-              Failed to load the job catalog. Is the control-plane running?
-            </div>
-          )}
-          {catalogQuery.isLoading && (
-            <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Loading jobs…
-            </div>
-          )}
-          {catalogQuery.isSuccess && jobs.length === 0 && (
-            <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              No jobs published yet. The worker publishes its job catalog when it starts.
-            </div>
-          )}
-          {jobs.map((job) => {
-            const runningRun = runs?.find(
-              (run) => run.jobType === job.type && (run.state === 'queued' || run.state === 'running'),
-            );
-            const disabled = isPending || !canWrite;
-
-            return (
-              <div key={job.type}>
-                <Well className="flex flex-wrap items-center gap-4 px-5 py-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2.5">
-                      <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em' }}>{job.label}</span>
-                      {job.stage && (
-                        <span
-                          className="os-font-mono"
-                          style={{
-                            fontSize: 11,
-                            color: 'var(--text-subtle)',
-                            background: 'var(--surface-card)',
-                            border: '1px solid var(--border-subtle)',
-                            borderRadius: 999,
-                            padding: '3px 8px',
-                          }}
-                        >
-                          {job.stage}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-wrap-pretty" style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-                      {job.description}
-                    </p>
-                  </div>
-                  <div className="flex-none">
-                    {runningRun ? (
-                      <button
-                        type="button"
-                        className="os-heading flex flex-shrink-0 items-center gap-2"
-                        style={{ color: 'var(--live)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-                        onClick={() => setSelectedRunId(runningRun.id)}
-                        title="Jump to this run's log"
-                      >
-                        <Spinner />
-                        {runningRun.state === 'queued' ? 'Queued…' : 'Running…'}
-                      </button>
-                    ) : job.paramsSchema.length > 0 ? (
-                      <Button
-                        disabled={disabled}
-                        onClick={() => setOpenJobType(openJobType === job.type ? null : job.type)}
-                      >
-                        {openJobType === job.type ? 'Cancel' : 'Run'}
-                      </Button>
-                    ) : (
-                      <Button
-                        disabled={disabled}
-                        onClick={() =>
-                          mutate({ jobType: job.type, params: {} }, { onSuccess: (run) => setSelectedRunId(run.id) })
-                        }
-                      >
-                        Run
-                      </Button>
-                    )}
-                  </div>
-                </Well>
-                {job.paramsSchema.length > 0 && !runningRun && openJobType === job.type && (
-                  <div className="px-5 pb-1 pt-3">
-                    <RunJobForm
-                      schema={job.paramsSchema}
-                      pending={isPending}
-                      onSubmit={(params) =>
-                        mutate(
-                          { jobType: job.type, params },
-                          {
-                            onSuccess: (run) => {
-                              setSelectedRunId(run.id);
-                              setOpenJobType(null);
-                            },
-                          },
-                        )
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {selectedRunId && (
+        <div ref={logRef} className="scroll-mt-4">
+          <JobRunLogPanel key={selectedRunId} jobId={selectedRunId} run={[...(historyQuery.data?.runs ?? []), ...(runs ?? [])].find((r) => r.id === selectedRunId)} />
         </div>
-      </Panel>
-
-      {selectedRunId && <JobRunLogPanel jobId={selectedRunId} />}
+      )}
 
       {historyQuery.isError ? (
-        <div className="text-sm" style={{ color: 'var(--danger)' }}>
-          Failed to load run history. Is the control-plane running?
-        </div>
-      ) : historyQuery.isLoading || !historyQuery.data ? (
-        <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Loading run history…
-        </div>
+        <Panel>
+          <Notice>Couldn’t load the run history. Is the control-plane running?</Notice>
+        </Panel>
+      ) : !historyQuery.data ? (
+        <Panel>
+          <Loading>Loading run history…</Loading>
+        </Panel>
       ) : (
         <JobRunsTable
           runs={historyQuery.data.runs}
           selectedRunId={selectedRunId}
-          onSelect={setSelectedRunId}
+          onSelect={openRun}
           page={historyPage}
           hasMore={historyQuery.data.hasMore}
           onPageChange={setHistoryPage}
@@ -223,6 +110,79 @@ export function PipelinesScreen() {
           clearing={clearRuns.isPending}
         />
       )}
+
+      <Panel className="flex flex-col gap-2">
+        <PanelHeader title="Run one job" intro="Each job can also run on its own, outside a pipeline.">
+          {hasActiveRuns && canWrite && (
+            <Button danger disabled={cancelAllRuns.isPending} onClick={() => cancelAllRuns.mutate()}>
+              {cancelAllRuns.isPending ? 'Stopping…' : 'Stop all runs'}
+            </Button>
+          )}
+        </PanelHeader>
+        {catalogQuery.isError && <Notice>Couldn’t load the job catalog. Is the control-plane running?</Notice>}
+        {catalogQuery.isLoading && <Loading>Loading jobs…</Loading>}
+        {catalogQuery.isSuccess && jobs.length === 0 && (
+          <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+            No jobs published yet. The worker publishes its job catalog when it starts.
+          </p>
+        )}
+        {trigger.isError && <Notice>Couldn’t start the job: {apiErrorMessage(trigger.error)}</Notice>}
+        <ul className="job-list">
+          {jobs.map((job) => {
+            const active = runs?.find((run) => run.jobType === job.type && (run.state === 'queued' || run.state === 'running'));
+            const formOpen = job.paramsSchema.length > 0 && !active && openJobType === job.type;
+            const start = (params: Record<string, unknown>) =>
+              trigger.mutate(
+                { jobType: job.type, params },
+                {
+                  onSuccess: (run) => {
+                    setOpenJobType(null);
+                    openRun(run.id);
+                  },
+                },
+              );
+            return (
+              <li key={job.type} ref={formOpen && navState?.openJobType === job.type ? scrollHere : undefined}>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <div className="min-w-0 flex-1 basis-60">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="m-0 text-[14px]" style={{ color: 'var(--text-heading)' }}>
+                        {job.label}
+                      </h3>
+                      {job.stage && <Badge>{job.stage}</Badge>}
+                    </div>
+                    <p className="m-0 mt-1 max-w-[75ch] text-[13px]" style={{ color: 'var(--text-muted)' }}>
+                      {job.description}
+                    </p>
+                  </div>
+                  {active ? (
+                    <button type="button" className="os-link" onClick={() => openRun(active.id)} title="Go to this run’s log">
+                      <StatusPill status="live">{active.state === 'queued' ? 'Queued' : 'Running'}, see its log</StatusPill>
+                    </button>
+                  ) : (
+                    canWrite &&
+                    !formOpen && (
+                      <Button disabled={trigger.isPending} onClick={() => (job.paramsSchema.length > 0 ? setOpenJobType(job.type) : start({}))}>
+                        Run
+                      </Button>
+                    )
+                  )}
+                </div>
+                {formOpen && canWrite && (
+                  <div className="pt-4">
+                    <RunJobForm schema={job.paramsSchema} pending={trigger.isPending} onSubmit={start} onCancel={() => setOpenJobType(null)} />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
     </div>
   );
+}
+
+/** Brings the job a search result opened into view. */
+function scrollHere(el: HTMLElement | null) {
+  el?.scrollIntoView({ block: 'center' });
 }

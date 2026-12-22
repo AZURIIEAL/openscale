@@ -33,17 +33,17 @@ export function runTone(state: JobState): Status | 'live' | 'idle' {
 export function stateLabel(state: JobState): string {
   switch (state) {
     case 'succeeded':
-      return 'success';
+      return 'Succeeded';
     case 'partial':
-      return 'partial';
+      return 'Partial';
     case 'failed':
-      return 'failed';
+      return 'Failed';
     case 'running':
-      return 'running';
+      return 'Running';
     case 'queued':
-      return 'queued';
+      return 'Queued';
     case 'cancelled':
-      return 'cancelled';
+      return 'Cancelled';
   }
 }
 

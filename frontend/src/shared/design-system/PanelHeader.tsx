@@ -11,7 +11,7 @@ interface PanelHeaderProps {
 export function PanelHeader({ title, intro, children }: PanelHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-      <div className="min-w-0 flex-1 basis-32">
+      <div className={`min-w-0 flex-1 ${intro ? 'basis-56' : ''}`}>
         <h2 className="os-heading m-0">{title}</h2>
         {intro && (
           <p className="m-0 mt-1 max-w-[75ch]" style={{ color: 'var(--text-muted)' }}>

@@ -1,7 +1,12 @@
 import { useState } from 'react';
-import { Well } from '@/shared/design-system/Well';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Field } from '@/shared/design-system/Field';
+import { Notice } from '@/shared/design-system/Notice';
+import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
+import { RunButton } from '@/shared/design-system/RunButton';
 import { useSession } from '@/shared/auth/useAuth';
-import { ActionButton } from '@/domains/datasets/ui/ActionButton';
+import { Button } from '@/shared/design-system/Button';
 import { useSavePipeline } from '../application/usePipelines';
 import type { JobDefinition, Pipeline, PipelineParameter, PipelineStep } from '../domain/entities';
 import {
@@ -22,8 +27,7 @@ import { SCHEDULE_PRESETS, presetFor } from '../domain/schedule';
 import { PipelineCanvas } from './PipelineCanvas';
 import { ParametersEditor } from './ParametersEditor';
 import { StepPanel } from './StepPanel';
-
-const inputClass = 'os-field os-field-sm';
+import './forms.css';
 
 interface PipelineEditorProps {
   /** Absent for a new pipeline. */
@@ -94,112 +98,105 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
   }
 
   return (
-    <Well className="flex flex-col gap-4 px-5 py-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          className={`${inputClass} os-font-mono`}
-          style={{ width: '14rem' }}
-          aria-label="Pipeline name"
-          placeholder="pipeline_name"
-          autoCapitalize="off"
-          spellCheck={false}
-          disabled={!!pipeline}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          className={inputClass}
-          style={{ flex: 1, minWidth: '14rem' }}
-          aria-label="Description"
-          placeholder="Description (optional)"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </div>
+    <Panel className="flex flex-col gap-6">
+      <PanelHeader title={pipeline ? <>Edit {pipeline.name}</> : 'New pipeline'} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          className={inputClass}
-          style={{ minWidth: '14rem' }}
-          aria-label="Schedule"
-          value={preset}
-          onChange={(e) => {
-            setPreset(e.target.value);
-            if (e.target.value !== 'custom') setSchedule(e.target.value);
-          }}
-        >
-          {SCHEDULE_PRESETS.map((p) => (
-            <option key={p.expr} value={p.expr}>
-              {p.label}
-            </option>
-          ))}
-          <option value="custom">Custom (cron, UTC)…</option>
-        </select>
-        {preset === 'custom' && (
+      <div className="form-grid">
+        <Field label="Name">
           <input
-            className={`${inputClass} os-font-mono`}
-            style={{ width: '12rem' }}
-            aria-label="Cron expression"
-            placeholder="m h dom mon dow"
+            className="os-field os-font-mono w-full"
+            placeholder="pipeline_name"
+            autoCapitalize="off"
             spellCheck={false}
-            value={schedule}
-            onChange={(e) => setSchedule(e.target.value)}
+            disabled={!!pipeline}
+            autoFocus={!pipeline}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
-        )}
+        </Field>
+        <Field label="Description (optional)">
+          <input className="os-field w-full" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field label="Schedule">
+          <select
+            className="os-field w-full"
+            value={preset}
+            onChange={(e) => {
+              setPreset(e.target.value);
+              if (e.target.value !== 'custom') setSchedule(e.target.value);
+            }}
+          >
+            {SCHEDULE_PRESETS.map((p) => (
+              <option key={p.expr} value={p.expr}>
+                {p.label}
+              </option>
+            ))}
+            <option value="custom">Custom (cron, UTC)…</option>
+          </select>
+        </Field>
         {preset === 'custom' && (
-          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            e.g. <span className="os-font-mono">30 1 * * 1-5</span> = weekdays at 01:30 UTC
-          </span>
+          <Field
+            label="Cron expression"
+            hint={
+              <>
+                <span className="os-font-mono">30 1 * * 1-5</span> is weekdays at 01:30 UTC.
+              </>
+            }
+          >
+            <input
+              className="os-field os-font-mono w-full"
+              placeholder="m h dom mon dow"
+              spellCheck={false}
+              value={schedule}
+              onChange={(e) => setSchedule(e.target.value)}
+            />
+          </Field>
         )}
       </div>
 
       <ParametersEditor parameters={parameters} onChange={setParameters} />
 
-      <section className="flex flex-col gap-2" aria-label="Steps">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Steps
-          </span>
+      <section className="flex flex-col gap-3" aria-label="Steps">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-72">
+            <h3 className="os-label m-0" style={{ color: 'var(--text-heading)' }}>
+              Steps
+            </h3>
+            <p className="m-0 mt-0.5 text-[13px]" style={{ color: 'var(--text-muted)' }}>
+              Drag from a step’s right edge to another step to make it wait. Select an arrow and press Delete to remove it.
+            </p>
+          </div>
           <select
-            className={inputClass}
-            style={{ minWidth: '13rem' }}
+            className="os-field"
+            style={{ maxWidth: '100%' }}
             aria-label="Add a step"
             value=""
             disabled={jobs.length === 0}
             onChange={(e) => e.target.value && addStep(e.target.value)}
           >
-            <option value="">{selected ? `+ Add a step after ${selected}…` : '+ Add a step…'}</option>
+            <option value="">{selected ? `Add a step after ${selected}…` : 'Add a step…'}</option>
             {offered().map((j) => (
               <option key={j.type} value={j.type}>
                 {j.stage ? `${j.label} (${j.stage})` : j.label}
               </option>
             ))}
           </select>
-          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            Drag from a step's right edge to another step to make it wait. Select an arrow and press Delete to remove it.
-          </span>
         </div>
 
-        {suggestions.length > 0 && (
-          <div className="flex flex-col gap-1.5 rounded-lg px-3 py-2 text-[12.5px]" style={{ background: 'var(--warning-tint)', color: 'var(--text-body)' }}>
-            {suggestions.map((s) => (
-              <div key={`${s.from}->${s.to}`} className="flex flex-wrap items-center gap-2">
-                <span className="flex-1">
-                  <span className="os-font-mono">{s.to}</span> reads <span className="os-font-mono">{s.dataset}</span>, which{' '}
-                  <span className="os-font-mono">{s.from}</span> writes, but can start before it.
-                </span>
-                <ActionButton onClick={() => connect(s.from, s.to)}>Run it after {s.from}</ActionButton>
-              </div>
-            ))}
+        {suggestions.map((s) => (
+          <div key={`${s.from}->${s.to}`} className="flex flex-wrap items-center gap-3">
+            <Notice tone="warning">
+              <span className="os-font-mono">{s.to}</span> reads <span className="os-font-mono">{s.dataset}</span>, which{' '}
+              <span className="os-font-mono">{s.from}</span> writes, but can start before it.
+            </Notice>
+            <Button size="sm" onClick={() => connect(s.from, s.to)}>
+              Run it after {s.from}
+            </Button>
           </div>
-        )}
-        {edgeError && (
-          <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
-            {edgeError}
-          </p>
-        )}
+        ))}
+        {edgeError && <Notice>{edgeError}</Notice>}
 
-        <div className="grid gap-4" style={{ gridTemplateColumns: !current ? 'minmax(0, 1fr)' : schemaOf(current.jobType).some((p) => p.format === 'python') ? 'minmax(0, 1fr) minmax(24rem, 38rem)' : 'minmax(0, 1fr) minmax(18rem, 24rem)' }}>
+        <div className="pipeline-steps" data-panel={!current ? undefined : schemaOf(current.jobType).some((p) => p.format === 'python') ? 'code' : 'form'}>
           <div className="relative min-w-0">
             <PipelineCanvas
               steps={steps}
@@ -211,8 +208,8 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
               height={canvasHeight(steps, 260)}
             />
             {steps.length === 0 && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
-                Add a step to start. Steps that don't wait for each other run at the same time.
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center" style={{ color: 'var(--text-muted)' }}>
+                Add a step to start. Steps that don’t wait for each other run at the same time.
               </div>
             )}
           </div>
@@ -240,31 +237,26 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
       </section>
 
       {undeclared.length > 0 && (
-        <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
+        <Notice>
           Steps use {undeclared.map((u) => `{{params.${u}}}`).join(', ')}, but there is no such parameter. Add it above or fix the step.
-        </p>
+        </Notice>
       )}
       {lockedSteps.length > 0 && (
-        <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
+        <Notice>
           {lockedSteps.join(', ')} {lockedSteps.length === 1 ? 'runs' : 'run'} code on the notebook server, so only an instance admin can save this
           pipeline. Remove {lockedSteps.length === 1 ? 'it' : 'them'} or ask an instance admin.
-        </p>
+        </Notice>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="flex-1" />
-        <ActionButton onClick={onDone}>Cancel</ActionButton>
-        <ActionButton
+      {save.isError && <Notice>{apiErrorMessage(save.error).replace(/^invalid pipeline: /, '')}</Notice>}
+      <div className="flex flex-wrap gap-2">
+        <RunButton
           onClick={onSave}
           disabled={save.isPending || !name.trim() || steps.length === 0 || paramProblems || undeclared.length > 0 || lockedSteps.length > 0}
         >
           {save.isPending ? 'Saving…' : pipeline ? 'Save pipeline' : 'Create pipeline'}
-        </ActionButton>
+        </RunButton>
+        <Button onClick={onDone}>Cancel</Button>
       </div>
-      {save.isError && (
-        <p className="m-0 whitespace-pre-wrap text-[12px]" style={{ color: 'var(--danger)' }}>
-          {save.error.message.replace(/^\w+ \S+ failed: \d+ /, '').replace(/^invalid pipeline: /, '')}
-        </p>
-      )}
-    </Well>
+    </Panel>
   );
 }

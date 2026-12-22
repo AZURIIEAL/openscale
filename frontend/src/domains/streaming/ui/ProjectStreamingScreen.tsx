@@ -4,7 +4,7 @@ import { Panel } from '@/shared/design-system/Panel';
 import { Well } from '@/shared/design-system/Well';
 import type { Status } from '@/shared/types/status';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
-import { ActionButton } from '@/domains/datasets/ui/ActionButton';
+import { Button } from '@/shared/design-system/Button';
 import { TrendChart } from '@/domains/dashboards/ui/charts/TrendChart';
 import { useJobCatalog } from '@/domains/pipelines/application/useJobCatalog';
 import { useJobRunEvents } from '@/domains/pipelines/application/useJobRunEvents';
@@ -57,16 +57,16 @@ export function ProjectStreamingScreen() {
               <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {paused ? 'Paused' : 'Streaming…'}
               </span>
-              <ActionButton
+              <Button size="sm"
                 onClick={() =>
                   control.mutate({ jobId: activeJob, action: paused ? 'resume' : 'pause' }, { onSuccess: () => setPaused(!paused) })
                 }
               >
                 {paused ? 'Resume' : 'Pause'}
-              </ActionButton>
-              <ActionButton danger onClick={() => control.mutate({ jobId: activeJob, action: 'cancel' })}>
+              </Button>
+              <Button size="sm" danger onClick={() => control.mutate({ jobId: activeJob, action: 'cancel' })}>
                 Stop
-              </ActionButton>
+              </Button>
             </div>
           )}
         </div>

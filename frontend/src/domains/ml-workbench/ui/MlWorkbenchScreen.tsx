@@ -8,7 +8,7 @@ import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
 import { StatCard } from '@/shared/design-system/StatCard';
 import { Well } from '@/shared/design-system/Well';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
-import { ActionButton } from '@/domains/datasets/ui/ActionButton';
+import { Button } from '@/shared/design-system/Button';
 import { useJobCatalog } from '@/domains/pipelines/application/useJobCatalog';
 import { useJobRunEvents } from '@/domains/pipelines/application/useJobRunEvents';
 import { useTriggerJob } from '@/domains/pipelines/application/useTriggerJob';
@@ -167,7 +167,7 @@ function TrainingStatus({ state, lastLine, onDismiss }: { state: string; lastLin
           </span>
         )}
       </div>
-      {done && <ActionButton onClick={onDismiss}>Dismiss</ActionButton>}
+      {done && <Button size="sm" onClick={onDismiss}>Dismiss</Button>}
     </Well>
   );
 }

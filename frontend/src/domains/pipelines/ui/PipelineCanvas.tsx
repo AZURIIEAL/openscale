@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
-import { Background, Controls, Handle, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react';
+import { useEffect, useMemo, useRef } from 'react';
+import { Background, Controls, Handle, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps, type ReactFlowInstance } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './pipelines.css';
 import type { JobDefinition, JobState, PipelineStep } from '../domain/entities';
 import { CANVAS_COL_WIDTH as COL_WIDTH, CANVAS_ROW_HEIGHT as ROW_HEIGHT, layoutSteps } from '../domain/graph';
-import { describeParams } from '../domain/rules';
+import { StatusPill } from '@/shared/design-system/StatusPill';
+import { describeParams, runTone, stateLabel } from '../domain/rules';
 
 type StepState = JobState | 'pending' | 'skipped';
 
@@ -22,28 +23,36 @@ function StepNode({ data, selected }: NodeProps<Node<StepData>>) {
     <div className="os-step-node" data-selected={selected} data-state={state}>
       <Handle type="target" position={Position.Left} isConnectable={!readOnly} />
       <div className="flex items-center gap-2">
-        <span className="os-font-mono min-w-0 flex-1 truncate text-[12.5px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+        <span className="os-font-mono min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: 'var(--text-heading)' }}>
           {step.id}
         </span>
         {stage && (
-          <span className="os-label shrink-0" style={{ color: 'var(--text-subtle)' }}>
+          <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
             {stage}
           </span>
         )}
       </div>
       <div className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
         {label}
-        {state && state !== 'pending' ? ` · ${state}` : ''}
       </div>
-      <div className="os-font-mono mt-1 truncate text-[10.5px]" style={{ color: 'var(--text-subtle)' }} title={describeParams(step.params)}>
-        {describeParams(step.params)}
-      </div>
+      {state && state !== 'pending' && state !== 'skipped' ? (
+        <div className="mt-1">
+          <StatusPill status={runTone(state)}>{stateLabel(state)}</StatusPill>
+        </div>
+      ) : (
+        <div className="mt-1 truncate text-[12px]" style={{ color: 'var(--text-subtle)' }} title={describeParams(step.params)}>
+          {state === 'skipped' ? 'not started' : describeParams(step.params)}
+        </div>
+      )}
       <Handle type="source" position={Position.Right} isConnectable={!readOnly} />
     </div>
   );
 }
 
 const nodeTypes = { step: StepNode };
+
+/** Never so small that a step's name can't be read: drag to see the rest. */
+const FIT = { padding: 0.12, minZoom: 0.7, maxZoom: 1 };
 
 interface PipelineCanvasProps {
   steps: PipelineStep[];
@@ -94,15 +103,28 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
     return { nodes, edges, shape };
   }, [steps, jobs, selected, states, readOnly]);
 
+  // Fit again when the canvas itself changes size (the step panel opening).
+  const box = useRef<HTMLDivElement>(null);
+  const flow = useRef<ReactFlowInstance<Node<StepData>, Edge> | null>(null);
+  useEffect(() => {
+    if (!box.current) return;
+    const watch = new ResizeObserver(() => void flow.current?.fitView(FIT));
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+
   return (
-    <div style={{ height }} className="os-flow">
+    <div ref={box} style={{ height }} className="os-flow">
       <ReactFlow
         key={shape}
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
+        fitViewOptions={FIT}
+        onInit={(instance) => {
+          flow.current = instance;
+        }}
         minZoom={0.3}
         nodesDraggable={false}
         nodesConnectable={!readOnly}

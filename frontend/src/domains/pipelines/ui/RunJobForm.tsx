@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Button } from '@/shared/design-system/Button';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Toggle } from '@/shared/design-system/Toggle';
 import { useDatasets } from '@/domains/datasets/application/useDatasets';
@@ -6,6 +7,7 @@ import type { Dataset } from '@/domains/datasets/domain/entities';
 import type { ParamSpec, ParamValues } from '../domain/entities';
 import { initialParamValues, paramErrors, paramsFromValues, valuesFromParams } from '../domain/rules';
 import { NotebookField, PythonCodeField } from './CodeFields';
+import './forms.css';
 
 interface RunJobFormProps {
   /** The job's params schema from the catalog; the form renders one field per entry. */
@@ -21,12 +23,13 @@ interface RunJobFormProps {
   inPipeline?: { otherOutputs: string[] };
   /** Reused by pipelines (run prompt, step editor), which need their own label. */
   submitLabel?: string;
+  /** Adds a Cancel button beside the submit button. */
+  onCancel?: () => void;
   /** Params to start from instead of the schema's defaults. */
   initial?: Record<string, unknown>;
 }
 
-const inputClass = 'os-field os-field-sm os-font-mono';
-const labelClass = 'os-label';
+const inputClass = 'os-field os-font-mono w-full';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -159,7 +162,6 @@ function ColumnsText({ value, onChange }: { value: string[]; onChange: (v: strin
   return (
     <input
       className={inputClass}
-      style={{ minWidth: '14rem' }}
       placeholder="col_a, col_b"
       spellCheck={false}
       value={text}
@@ -175,15 +177,15 @@ function ColumnsField({ columns, value, onChange, typed }: { columns: string[]; 
   if (columns.length === 0 && typed) return <ColumnsText value={value} onChange={onChange} />;
   if (columns.length === 0) {
     return (
-      <span className="os-font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
         Choose a dataset first
       </span>
     );
   }
   return (
-    <div className="os-well flex max-h-40 flex-col gap-1 overflow-y-auto rounded-lg px-2.5 py-2" style={{ minWidth: '12rem' }}>
+    <div className="os-well flex max-h-44 flex-col gap-1.5 overflow-y-auto px-3 py-2">
       {columns.map((c) => (
-        <label key={c} className="os-font-mono flex items-center gap-2 text-[12.5px]" style={{ color: 'var(--text-body)' }}>
+        <label key={c} className="os-font-mono flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-body)' }}>
           <input
             type="checkbox"
             checked={value.includes(c)}
@@ -242,8 +244,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <textarea
           className={inputClass}
-          // A pipeline step's side panel is narrow: fill it instead.
-          style={{ width: choices.otherOutputs ? '100%' : 'min(44rem, 80vw)', minHeight: '7rem', resize: 'vertical' }}
+          style={{ minHeight: '7rem', resize: 'vertical' }}
           spellCheck={false}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -265,7 +266,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
     case 'enum':
       return (
         <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
-          {!spec.required && <option value="">—</option>}
+          {!spec.required && <option value="">Not set</option>}
           {spec.required && value === '' && (
             <option value="" disabled>
               Choose…
@@ -306,7 +307,6 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
       return (
         <input
           className={inputClass}
-          style={{ width: '9rem' }}
           type="number"
           inputMode={spec.type === 'integer' ? 'numeric' : 'decimal'}
           step={spec.type === 'integer' ? 1 : 'any'}
@@ -328,7 +328,7 @@ function ParamInput({ spec, value: rawValue, values, choices, onChange }: ParamI
  * (domain/rules.ts's paramErrors), so the button stays disabled until the
  * run would be accepted.
  */
-export function RunJobForm({ schema, pending, onSubmit, onChange, inPipeline, submitLabel = 'Start run', initial }: RunJobFormProps) {
+export function RunJobForm({ schema, pending, onSubmit, onChange, inPipeline, submitLabel = 'Start run', initial, onCancel }: RunJobFormProps) {
   const [values, setValues] = useState<ParamValues>(() => (initial ? valuesFromParams(schema, initial) : initialParamValues(schema)));
   const errors = useMemo(() => paramErrors(schema, values, { templates: !!inPipeline }), [schema, values, inPipeline]);
   const usesDatasets = schema.some((p) => p.type === 'dataset');
@@ -350,12 +350,13 @@ export function RunJobForm({ schema, pending, onSubmit, onChange, inPipeline, su
 
   return (
     <form
-      className={inPipeline ? 'flex flex-col gap-3' : 'flex flex-wrap items-end gap-3'}
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (canSubmit && onSubmit) onSubmit(paramsFromValues(schema, values));
       }}
     >
+      <div className={inPipeline ? 'flex flex-col gap-4' : 'form-grid'}>
       {schema.map((spec) => {
         // "Required" is what the disabled button already says; only show
         // errors about something the user actually entered.
@@ -380,28 +381,32 @@ export function RunJobForm({ schema, pending, onSubmit, onChange, inPipeline, su
             }
           />
         );
+        const wide = spec.type === 'text' || spec.format === 'python' || spec.type === 'columns';
+        const note = error ?? spec.description;
         return (
           // A columns field holds its own checkbox labels, and labels can't nest.
-          <Wrapper key={spec.name} className="flex flex-col gap-1" title={spec.description}>
-            {spec.type !== 'boolean' && (
-              <span className={labelClass} style={{ color: 'var(--text-subtle)' }}>
-                {spec.label}
-                {spec.required ? '' : ' (optional)'}
-              </span>
-            )}
+          <Wrapper key={spec.name} className="flex min-w-0 flex-col gap-1.5" style={wide ? { gridColumn: '1 / -1' } : undefined}>
+            <span className="os-label">
+              {spec.label}
+              {spec.required || spec.type === 'boolean' ? '' : ' (optional)'}
+            </span>
             {field}
-            {error && (
-              <span className="os-font-mono text-[11px]" style={{ color: 'var(--danger)' }}>
-                {error}
+            {note && (
+              <span className="text-[12px]" style={{ color: error ? 'var(--danger)' : 'var(--text-muted)' }}>
+                {note}
               </span>
             )}
           </Wrapper>
         );
       })}
+      </div>
       {onSubmit && (
-        <RunButton type="submit" disabled={!canSubmit}>
-          {pending ? 'Starting…' : submitLabel}
-        </RunButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <RunButton type="submit" disabled={!canSubmit}>
+            {pending ? 'Starting…' : submitLabel}
+          </RunButton>
+          {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+        </div>
       )}
     </form>
   );

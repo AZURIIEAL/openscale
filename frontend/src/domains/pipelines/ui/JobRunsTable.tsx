@@ -1,13 +1,18 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Button } from '@/shared/design-system/Button';
+import { IconButton } from '@/shared/design-system/IconButton';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { StatusPill } from '@/shared/design-system/StatusPill';
+import { whenLabel } from '@/domains/home/domain/jobs';
 import type { JobRun } from '../domain/entities';
-import { runTone, formatRunDuration, formatRunRows, formatRunTime, stateLabel } from '../domain/rules';
+import { runTone, formatRunDuration, formatRunRows, stateLabel } from '../domain/rules';
 
 interface JobRunsTableProps {
   runs: JobRun[];
   selectedRunId?: string | null;
-  onSelect?: (runId: string) => void;
+  onSelect: (runId: string) => void;
   page: number;
   hasMore: boolean;
   onPageChange: (page: number) => void;
@@ -16,20 +21,10 @@ interface JobRunsTableProps {
   clearing?: boolean;
 }
 
-function formatEnded(run: JobRun): string {
-  if (run.finishedAt) return new Date(run.finishedAt).toLocaleTimeString();
-  if (run.state === 'running') return '(running)';
-  if (run.state === 'queued') return '(queued)';
-  return '—';
-}
-
-const COLUMNS = ['Job', 'Submitted', 'Started', 'Ended', 'Duration', 'Status', 'Rows'];
-
 const CONFIRM_TIMEOUT_MS = 4000;
 
-/** Clicking once arms a confirm state (auto-disarms after a few seconds);
- * clicking again while armed actually clears. Avoids a native confirm()
- * dialog, which would look out of place next to the app's own controls. */
+/** Clicking once arms it (it disarms after a few seconds); clicking again
+ * clears. */
 function ClearHistoryButton({ onClear, clearing }: { onClear: () => void; clearing?: boolean }) {
   const [confirming, setConfirming] = useState(false);
 
@@ -40,156 +35,85 @@ function ClearHistoryButton({ onClear, clearing }: { onClear: () => void; cleari
   }, [confirming]);
 
   return (
-    <button
-      type="button"
+    <Button
+      size="sm"
       disabled={clearing}
-      className="text-[13px] font-semibold"
-      style={{
-        background: 'none',
-        border: 'none',
-        cursor: clearing ? 'default' : 'pointer',
-        padding: 0,
-        color: confirming ? 'var(--danger)' : 'var(--text-muted)',
-      }}
+      danger={confirming}
       onClick={() => {
-        if (confirming) {
-          setConfirming(false);
-          onClear();
-        } else {
-          setConfirming(true);
-        }
+        setConfirming(!confirming);
+        if (confirming) onClear();
       }}
     >
       {clearing ? 'Clearing…' : confirming ? 'Confirm clear?' : 'Clear history'}
-    </button>
+    </Button>
   );
 }
 
-export function JobRunsTable({
-  runs,
-  selectedRunId,
-  onSelect,
-  page,
-  hasMore,
-  onPageChange,
-  onClear,
-  clearing,
-}: JobRunsTableProps) {
+/** The project's job runs, newest first. Picking one shows its log. */
+export function JobRunsTable({ runs, selectedRunId, onSelect, page, hasMore, onPageChange, onClear, clearing }: JobRunsTableProps) {
+  const now = new Date();
+  const time = (iso?: string) => (iso ? whenLabel(iso, now) : '—');
   return (
-    <Panel>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Run History</h3>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>Page {page + 1}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-            <button
-              type="button"
-              disabled={page === 0}
-              onClick={() => onPageChange(page - 1)}
-              aria-label="Previous page"
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: page === 0 ? 'default' : 'pointer',
-                opacity: page === 0 ? 0.35 : 1,
-                padding: 0,
-                color: 'inherit',
-              }}
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              disabled={!hasMore}
-              onClick={() => onPageChange(page + 1)}
-              aria-label="Next page"
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: hasMore ? 'pointer' : 'default',
-                opacity: hasMore ? 1 : 0.35,
-                padding: 0,
-                color: 'inherit',
-              }}
-            >
-              →
-            </button>
-          </div>
-          {onClear && <ClearHistoryButton onClear={onClear} clearing={clearing} />}
-        </div>
-      </header>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[800px] border-collapse">
-          <thead>
-            <tr style={{ background: 'var(--surface-sunken)' }}>
-              {COLUMNS.map((h) => (
-                <th key={h} className="text-left" style={{ padding: '12px 14px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {runs.length === 0 && (
+    <Panel className="flex flex-col gap-4">
+      <PanelHeader title="Run history" intro="Every job that ran, on its own or in a pipeline. Pick one to read its log.">
+        {onClear && runs.length > 0 && <ClearHistoryButton onClear={onClear} clearing={clearing} />}
+      </PanelHeader>
+      {runs.length === 0 ? (
+        <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+          No runs yet.
+        </p>
+      ) : (
+        <div className="os-table-frame">
+          <table className="os-table">
+            <thead>
               <tr>
-                <td className="px-3.5 py-3 text-[13px]" style={{ color: 'var(--text-muted)' }} colSpan={COLUMNS.length}>
-                  No runs yet.
-                </td>
+                <th>Job</th>
+                <th>Status</th>
+                <th className="os-num">Submitted</th>
+                <th className="os-num">Started</th>
+                <th className="os-num">Ended</th>
+                <th className="os-num">Duration</th>
+                <th className="os-num">Rows</th>
               </tr>
-            )}
-            {runs.map((run) => (
-              <tr
-                key={run.id}
-                className={onSelect ? 'os-selectable cursor-pointer' : undefined}
-                aria-selected={run.id === selectedRunId}
-                onClick={onSelect ? () => onSelect(run.id) : undefined}
-              >
-                <td className="os-font-mono px-3.5 py-3 text-[13px] font-semibold" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  {run.jobType}
-                </td>
-                <td
-                  className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
-                  style={{ borderTop: '1px solid var(--border-subtle)' }}
-                >
-                  {formatRunTime(run.submittedAt)}
-                </td>
-                <td
-                  className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
-                  style={{ borderTop: '1px solid var(--border-subtle)', color: run.startedAt ? undefined : 'var(--text-subtle)' }}
-                >
-                  {formatRunTime(run.startedAt)}
-                </td>
-                <td
-                  className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
-                  style={{
-                    borderTop: '1px solid var(--border-subtle)',
-                    color: run.finishedAt ? undefined : 'var(--live)',
-                  }}
-                >
-                  {formatEnded(run)}
-                </td>
-                <td
-                  className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
-                  style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}
-                >
-                  {formatRunDuration(run.startedAt, run.finishedAt, run.state)}
-                </td>
-                <td className="px-3.5 py-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  <StatusPill status={runTone(run.state)}>{stateLabel(run.state)}</StatusPill>
-                </td>
-                <td
-                  className="os-font-mono os-tabular-nums px-3.5 py-3 text-[13px]"
-                  style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}
-                >
-                  {formatRunRows(run.rowsProcessed)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {runs.map((run) => (
+                <tr key={run.id} className="os-row-link os-selectable" aria-selected={run.id === selectedRunId}>
+                  <td>
+                    <button
+                      type="button"
+                      className="os-row-target os-font-mono cursor-pointer text-left font-semibold"
+                      style={{ color: 'var(--text-heading)' }}
+                      onClick={() => onSelect(run.id)}
+                    >
+                      {run.jobType}
+                    </button>
+                  </td>
+                  <td>
+                    <StatusPill status={runTone(run.state)}>{stateLabel(run.state)}</StatusPill>
+                  </td>
+                  <td className="os-num">{time(run.submittedAt)}</td>
+                  <td className="os-num">{time(run.startedAt)}</td>
+                  <td className="os-num">{time(run.finishedAt)}</td>
+                  <td className="os-num">{formatRunDuration(run.startedAt, run.finishedAt, run.state)}</td>
+                  <td className="os-num">{formatRunRows(run.rowsProcessed)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {(page > 0 || hasMore) && (
+        <div className="flex items-center justify-end gap-1" style={{ color: 'var(--text-muted)' }}>
+          <span className="os-tabular-nums mr-2 text-[13px]">Page {page + 1}</span>
+          <IconButton label="Newer runs" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
+            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          </IconButton>
+          <IconButton label="Older runs" disabled={!hasMore} onClick={() => onPageChange(page + 1)}>
+            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+          </IconButton>
+        </div>
+      )}
     </Panel>
   );
 }

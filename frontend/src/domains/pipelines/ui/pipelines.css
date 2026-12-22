@@ -12,7 +12,8 @@
   --xy-controls-button-color: var(--text-body);
   --xy-controls-button-border-color: var(--border-default);
   --xy-attribution-background-color: transparent;
-  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
   background: var(--surface-sunken);
 }
 .os-flow .react-flow__attribution a { color: var(--text-subtle); }
@@ -23,7 +24,7 @@
 
 .os-step-node {
   width: 220px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   padding: 10px 12px;
@@ -35,11 +36,37 @@
 .os-step-node[data-state='succeeded'] { border-color: var(--success); }
 .os-step-node[data-state='partial'] { border-color: var(--warning); }
 .os-step-node[data-state='running'],
-.os-step-node[data-state='queued'] { border-color: var(--live); background: var(--live-tint); }
+.os-step-node[data-state='queued'] { border-color: var(--live); }
 .os-step-node[data-state='failed'] { border-color: var(--danger); }
 .os-step-node[data-state='cancelled'],
-.os-step-node[data-state='skipped'] { opacity: 0.6; }
+.os-step-node[data-state='skipped'] { border-style: dashed; }
 .os-step-node[data-selected='true'] {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* The editor's canvas with the selected step beside it, or below it when
+   there is no room. */
+.pipeline-steps {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1180px) {
+  .pipeline-steps[data-panel='form'] {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .pipeline-steps[data-panel='code'] {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 36rem);
+  }
+}
+.job-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.job-list > li {
+  padding: 14px 0;
+}
+.job-list > li + li {
+  border-top: 1px solid var(--border-subtle);
 }

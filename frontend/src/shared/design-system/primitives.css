@@ -80,7 +80,10 @@
 
 /* ---- Selection ---- */
 .os-selectable[aria-selected='true'] {
-  background: var(--brand-tint);
+  background: var(--surface-selected);
+}
+:root[data-theme='light'] .os-selectable[aria-selected='true'] {
+  background: var(--surface-hover);
 }
 .os-nav-item {
   display: flex;

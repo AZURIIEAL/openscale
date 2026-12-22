@@ -43,7 +43,7 @@ describe('deriveRunStatus', () => {
 describe('stateLabel', () => {
   it('has a label for every state', () => {
     for (const s of ALL_STATES) expect(stateLabel(s).length > 0).toBe(true);
-    expect(stateLabel('succeeded')).toBe('success');
+    expect(stateLabel('succeeded')).toBe('Succeeded');
   });
 });
 

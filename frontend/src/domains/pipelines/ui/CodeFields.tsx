@@ -47,7 +47,7 @@ export function NotebookField({ value, onChange, className }: { value: string; o
           <option key={p} value={p} />
         ))}
       </datalist>
-      {list.isError && <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Couldn't list the notebooks; type the path.</span>}
+      {list.isError && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Couldn’t list the notebooks; type the path.</span>}
     </>
   );
 }

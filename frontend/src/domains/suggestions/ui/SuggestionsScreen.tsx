@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { ActionButton } from '@/domains/datasets/ui/ActionButton';
+import { Button } from '@/shared/design-system/Button';
 import { useCurrentProject, useCanWrite } from '@/shared/project/useCurrentProject';
 import { useSession } from '@/shared/auth/useAuth';
 import { apiErrorMessage } from '@/shared/auth/rules';
@@ -99,9 +99,9 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
           </RunButton>
         )}
         {canDismiss(s, user.id, canWrite) && (
-          <ActionButton onClick={() => act('dismiss')} disabled={decide.isPending}>
+          <Button size="sm" onClick={() => act('dismiss')} disabled={decide.isPending}>
             Dismiss
-          </ActionButton>
+          </Button>
         )}
         {!canWrite && (
           <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>

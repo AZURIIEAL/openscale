@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Panel } from '@/shared/design-system/Panel';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { ActionButton } from '@/domains/datasets/ui/ActionButton';
+import { Button } from '@/shared/design-system/Button';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { aiAccessAllowed } from '@/shared/project/rules';
 import { apiErrorMessage } from '@/shared/auth/rules';
@@ -94,7 +94,7 @@ export function AssistantScreen() {
           <RunButton onClick={send} disabled={!question.trim() || ask.isPending}>
             Ask
           </RunButton>
-          {chat.length > 0 && <ActionButton onClick={() => clear(slug)}>New conversation</ActionButton>}
+          {chat.length > 0 && <Button size="sm" onClick={() => clear(slug)}>New conversation</Button>}
           <span className="ml-auto text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
             {status.data.model} · sent to the Claude API
           </span>
