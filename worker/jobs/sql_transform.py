@@ -94,6 +94,7 @@ def sql_transform(ctx: JobContext) -> None:
         except Exception as exc:  # binder errors: unknown table or column
             raise JobFailed(format_exception(exc)) from exc
         ctx.log(f"reads {', '.join(inputs) or 'no datasets'}; engine {engine}")
+        db.lock_writes(conn, f"output:{project_id}:{output}", ctx.check_cancelled)
 
         try:
             out_id = db.claim_output_dataset(

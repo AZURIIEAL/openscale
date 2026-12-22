@@ -292,7 +292,8 @@ services:
   query-engine:
     # DuckDB over the lake for the SQL editor, previews and profiles. No
     # host port: only the control-plane calls it. It runs untrusted SQL,
-    # so it gets a memory cap and reaches nothing but MinIO.
+    # so it gets a memory cap, and its DuckDB sessions can open nothing
+    # but their own project's files (libs/openscale duck.lockdown).
     build:
       context: .
       dockerfile: query-engine/Dockerfile
@@ -324,6 +325,9 @@ services:
       MINIO_ACCESS_KEY: openscale-worker
       MINIO_SECRET_KEY: ${MINIO_WORKER_SECRET:-worker-dev-secret}
       KAFKA_BROKER: "kafka:9092"
+      # Jobs run at once. Each may use DUCKDB_MEMORY_LIMIT (2GB), or
+      # SPARK_DRIVER_MEMORY for a Spark transform.
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
       # The same store the mlflow service serves (both mount ./worker/ml).
       MLFLOW_TRACKING_URI: "sqlite:////app/ml/mlflow/mlflow.db"
       MLFLOW_ARTIFACT_ROOT: "file:///app/ml/mlflow/artifacts"

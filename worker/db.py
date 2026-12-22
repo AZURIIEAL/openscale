@@ -3,6 +3,8 @@ touches psycopg2. Writes directly to the control_plane.job_runs table
 (the system of record); Redis is dispatch/live-relay only."""
 
 import os
+import time
+from typing import Callable
 
 import psycopg2
 import psycopg2.extras
@@ -73,20 +75,35 @@ def mark_terminal(
         return row[0] if row else None
 
 
-def fail_orphaned_runs(conn) -> int:
-    """Marks every `running` run failed. Called once at worker startup: with
-    the single worker container this stack runs, any run still `running`
-    then was cut off by a crash or restart and will never finish."""
+def fail_orphaned_runs(conn, job_types: list[str]) -> int:
+    """Marks every `running` run of this worker's job types failed, and with
+    it the dataset it was loading or writing, which would otherwise stay
+    `pending` for good. Called once at worker startup: with the single worker
+    container this stack runs, any such run was cut off by a crash or restart.
+    (The control-plane runs Python and notebook steps itself; those carry on
+    while the worker restarts.)"""
     with conn, conn.cursor() as cur:
         cur.execute(
             """
             UPDATE control_plane.job_runs
             SET status = 'failed', finished_at = now(),
                 error = 'The worker restarted while this run was in progress.'
-            WHERE status = 'running'
-            """
+            WHERE status = 'running' AND job_type = ANY(%s)
+            RETURNING id::text, params->>'dataset_id'
+            """,
+            (job_types,),
         )
-        return cur.rowcount
+        rows = cur.fetchall()
+        cur.execute(
+            """
+            UPDATE control_plane.datasets
+            SET status = 'failed', updated_at = now(),
+                error = 'The worker restarted while this dataset was being written; run it again.'
+            WHERE status = 'pending' AND (id::text = ANY(%s) OR source->>'runId' = ANY(%s))
+            """,
+            ([r[1] for r in rows if r[1]], [r[0] for r in rows]),
+        )
+        return len(rows)
 
 
 def publish_job_definitions(conn, entries: list[dict]) -> None:
@@ -128,6 +145,21 @@ def publish_job_definitions(conn, entries: list[dict]) -> None:
 
 
 # --- datasets (control_plane.datasets) ---
+
+
+def lock_writes(conn, key: str, waiting: Callable[[], None], poll_seconds: float = 1.0) -> None:
+    """Waits until no other job is writing `key` (a dataset), then holds it
+    until conn closes. Jobs run side by side: without this, two ingests of
+    one dataset could finish in the wrong order and leave out the file added
+    last. Polls instead of blocking in Postgres so a waiting job can be
+    cancelled; `waiting` runs between tries and may raise."""
+    while True:
+        with conn, conn.cursor() as cur:
+            cur.execute("SELECT pg_try_advisory_lock(hashtextextended(%s, 0))", (key,))
+            if cur.fetchone()[0]:
+                return
+        waiting()
+        time.sleep(poll_seconds)
 
 
 def mark_dataset_ready(conn, dataset_id: str, columns: list, row_count: int, size_bytes: int, profile: dict) -> None:

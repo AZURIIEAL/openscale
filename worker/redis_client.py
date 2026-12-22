@@ -36,6 +36,32 @@ def ensure_consumer_group(client: "redis.Redis", stream: str, group: str) -> Non
             raise
 
 
+class QueueSource:
+    """One consumer of the request stream (consumer.Source)."""
+
+    def __init__(self, stream: str, group: str, consumer: str):
+        self._client, self._stream, self._group, self._consumer = get_client(), stream, group, consumer
+
+    def read(self) -> list[tuple[str, dict]]:
+        response = self._client.xreadgroup(self._group, self._consumer, {self._stream: ">"}, count=1, block=5000)
+        return [message for _stream, messages in response or [] for message in messages]
+
+    def ack(self, message_id: str) -> None:
+        self._client.xack(self._stream, self._group, message_id)
+
+
+def claim_unfinished(client: "redis.Redis", stream: str, group: str, consumer: str) -> list[tuple[str, dict]]:
+    """Takes over every message handed out but never acknowledged. Called at
+    startup, when (with one worker container) whoever had them is gone."""
+    out: list[tuple[str, dict]] = []
+    start = "0-0"
+    while True:
+        start, messages, *_ = client.xautoclaim(stream, group, consumer, min_idle_time=0, start_id=start, count=100)
+        out += [(message_id, fields) for message_id, fields in messages if fields]
+        if start == "0-0":
+            return out
+
+
 def publish_event(client: "redis.Redis", event: dict) -> None:
     client.publish(EVENTS_CHANNEL, json.dumps(event))
 

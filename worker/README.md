@@ -26,7 +26,8 @@ scikit-learn.
 `{"kind": "derived", "job", "runId", "inputs"}`, which is the dataset's
 table-level lineage. Re-running one replaces its output; a job never
 overwrites an uploaded or fetched dataset. Both run their SQL in a DuckDB
-session scoped to the project's lake prefix with local files disabled.
+session that can open nothing but the project's own lake prefix (no local
+files, no HTTP, no other project).
 
 `stream_dataset` (unlisted, queued by the Streaming screen) sends a
 dataset's rows to the Kafka topic `{project}.{dataset}` at a set rate.
@@ -36,10 +37,11 @@ Final statuses are `succeeded`, `partial` (a job that called
 
 ## How it runs
 
-[`main.py`](main.py) is the whole loop:
+[`main.py`](main.py) handles one message; [`consumer.py`](consumer.py) runs
+`WORKER_CONCURRENCY` threads of this loop:
 
 1. `XREADGROUP` one message from `openscale:jobs:requests` (consumer group
-   `openscale-workers`, consumer name = hostname). The payload is
+   `openscale-workers`, one consumer per thread). The payload is
    `{job_id, job_type, params, submitted_at}`.
 2. `mark_running` in `control_plane.job_runs`. If the run was already
    cancelled, it's skipped without any output.
@@ -53,9 +55,14 @@ Final statuses are `succeeded`, `partial` (a job that called
 At startup, before step 1, the worker discovers every `@job` in `jobs/`,
 publishes them to `control_plane.job_definitions` (the catalog the
 control-plane serves), and marks any run still `running` as failed: with
-one worker container, such a run was cut off by a crash or restart.
+one worker container, such a run was cut off by a crash or restart. The
+dataset it was writing is failed with it. Messages the previous worker took
+but never acknowledged are claimed and handled first, so a queued run
+survives a restart.
 
-The worker handles one job at a time. Postgres is the system of record;
+Jobs that write the same dataset take turns (`db.lock_writes`, a Postgres
+advisory lock). If Postgres or Redis goes away, the worker waits with the
+message in hand instead of dropping it. Postgres is the system of record;
 Redis is only used for dispatch, live events and run control.
 
 **Child process per run.** The child writes JSON lines on stdout (log
@@ -77,6 +84,7 @@ the next job.
 | Var | Default | In compose |
 |---|---|---|
 | `REDIS_ADDR` | `localhost:6379` | `redis:6379` |
+| `WORKER_CONCURRENCY` | `2` (jobs at once) | `${WORKER_CONCURRENCY:-2}` |
 | `POSTGRES_DSN` | local `openscale` DB | `postgresql://openscale:openscale@postgres:5432/openscale` |
 | `MINIO_ENDPOINT` | `http://localhost:9000` | `http://minio:9000` |
 | `KAFKA_BROKER` | `kafka:9092` | `kafka:9092` |

@@ -49,6 +49,7 @@ def validate(ctx: JobContext) -> None:
 
         # Clean data moves up a layer: bronze -> silver; silver and gold stay.
         layer = "silver" if source["layer"] == "bronze" else source["layer"]
+        db.lock_writes(conn, f"output:{project_id}:{output}", ctx.check_cancelled)
         try:
             out_id = db.claim_output_dataset(
                 conn, project_id, output, layer, derived_source("validate", ctx.job_id, [name])

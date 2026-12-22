@@ -27,6 +27,7 @@ def ingest_into_dataset(ctx: JobContext) -> None:
 
     conn = db.get_connection()
     try:
+        db.lock_writes(conn, f"dataset:{dataset_id}", ctx.check_cancelled)
         try:
             con = connect(memory_limit=MEMORY_LIMIT)
             ctx.log(f"ingesting dataset {name}")
