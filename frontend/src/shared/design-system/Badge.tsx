@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-type BadgeTone = 'neutral' | 'success' | 'danger' | 'warning' | 'info' | 'brand';
+type BadgeTone = 'neutral' | 'success' | 'danger' | 'warning' | 'info' | 'live' | 'brand';
 
 interface BadgeProps {
   children: ReactNode;
@@ -14,6 +14,7 @@ const TONES: Record<BadgeTone, { background: string; color: string }> = {
   danger: { background: 'var(--danger-tint)', color: 'var(--danger)' },
   warning: { background: 'var(--warning-tint)', color: 'var(--warning)' },
   info: { background: 'var(--info-tint)', color: 'var(--info)' },
+  live: { background: 'var(--live-tint)', color: 'var(--live)' },
   brand: { background: 'var(--brand-tint)', color: 'var(--brand)' },
 };
 

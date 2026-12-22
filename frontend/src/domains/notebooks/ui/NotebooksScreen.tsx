@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { BookOpen, ChevronRight, Database, FileCode2, FilePlus2, Folder, FolderOpen, FolderPlus, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronRight, Database, FileCode2, FilePlus2, Folder, FolderOpen, FolderPlus, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Button } from '@/shared/design-system/Button';
 import { Panel } from '@/shared/design-system/Panel';
+import { Empty, Notice } from '@/shared/design-system/Notice';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useSession } from '@/shared/auth/useAuth';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
@@ -24,7 +26,6 @@ import {
 import { NotebookEditor, type EditorControls } from './NotebookEditor';
 import './notebook.css';
 
-const headingClass = 'os-heading m-0';
 const dirOf = (path: string) => path.split('/').slice(0, -1).join('/');
 const baseOf = (path: string) => path.split('/').pop() ?? path;
 const nameOf = (path: string) => (path.split('/').pop() ?? path).replace(/\.ipynb$/, '');
@@ -39,15 +40,18 @@ const nameOf = (path: string) => (path.split('/').pop() ?? path).replace(/\.ipyn
  */
 export function NotebooksScreen() {
   const { user } = useSession();
+  const { slug } = useCurrentProject();
   if (!user.isInstanceAdmin) {
     return (
-      <Panel className="flex max-w-xl flex-col gap-2 p-6">
-        <h2 className="m-0 text-lg" style={{ color: 'var(--text-heading)' }}>
-          Notebooks are for instance admins
-        </h2>
-        <p className="m-0 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Notebooks run code with access to every project on this install, so only the people who administer it can open them. Use the
-          SQL Editor to explore this project’s data.
+      <Panel className="max-w-2xl p-5">
+        <h2 className="os-heading m-0">Notebooks are for instance admins</h2>
+        <p className="m-0 mt-1" style={{ color: 'var(--text-muted)' }}>
+          Notebooks run code with access to every project on this install, so only the people who administer it can open them. You can
+          explore this project’s data in the{' '}
+          <Link className="os-link" to={`/p/${slug}/sql-editor`}>
+            SQL Editor
+          </Link>
+          .
         </p>
       </Panel>
     );
@@ -68,8 +72,11 @@ function NotebookWorkspace() {
   const [creating, setCreating] = useState<{ dir: string; kind: 'notebook' | 'folder' } | null>(null);
   const [notice, setNotice] = useState('');
   const [rootOpen, setRootOpen] = useState(true);
+  // Only matters on a narrow screen, where the files sit above the notebook.
+  const [filesOpen, setFilesOpen] = useState(!current);
 
-  const open = (path?: string) =>
+  const open = (path?: string) => {
+    setFilesOpen(!path);
     setParams(
       (p) => {
         if (path) p.set('notebook', path);
@@ -78,6 +85,7 @@ function NotebookWorkspace() {
       },
       { replace: false },
     );
+  };
 
   const root = list.data?.dir ?? '';
   const tree = useMemo(() => list.data?.tree ?? [], [list.data]);
@@ -178,7 +186,7 @@ function NotebookWorkspace() {
     creating,
     open,
     toggle,
-    startCreate: (dir, kind) => (expand(dir), setRootOpen(true), setNotice(''), setCreating({ dir, kind })),
+    startCreate: (dir, kind) => (expand(dir), setRootOpen(true), setFilesOpen(true), setNotice(''), setCreating({ dir, kind })),
     finishCreate: async (name) => {
       if (!creating) return;
       const problem = await (creating.kind === 'notebook' ? create(creating.dir, name) : mkdir(creating.dir, name));
@@ -192,91 +200,78 @@ function NotebookWorkspace() {
   };
 
   return (
-    <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(220px, 270px) minmax(0, 1fr)', height: 'calc(100vh - 130px)' }}>
-      <Panel className="flex min-h-0 flex-col gap-5 overflow-y-auto p-4">
-        <DropZone onDrop={(from) => void drop(from, root)} className="flex flex-col gap-1.5 rounded-lg">
-          <div className="flex items-center justify-between">
-            <h3 className={headingClass}>
-              Explorer
-            </h3>
-            <span className="flex gap-0.5">
-              <button type="button" className="nb-tool" title="New notebook" aria-label="New notebook" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'notebook')}>
-                <FilePlus2 size={14} />
-              </button>
-              <button type="button" className="nb-tool" title="New folder" aria-label="New folder" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'folder')}>
-                <FolderPlus size={14} />
-              </button>
-            </span>
+    <div className="nb">
+      <Panel className="nb-side p-3" data-open={filesOpen}>
+        <DropZone onDrop={(from) => void drop(from, root)} className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-1 pl-2">
+            <h2 className="os-heading m-0 flex-1">Files</h2>
+            <button type="button" className="nb-tool" title="New notebook" aria-label="New notebook" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'notebook')}>
+              <FilePlus2 size={16} strokeWidth={1.75} />
+            </button>
+            <button type="button" className="nb-tool" title="New folder" aria-label="New folder" disabled={!list.isSuccess} onClick={() => tools.startCreate(root, 'folder')}>
+              <FolderPlus size={16} strokeWidth={1.75} />
+            </button>
+            <button type="button" className="nb-tool nb-side-toggle" aria-expanded={filesOpen} onClick={() => setFilesOpen((o) => !o)}>
+              {filesOpen ? 'Hide' : 'Show'}
+            </button>
           </div>
-          {list.isSuccess && (
-            <div
-              className="flex items-center gap-1.5 rounded-lg py-1.5 pr-1.5"
-              style={{ ...indent(0), cursor: 'pointer' }}
-              onClick={() => setRootOpen((o) => !o)}
-              title={`${slug}: this project’s notebooks`}
-            >
-              <ChevronRight size={12} style={{ color: 'var(--text-subtle)', flex: '0 0 auto', transform: rootOpen ? 'rotate(90deg)' : undefined, transition: 'transform .12s' }} />
-              {rootOpen ? <FolderOpen size={14} style={{ color: 'var(--brand)', flex: '0 0 auto' }} /> : <Folder size={14} style={{ color: 'var(--brand)', flex: '0 0 auto' }} />}
-              <span className="flex-1 truncate text-[13px] font-semibold" style={{ color: 'var(--text-heading)' }}>
-                {slug}
+          <div className="nb-side-body mt-2 flex flex-col gap-0.5">
+            {list.isSuccess && (
+              <div className="nb-row">
+                <button type="button" className="nb-row-name" style={indent(0)} aria-expanded={rootOpen} onClick={() => setRootOpen((o) => !o)} title={`${slug}: this project’s notebooks`}>
+                  <Chevron open={rootOpen} />
+                  <FolderIcon open={rootOpen} />
+                  <span className="truncate font-semibold">{slug}</span>
+                </button>
+              </div>
+            )}
+            {list.isError && <Notice>The notebook server isn’t responding. Check openscale-jupyter on Infrastructure.</Notice>}
+            {rootOpen && list.isSuccess && tree.length === 0 && !creating && (
+              <span className="nb-note" style={{ paddingLeft: 44 }}>
+                Empty. Make a notebook or a folder.
               </span>
-            </div>
-          )}
-          {list.isError && (
-            <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
-              The notebook server isn’t responding. Check openscale-jupyter on Infrastructure.
-            </span>
-          )}
-          {rootOpen && list.isSuccess && tree.length === 0 && !creating && (
-            <span className="text-[12px]" style={{ color: 'var(--text-subtle)', paddingLeft: 10 + 14 + 20 }}>
-              Empty. Make a notebook or a folder.
-            </span>
-          )}
-          {rootOpen && <TreeRows nodes={tree} dir={root} depth={1} tools={tools} />}
-          {notice && (
-            <span className="flex items-start justify-between gap-2 text-[12px]" style={{ color: 'var(--danger)' }}>
-              {notice}
-              <button type="button" className="nb-tool" aria-label="Dismiss" onClick={() => setNotice('')} style={{ height: 18, minWidth: 18, padding: 0 }}>
-                <X size={12} />
-              </button>
-            </span>
-          )}
+            )}
+            {rootOpen && <TreeRows nodes={tree} dir={root} depth={1} tools={tools} />}
+            {notice && (
+              <div className="flex items-start justify-between gap-2">
+                <Notice>{notice}</Notice>
+                <button type="button" className="nb-tool" aria-label="Dismiss" onClick={() => setNotice('')}>
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+          </div>
         </DropZone>
         {(datasets.data?.length ?? 0) > 0 && (
-          <Section title="Datasets">
-            {datasets.data!.map((d) => {
-              const ready = d.status === 'ready';
-              const usable = ready && !!current;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  disabled={!usable}
-                  onClick={() => editor.current?.insertCode(datasetSnippet(d.name))}
-                  title={!ready ? `${d.name} is ${d.status}` : current ? `Add a cell that loads ${d.name}` : 'Open a notebook first'}
-                  className="nb-dataset flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left"
-                  style={{ border: 'none', background: 'transparent', cursor: usable ? 'pointer' : 'default', opacity: ready ? 1 : 0.5 }}
-                >
-                  <Database size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} />
-                  <span className="flex-1 truncate text-[13px]" style={{ color: 'var(--text-body)' }}>
-                    {d.name}
-                  </span>
-                  {usable && (
-                    <span className="nb-dataset-add text-[11px] font-semibold" style={{ color: 'var(--brand)' }}>
-                      + Insert
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <span className="px-2.5 text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-              {current ? 'Click one to load it into the notebook.' : 'Open a notebook to load one.'}
-            </span>
-          </Section>
+          <div className="nb-side-body mt-5">
+            <h2 className="os-heading m-0 pl-2">Datasets</h2>
+            <p className="nb-note m-0 mb-1.5 mt-0.5 pl-2">{current ? 'Click one to load it into the notebook.' : 'Open a notebook to load one.'}</p>
+            <ul className="os-list">
+              {datasets.data!.map((d) => {
+                const ready = d.status === 'ready';
+                return (
+                  <li key={d.id}>
+                    <button
+                      type="button"
+                      disabled={!ready || !current}
+                      onClick={() => editor.current?.insertCode(datasetSnippet(d.name))}
+                      title={!ready ? `${d.name} is ${d.status}` : current ? `Add a cell that loads ${d.name}` : 'Open a notebook first'}
+                      className="os-list-item nb-dataset"
+                      style={{ opacity: ready ? 1 : 0.5 }}
+                    >
+                      <Database size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span className="flex-1 truncate">{d.name}</span>
+                      {ready && current && <Plus className="nb-dataset-add" size={16} strokeWidth={1.75} aria-hidden="true" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
       </Panel>
 
-      <Panel className="relative min-h-0 overflow-hidden p-0">
+      <Panel className="nb-main p-0">
         {current ? (
           <NotebookEditor
             key={current}
@@ -301,15 +296,13 @@ function untitledName(taken: string[]): string {
   }
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className={headingClass}>
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
+function Chevron({ open }: { open?: boolean }) {
+  return <ChevronRight className="nb-chevron" data-open={open} size={14} strokeWidth={1.75} aria-hidden="true" />;
+}
+
+function FolderIcon({ open }: { open?: boolean }) {
+  const Icon = open ? FolderOpen : Folder;
+  return <Icon size={16} strokeWidth={1.75} aria-hidden="true" />;
 }
 
 interface TreeTools {
@@ -327,7 +320,7 @@ interface TreeTools {
 }
 
 const DRAG_TYPE = 'application/x-openscale-notebook-path';
-const indent = (depth: number) => ({ paddingLeft: 10 + depth * 14 });
+const indent = (depth: number) => ({ paddingLeft: 8 + depth * 14 });
 
 /** Accepts a dragged notebook or folder; highlighted while one is over it. */
 function DropZone({ onDrop, className, style, children }: { onDrop: (from: string) => void; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
@@ -335,7 +328,7 @@ function DropZone({ onDrop, className, style, children }: { onDrop: (from: strin
   return (
     <div
       className={className}
-      style={{ ...style, outline: over ? '1.5px dashed var(--brand)' : undefined, outlineOffset: -1 }}
+      style={{ ...style, outline: over ? '1px dashed var(--brand)' : undefined, borderRadius: 'var(--radius-control)' }}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
         e.preventDefault();
@@ -364,11 +357,11 @@ function TreeRows({ nodes, dir, depth, tools }: { nodes: TreeNode[]; dir: string
   const notebooks = nodes.filter((n) => n.kind === 'notebook');
   return (
     <>
-      {creatingHere?.kind === 'folder' && <NameInput depth={depth} icon={<Folder size={14} />} placeholder="New folder name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {creatingHere?.kind === 'folder' && <NameInput depth={depth} icon={<Folder size={16} strokeWidth={1.75} />} placeholder="New folder name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
       {folders.map((n) => (
         <FolderRow key={n.path} node={n as FolderNode} depth={depth} tools={tools} />
       ))}
-      {creatingHere?.kind === 'notebook' && <NameInput depth={depth} icon={<FileCode2 size={14} />} placeholder="New notebook name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
+      {creatingHere?.kind === 'notebook' && <NameInput depth={depth} icon={<FileCode2 size={16} strokeWidth={1.75} />} placeholder="New notebook name" onSubmit={tools.finishCreate} onCancel={tools.cancelCreate} />}
       {notebooks.map((n) => (
         <TreeRow key={n.path} node={n} depth={depth} tools={tools} />
       ))}
@@ -379,13 +372,13 @@ function TreeRows({ nodes, dir, depth, tools }: { nodes: TreeNode[]; dir: string
 function FolderRow({ node, depth, tools }: { node: FolderNode; depth: number; tools: TreeTools }) {
   const open = tools.expanded.has(node.path);
   return (
-    <DropZone onDrop={(from) => void tools.drop(from, node.path)} className="flex flex-col gap-0.5 rounded-lg">
+    <DropZone onDrop={(from) => void tools.drop(from, node.path)} className="flex flex-col gap-0.5">
       <TreeRow node={node} depth={depth} tools={tools} open={open} />
       {open && (
         <>
           <TreeRows nodes={node.children} dir={node.path} depth={depth + 1} tools={tools} />
           {node.children.length === 0 && tools.creating?.dir !== node.path && (
-            <span className="py-0.5 text-[11.5px]" style={{ color: 'var(--text-subtle)', paddingLeft: 10 + (depth + 1) * 14 + 20 }}>
+            <span className="nb-note" style={{ paddingLeft: 30 + (depth + 1) * 14 }}>
               Empty
             </span>
           )}
@@ -408,7 +401,7 @@ function TreeRow({ node, depth, tools, open }: { node: TreeNode; depth: number; 
     return (
       <NameInput
         depth={depth}
-        icon={isFolder ? <Folder size={14} /> : <FileCode2 size={14} />}
+        icon={isFolder ? <Folder size={16} strokeWidth={1.75} /> : <FileCode2 size={16} strokeWidth={1.75} />}
         initial={node.name}
         placeholder="New name"
         onSubmit={async (name) => {
@@ -421,65 +414,73 @@ function TreeRow({ node, depth, tools, open }: { node: TreeNode; depth: number; 
     );
   }
 
-  const inside = isFolder ? countNotebooks(node) : 0;
+  if (mode === 'confirm') {
+    const inside = isFolder ? countNotebooks(node) : 0;
+    return (
+      <div className="flex flex-col gap-2 rounded-lg py-2 pr-2" role="group" aria-label={`Delete ${node.name}`} style={{ ...indent(depth), background: 'var(--danger-tint)' }}>
+        <span className="text-[13px]" style={{ color: 'var(--text-heading)' }}>
+          Delete {node.name}
+          {inside > 0 && ` and ${inside} notebook${inside === 1 ? '' : 's'} in it`}?
+        </span>
+        <span className="flex gap-2">
+          <Button size="sm" danger onClick={() => void tools.remove(node)}>
+            Delete
+          </Button>
+          <Button size="sm" autoFocus onClick={() => setMode('view')}>
+            Keep
+          </Button>
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="group flex items-center gap-1.5 rounded-lg py-1.5 pr-1.5"
-      style={{ ...indent(depth), background: active ? 'var(--code-selection)' : undefined, cursor: 'pointer' }}
-      draggable={mode === 'view'}
+      className="nb-row"
+      data-active={active}
+      draggable
       onDragStart={(e) => {
         e.dataTransfer.setData(DRAG_TYPE, node.path);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      onClick={() => mode === 'view' && (isFolder ? tools.toggle(node.path) : tools.open(node.path))}
-      onMouseLeave={() => mode === 'confirm' && setMode('view')}
-      title={node.name}
     >
-      {isFolder ? (
-        <>
-          <ChevronRight size={12} style={{ color: 'var(--text-subtle)', flex: '0 0 auto', transform: open ? 'rotate(90deg)' : undefined, transition: 'transform .12s' }} />
-          {open ? <FolderOpen size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} /> : <Folder size={14} style={{ color: 'var(--text-subtle)', flex: '0 0 auto' }} />}
-        </>
-      ) : (
-        <FileCode2 size={14} style={{ color: active ? 'var(--brand)' : 'var(--text-subtle)', flex: '0 0 auto', marginLeft: 18 }} />
-      )}
-      {mode === 'confirm' ? (
-        <span className="flex flex-1 items-center justify-between gap-1 text-[12px]" style={{ color: 'var(--danger)' }}>
-          {inside > 0 ? `Delete with ${inside} notebook${inside === 1 ? '' : 's'}?` : 'Delete?'}
-          <span className="flex gap-1">
-            <button type="button" className="nb-tool nb-tool-danger" style={{ color: 'var(--danger)' }} onClick={(e) => (e.stopPropagation(), void tools.remove(node))}>
-              Delete
+      <button
+        type="button"
+        className="nb-row-name"
+        style={indent(depth)}
+        aria-expanded={isFolder ? !!open : undefined}
+        aria-current={active || undefined}
+        onClick={() => (isFolder ? tools.toggle(node.path) : tools.open(node.path))}
+        title={node.name}
+      >
+        {isFolder ? (
+          <>
+            <Chevron open={open} />
+            <FolderIcon open={open} />
+          </>
+        ) : (
+          <FileCode2 className="ml-5" size={16} strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span className="truncate">{node.name}</span>
+      </button>
+      <span className="nb-row-actions">
+        {isFolder && (
+          <>
+            <button type="button" className="nb-tool" aria-label={`New notebook in ${node.name}`} title="New notebook here" onClick={() => tools.startCreate(node.path, 'notebook')}>
+              <FilePlus2 size={14} />
             </button>
-            <button type="button" className="nb-tool" onClick={(e) => (e.stopPropagation(), setMode('view'))}>
-              Keep
+            <button type="button" className="nb-tool" aria-label={`New folder in ${node.name}`} title="New folder here" onClick={() => tools.startCreate(node.path, 'folder')}>
+              <FolderPlus size={14} />
             </button>
-          </span>
-        </span>
-      ) : (
-        <>
-          <span className="flex-1 truncate text-[13px]" style={{ color: active ? 'var(--text-heading)' : 'var(--text-body)', fontWeight: active ? 600 : 400 }}>
-            {node.name}
-          </span>
-          <span className="hidden gap-0.5 group-hover:flex">
-            {isFolder && (
-              <>
-                <button type="button" className="nb-tool" aria-label={`New notebook in ${node.name}`} title="New notebook here" onClick={(e) => (e.stopPropagation(), tools.startCreate(node.path, 'notebook'))}>
-                  <FilePlus2 size={12} />
-                </button>
-                <button type="button" className="nb-tool" aria-label={`New folder in ${node.name}`} title="New folder here" onClick={(e) => (e.stopPropagation(), tools.startCreate(node.path, 'folder'))}>
-                  <FolderPlus size={12} />
-                </button>
-              </>
-            )}
-            <button type="button" className="nb-tool" aria-label={`Rename ${node.name}`} title="Rename" onClick={(e) => (e.stopPropagation(), setMode('rename'))}>
-              <Pencil size={12} />
-            </button>
-            <button type="button" className="nb-tool nb-tool-danger" aria-label={`Delete ${node.name}`} title="Delete" onClick={(e) => (e.stopPropagation(), setMode('confirm'))}>
-              <Trash2 size={12} />
-            </button>
-          </span>
-        </>
-      )}
+          </>
+        )}
+        <button type="button" className="nb-tool" aria-label={`Rename ${node.name}`} title="Rename" onClick={() => setMode('rename')}>
+          <Pencil size={14} />
+        </button>
+        <button type="button" className="nb-tool nb-tool-danger" aria-label={`Delete ${node.name}`} title="Delete" onClick={() => setMode('confirm')}>
+          <Trash2 size={14} />
+        </button>
+      </span>
     </div>
   );
 }
@@ -506,7 +507,7 @@ function NameInput({
   return (
     <form
       className="flex flex-col gap-1"
-      style={{ paddingLeft: 10 + depth * 14 + 18 }}
+      style={{ paddingLeft: 8 + depth * 14 + 20 }}
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -528,59 +529,44 @@ function NameInput({
           placeholder={placeholder}
           aria-label={placeholder}
           className="os-field os-field-sm min-w-0 flex-1"
-          style={{ border: 'none', outline: '1.5px solid var(--brand)', background: 'transparent', color: 'var(--text-body)' }}
         />
       </span>
-      {error && <span className="text-[11.5px]" style={{ color: 'var(--danger)' }}>{error}</span>}
+      {error && <span role="alert" className="text-[12px]" style={{ color: 'var(--danger)' }}>{error}</span>}
     </form>
   );
 }
 
 function Welcome({ root, recent, onOpen, onCreate, ready }: { root: string; recent: Notebook[]; onOpen: (path: string) => void; onCreate: () => void; ready: boolean }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--code-selection)', color: 'var(--brand)' }}>
-        <BookOpen size={26} />
-      </span>
-      <div className="flex max-w-md flex-col gap-2">
-        <h2 className="m-0 text-xl font-bold" style={{ color: 'var(--text-heading)', letterSpacing: '-0.015em' }}>
-          Explore with Python
-        </h2>
-        <p className="m-0 text-[13.5px]" style={{ color: 'var(--text-muted)' }}>
-          Mix code, results and notes in one place. Notebooks are kept in this project, in folders if you like, and saved as you type. Each keeps its own Python
-          session.
-        </p>
-      </div>
-      <RunButton onClick={onCreate} disabled={!ready}>
-        <Plus size={15} /> New notebook
-      </RunButton>
+    <div className="p-5">
+      <Empty
+        title="Explore with Python"
+        action={
+          <RunButton onClick={onCreate} disabled={!ready}>
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> New notebook
+          </RunButton>
+        }
+      >
+        Mix code, results and notes in one place. Notebooks are kept in this project, in folders if you like, and saved as you type. Each
+        keeps its own Python session.
+      </Empty>
       {recent.length > 0 && (
-        <div className="flex w-full max-w-sm flex-col gap-1.5">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Recent
-          </span>
-          {recent.map((n) => (
-            <button
-              key={n.path}
-              type="button"
-              onClick={() => onOpen(n.path)}
-              className="os-well flex items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px]"
-              style={{ border: 'none', cursor: 'pointer', color: 'var(--text-body)' }}
-            >
-              <FileCode2 size={14} style={{ color: 'var(--text-subtle)' }} />
-              <span className="flex-1 truncate">
-                {n.name}
-                {dirOf(n.path) !== root && (
-                  <span className="ml-1.5 text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-                    {dirOf(n.path).slice(root.length + 1)}
+        <div className="mt-6 max-w-xl">
+          <h2 className="os-heading m-0 mb-2">Recent</h2>
+          <ul className="os-list -mx-2.5">
+            {recent.map((n) => (
+              <li key={n.path}>
+                <button type="button" onClick={() => onOpen(n.path)} className="os-list-item nb-dataset">
+                  <FileCode2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span className="flex-1 truncate">
+                    {n.name}
+                    {dirOf(n.path) !== root && <span className="nb-note ml-2">{dirOf(n.path).slice(root.length + 1)}</span>}
                   </span>
-                )}
-              </span>
-              <span className="text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-                {new Date(n.modified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-              </span>
-            </button>
-          ))}
+                  <span className="nb-note">{new Date(n.modified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

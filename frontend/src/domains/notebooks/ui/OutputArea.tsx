@@ -50,7 +50,7 @@ function OutputView({ output: o }: { output: Output }) {
           );
         default:
           return (
-            <span className="text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+            <span className="nb-note">
               This output ({Object.keys(o.data).join(', ') || 'empty'}) can’t be shown here.
             </span>
           );

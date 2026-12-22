@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Code2, Eraser, Play, RotateCcw, Square, Type } from 'lucide-react';
 import { Badge } from '@/shared/design-system/Badge';
+import { Button } from '@/shared/design-system/Button';
+import { Loading, Notice } from '@/shared/design-system/Notice';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useNotebookDocument, type SaveState } from '../application/useNotebookDocument';
 import type { Cell, CellType } from '../domain/notebook';
@@ -24,17 +26,17 @@ interface NotebookEditorProps {
   register: (controls: EditorControls | null) => void;
 }
 
-const KERNEL: Record<KernelStatus, { label: string; tone: 'success' | 'info' | 'warning' | 'danger' }> = {
-  idle: { label: 'Python · ready', tone: 'success' },
-  busy: { label: 'Python · running', tone: 'info' },
-  starting: { label: 'Python · starting', tone: 'warning' },
-  connecting: { label: 'Python · connecting', tone: 'warning' },
-  restarting: { label: 'Python · restarting', tone: 'warning' },
+const KERNEL: Record<KernelStatus, { label: string; tone: 'success' | 'live' | 'warning' | 'danger' }> = {
+  idle: { label: 'Python ready', tone: 'success' },
+  busy: { label: 'Python running', tone: 'live' },
+  starting: { label: 'Python starting', tone: 'warning' },
+  connecting: { label: 'Python connecting', tone: 'warning' },
+  restarting: { label: 'Python restarting', tone: 'warning' },
   disconnected: { label: 'Reconnecting…', tone: 'danger' },
   dead: { label: 'Kernel unavailable', tone: 'danger' },
 };
 
-const SAVE_LABEL: Record<SaveState, string> = { saved: 'Saved', unsaved: 'Unsaved changes', saving: 'Saving…', failed: 'Couldn’t save — retrying on next change' };
+const SAVE_LABEL: Record<SaveState, string> = { saved: 'Saved', unsaved: 'Unsaved changes', saving: 'Saving…', failed: 'Couldn’t save. It tries again on your next change.' };
 
 /** The notebook itself: a toolbar, then the cells. */
 export function NotebookEditor({ path, projectSlug, title, onRename, register }: NotebookEditorProps) {
@@ -142,20 +144,20 @@ export function NotebookEditor({ path, projectSlug, title, onRename, register }:
 
   if (doc.loadError) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-[13px]" style={{ color: 'var(--danger)' }}>
-        Couldn’t open this notebook: {doc.loadError}
+      <div className="p-5">
+        <Notice>Couldn’t open this notebook: {doc.loadError}</Notice>
       </div>
     );
   }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-3 px-5 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
         <TitleField title={title} onRename={async (to) => {
           await doc.save();
           return onRename(to);
         }} />
-        <span className="text-[12px]" style={{ color: doc.saveState === 'failed' ? 'var(--danger)' : 'var(--text-subtle)' }}>
+        <span role="status" className="text-[12px]" style={{ color: doc.saveState === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>
           {SAVE_LABEL[doc.saveState]}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -163,39 +165,39 @@ export function NotebookEditor({ path, projectSlug, title, onRename, register }:
             {kernel.label}
           </Badge>
           {confirmRestart ? (
-            <span className="flex items-center gap-2 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-muted)' }}>
               Restart? Variables are lost.
-              <button type="button" className="nb-pill" onClick={() => (doc.restart(), setConfirmRestart(false))}>
+              <Button size="sm" danger onClick={() => (doc.restart(), setConfirmRestart(false))}>
                 Restart
-              </button>
-              <button type="button" className="nb-pill" onClick={() => setConfirmRestart(false)}>
+              </Button>
+              <Button size="sm" autoFocus onClick={() => setConfirmRestart(false)}>
                 Cancel
-              </button>
+              </Button>
             </span>
           ) : (
             <>
-              <button type="button" className="nb-tool" onClick={doc.interrupt} disabled={!busy} title="Stop the running cell" aria-label="Interrupt">
-                <Square size={13} /> Stop
+              <button type="button" className="nb-tool" onClick={doc.interrupt} disabled={!busy} title="Stop the running cell">
+                <Square size={14} strokeWidth={1.75} aria-hidden="true" /> Stop
               </button>
-              <button type="button" className="nb-tool" onClick={() => setConfirmRestart(true)} title="Restart the kernel" aria-label="Restart kernel">
-                <RotateCcw size={13} /> Restart
+              <button type="button" className="nb-tool" onClick={() => setConfirmRestart(true)} title="Restart Python. Variables are lost.">
+                <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" /> Restart
               </button>
-              <button type="button" className="nb-tool" onClick={() => dispatch({ type: 'clearOutputs' })} title="Clear every output" aria-label="Clear outputs">
-                <Eraser size={13} /> Clear
+              <button type="button" className="nb-tool" onClick={() => dispatch({ type: 'clearOutputs' })} title="Clear every output">
+                <Eraser size={14} strokeWidth={1.75} aria-hidden="true" /> Clear
               </button>
             </>
           )}
-          <RunButton onClick={() => doc.run(cells.map((c) => c.id))} disabled={!doc.loaded || doc.kernelStatus === 'dead'} style={{ height: 34, padding: '0 16px' }}>
+          <RunButton onClick={() => doc.run(cells.map((c) => c.id))} disabled={!doc.loaded || doc.kernelStatus === 'dead'}>
             <Play size={13} fill="currentColor" /> Run all
           </RunButton>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto" style={{ background: 'var(--surface-card)' }}>
-        <div className="mx-auto max-w-[980px] px-4 pb-10 pt-5 pr-8">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[980px] px-2 pb-10 pt-4 sm:px-4 sm:pr-8">
           {!doc.loaded ? (
-            <div className="p-8 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
-              Opening…
+            <div className="p-3">
+              <Loading>Opening the notebook</Loading>
             </div>
           ) : (
             cells.map((cell, i) => (
@@ -222,12 +224,16 @@ export function NotebookEditor({ path, projectSlug, title, onRename, register }:
               <button type="button" className="nb-pill" onClick={() => add('markdown', cells.at(-1)?.id ?? null)}>
                 <Type size={13} /> Text
               </button>
-              <span className="ml-3 hidden items-center gap-1.5 text-[11.5px] md:flex" style={{ color: 'var(--text-subtle)' }}>
-                <kbd className="nb-kbd">Shift</kbd>+<kbd className="nb-kbd">Enter</kbd> run & next
-                <span className="mx-1">·</span>
-                <kbd className="nb-kbd">Ctrl</kbd>+<kbd className="nb-kbd">Enter</kbd> run
-                <span className="mx-1">·</span>
-                <kbd className="nb-kbd">Alt</kbd>+<kbd className="nb-kbd">Enter</kbd> run & insert
+              <span className="nb-note ml-3 hidden flex-wrap items-center gap-x-4 gap-y-1 md:flex">
+                <span>
+                  <kbd className="nb-kbd">Shift Enter</kbd> run and go to the next
+                </span>
+                <span>
+                  <kbd className="nb-kbd">Ctrl Enter</kbd> run
+                </span>
+                <span>
+                  <kbd className="nb-kbd">Alt Enter</kbd> run and add a cell
+                </span>
               </span>
             </div>
           )}
@@ -235,12 +241,11 @@ export function NotebookEditor({ path, projectSlug, title, onRename, register }:
       </div>
 
       {undo && (
-        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-[13px]" style={{ background: 'var(--surface-pop)', color: 'var(--text-heading)', boxShadow: 'var(--shadow-pop)' }}>
+        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 px-4 py-2 text-[13px]" role="status" style={{ borderRadius: 'var(--radius-control)', border: '1px solid var(--border-default)', background: 'var(--surface-pop)', color: 'var(--text-heading)', boxShadow: 'var(--shadow-pop)' }}>
           Cell deleted
           <button
             type="button"
-            className="font-semibold"
-            style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline' }}
+            className="os-link"
             onClick={() => {
               dispatch({ type: 'restore', cell: undo.cell, index: undo.index });
               setUndo(undefined);
@@ -298,13 +303,11 @@ function TitleField({ title, onRename }: { title: string; onRename: (to: string)
           }
         }}
         aria-label="Notebook name"
-        className="min-w-0 rounded-md px-1.5 py-0.5 text-[16px] font-semibold"
-        style={{ background: 'transparent', border: '1px solid transparent', color: 'var(--text-heading)', outline: 'none', width: `${Math.max(8, value.length + 2)}ch`, maxWidth: 420 }}
-        onFocus={(e) => (e.target.style.borderColor = 'var(--border-default)')}
-        onBlurCapture={(e) => (e.target.style.borderColor = 'transparent')}
+        className="min-w-0 nb-title"
+        style={{ width: `${Math.max(8, value.length + 2)}ch` }}
       />
       {error && (
-        <span className="px-1.5 text-[11.5px]" style={{ color: 'var(--danger)' }}>
+        <span role="alert" className="px-1.5 text-[12px]" style={{ color: 'var(--danger)' }}>
           {error}
         </span>
       )}

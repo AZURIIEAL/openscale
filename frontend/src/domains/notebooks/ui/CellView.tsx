@@ -48,13 +48,14 @@ export const CellView = memo(function CellView({ cell, index, count, run, select
       data-selected={selected}
       data-running={busy}
       onMouseDown={() => c.select(cell.id)}
+      role="group"
       aria-label={`${isCode ? 'Code' : 'Text'} cell ${index + 1}`}
     >
       <div className="nb-gutter">
         {isCode ? (
           <>
             <span className="nb-count">
-              {run?.status === 'queued' ? '[·]' : run?.status === 'running' ? <Loader2 size={14} className="animate-spin" style={{ color: 'var(--brand)' }} /> : `[${cell.executionCount ?? ' '}]`}
+              {run?.status === 'queued' ? '[*]' : run?.status === 'running' ? <Loader2 size={14} className="animate-spin" style={{ color: 'var(--live)' }} /> : `[${cell.executionCount ?? ' '}]`}
             </span>
             <button type="button" className="nb-run" title="Run (Shift+Enter)" aria-label="Run cell" onClick={() => c.run(cell.id, 'stay')}>
               <Play size={12} fill="currentColor" />
@@ -74,7 +75,7 @@ export const CellView = memo(function CellView({ cell, index, count, run, select
               onFocus={() => c.select(cell.id)}
               keys={keys}
               focusToken={focusToken}
-              placeholder={index === 0 && count === 1 ? 'import pandas as pd  — Shift+Enter runs a cell' : ''}
+              placeholder={index === 0 && count === 1 ? 'import pandas as pd    # Shift+Enter runs a cell' : ''}
             />
           </div>
         ) : editingText ? (
