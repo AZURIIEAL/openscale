@@ -3,7 +3,7 @@ import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { runsQueryKey } from '@/domains/pipelines/application/useJobRuns';
 import { httpDatasetsGateway } from '../infrastructure/httpDatasetsGateway';
 import { hasPendingDataset } from '../domain/rules';
-import type { CreateFromUrlInput, QualityRule, UploadInput } from '../domain/entities';
+import type { ColumnTypes, CreateFromUrlInput, QualityRule, UploadInput } from '../domain/entities';
 
 const gateway = httpDatasetsGateway;
 
@@ -92,6 +92,15 @@ export function useSaveRules() {
   return useMutation({
     mutationFn: ({ name, rules }: { name: string; rules: QualityRule[] }) => gateway.saveRules(slug, name, rules),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: datasetsQueryKey(slug) }),
+  });
+}
+
+export function useSaveColumnTypes() {
+  const { slug } = useCurrentProject();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ name, types }: { name: string; types: ColumnTypes }) => gateway.saveColumnTypes(slug, name, types),
+    onSettled: invalidate,
   });
 }
 

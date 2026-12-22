@@ -1,5 +1,5 @@
 import type { QueryError, QueryResult } from '@/domains/sql-editor/domain/entities';
-import type { CreateFromUrlInput, Dataset, DatasetProfile, QualityRule, RulesTestResult, UploadInput } from '../domain/entities';
+import type { ColumnTypes, CreateFromUrlInput, Dataset, DatasetProfile, QualityRule, RulesTestResult, UploadInput } from '../domain/entities';
 import type { JobRun } from '@/domains/pipelines/domain/entities';
 
 export interface CreateDatasetResponse {
@@ -19,6 +19,8 @@ export interface DatasetsGateway {
   profile(projectSlug: string, name: string): Promise<DatasetProfile>;
   /** Replaces the dataset's rules; the server refuses a rule that doesn't run. */
   saveRules(projectSlug: string, name: string, rules: QualityRule[]): Promise<Dataset>;
+  /** Replaces the chosen column types and reads the raw files again. */
+  saveColumnTypes(projectSlug: string, name: string, types: ColumnTypes): Promise<CreateDatasetResponse>;
   /** Counts what the rules would do over the whole dataset; writes nothing. */
   testRules(projectSlug: string, name: string, rules: QualityRule[]): Promise<RulesTestResult>;
 }

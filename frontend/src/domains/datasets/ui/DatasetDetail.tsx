@@ -4,7 +4,6 @@ import { Badge } from '@/shared/design-system/Badge';
 import { Panel } from '@/shared/design-system/Panel';
 import { Spinner } from '@/shared/design-system/Spinner';
 import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
-import { Well } from '@/shared/design-system/Well';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { projectPath } from '@/shared/project/rules';
 import { ResultsTable } from '@/domains/sql-editor/ui/ResultsTable';
@@ -14,6 +13,7 @@ import { useAddDatasetFile, useDatasetPreview, useDatasetProfile, useDeleteDatas
 import { formatNullShare, formatRows, formatStat, isSupportedFilename, profileWarnings, sourceLabel, statusLabel, statusTone } from '../domain/rules';
 import type { Dataset } from '../domain/entities';
 import { ActionButton } from './ActionButton';
+import { ColumnsTab } from './ColumnsTab';
 import { RulesEditor } from './RulesEditor';
 import { useIsDemo } from '@/shared/auth/useAuth';
 
@@ -110,7 +110,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
         ]}
       />
 
-      {tab === 'columns' && <ColumnsTab dataset={dataset} />}
+      {tab === 'columns' && <ColumnsTab key={dataset.id} dataset={dataset} />}
       {tab === 'preview' && (ready ? <PreviewTab name={dataset.name} /> : <NotReady />)}
       {tab === 'profile' && (ready ? <ProfileTab name={dataset.name} /> : <NotReady />)}
       {/* Keyed so switching datasets starts a fresh draft. */}
@@ -124,30 +124,6 @@ function NotReady() {
     <p className="m-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>
       Available once the dataset is ready.
     </p>
-  );
-}
-
-function ColumnsTab({ dataset }: { dataset: Dataset }) {
-  if (dataset.columns.length === 0) {
-    return (
-      <p className="m-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-        The schema is inferred during ingest.
-      </p>
-    );
-  }
-  return (
-    <Well className="flex flex-col gap-1 px-4 py-3">
-      {dataset.columns.map((c) => (
-        <div key={c.name} className="flex items-center justify-between gap-3">
-          <span className="os-font-mono truncate text-[12px]" style={{ color: 'var(--text-body)' }}>
-            {c.name}
-          </span>
-          <span className="os-font-mono flex-shrink-0 text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-            {c.type}
-          </span>
-        </div>
-      ))}
-    </Well>
   );
 }
 

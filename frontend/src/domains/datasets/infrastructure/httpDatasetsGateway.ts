@@ -57,5 +57,9 @@ export const httpDatasetsGateway: DatasetsGateway = {
   preview: (p, name, limit = 20) => apiGet<QueryResult | QueryError>(projectApiPath(p, `datasets/${encodeURIComponent(name)}/preview?limit=${limit}`)),
   profile: (p, name) => apiGet<DatasetProfile>(projectApiPath(p, `datasets/${encodeURIComponent(name)}/profile`)),
   saveRules: (p, name, rules) => apiPut<Dataset>(projectApiPath(p, `datasets/${encodeURIComponent(name)}/rules`), { rules }),
+  async saveColumnTypes(p, name, types) {
+    const body = await apiPut<ApiCreateResponse>(projectApiPath(p, `datasets/${encodeURIComponent(name)}/column-types`), { types });
+    return { dataset: body.dataset, run: mapApiJobRun(body.run) };
+  },
   testRules: (p, name, rules) => apiPost<RulesTestResult>(projectApiPath(p, `datasets/${encodeURIComponent(name)}/rules/test`), { rules }),
 };

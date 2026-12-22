@@ -36,10 +36,14 @@ func (d *DB) ImportProject(ctx context.Context, orgID string, b bundle.Bundle) (
 	for _, ds := range b.Datasets {
 		source, _ := json.Marshal(datasets.Source{Kind: datasets.SourceURL, URL: ds.URL})
 		rules, _ := json.Marshal(ds.Rules)
+		types := []byte("{}")
+		if len(ds.ColumnTypes) > 0 {
+			types, _ = json.Marshal(ds.ColumnTypes)
+		}
 		row, err := scanDataset(tx.QueryRow(ctx,
-			`INSERT INTO control_plane.datasets (project_id, name, layer, source, rules)
-			 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb) RETURNING `+datasetColumns,
-			p.ID, ds.Name, ds.Layer, source, rules))
+			`INSERT INTO control_plane.datasets (project_id, name, layer, source, rules, column_types)
+			 VALUES ($1::uuid, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) RETURNING `+datasetColumns,
+			p.ID, ds.Name, ds.Layer, source, rules, types))
 		if err != nil {
 			return p, nil, fmt.Errorf("db: import dataset %s: %w", ds.Name, err)
 		}

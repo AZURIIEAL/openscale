@@ -6,7 +6,11 @@ from typing import Any
 
 import duckdb
 
-from .readers import is_supported, union_sql
+from .readers import is_csv, is_supported, reader_sql
+
+# What a column can be read as instead of its inferred type. Mirrors
+# control-plane/internal/datasets.ColumnTypes.
+COLUMN_TYPES = ("VARCHAR", "BIGINT", "DOUBLE", "BOOLEAN", "DATE", "TIMESTAMP")
 
 
 @dataclass
@@ -14,6 +18,8 @@ class IngestResult:
     columns: list[dict[str, str]]
     row_count: int
     files: list[str] = field(default_factory=list)
+    # Column -> how many values didn't fit its chosen type (now NULL).
+    misfits: dict[str, int] = field(default_factory=dict)
 
 
 def list_raw_files(con: duckdb.DuckDBPyConnection, raw_glob: str) -> list[str]:
@@ -28,12 +34,80 @@ def files_size_bytes(con: duckdb.DuckDBPyConnection, pattern: str) -> int:
     return int(con.execute("SELECT COALESCE(SUM(size), 0) FROM read_blob(?)", [pattern]).fetchone()[0])
 
 
-def convert_to_parquet(con: duckdb.DuckDBPyConnection, raw_files: list[str], data_part: str) -> IngestResult:
-    """Reads every raw file (schemas unioned by name), writes one Parquet
-    file, and returns the inferred columns and row count. DuckDB streams
-    the conversion, so a file larger than memory still converts."""
-    result = write_parquet(con, union_sql(raw_files), data_part)
+def _ident(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _as_type(column: str, to: str) -> str:
+    """column converted to one of COLUMN_TYPES, NULL where it doesn't fit.
+    Goes through text, so every pair of types is defined."""
+    text = f"CAST({_ident(column)} AS VARCHAR)"
+    if to == "VARCHAR":
+        return text
+    if to == "BIGINT":
+        # A plain cast rounds 2.5 to a value nobody wrote; call it a misfit.
+        return f"CASE WHEN TRY_CAST({text} AS DOUBLE) = TRY_CAST({text} AS BIGINT) THEN TRY_CAST({text} AS BIGINT) END"
+    if to == "DATE":
+        return f"TRY_CAST(TRY_CAST({text} AS TIMESTAMP) AS DATE)"
+    return f"TRY_CAST({text} AS {to})"
+
+
+@dataclass
+class _File:
+    source: str  # the reader expression, text columns applied
+    types: dict[str, str]  # the chosen types this file has columns for
+
+
+def _plan_file(con: duckdb.DuckDBPyConnection, path: str, column_types: dict[str, str]) -> _File:
+    columns = con.execute(f"DESCRIBE SELECT * FROM {reader_sql(path)}").fetchall()
+    types = {name: column_types[name] for name, *_ in columns if name in column_types}
+    # Read as text at the source: once inference has made 1.50 a number,
+    # converting it back gives 1.5.
+    text = [name for name, to in types.items() if to == "VARCHAR"] if is_csv(path) else []
+    return _File(reader_sql(path, text), types)
+
+
+def _select(f: _File) -> str:
+    if not f.types:
+        return f"SELECT * FROM {f.source}"
+    replaced = ", ".join(f"{_as_type(name, to)} AS {_ident(name)}" for name, to in f.types.items())
+    return f"SELECT * REPLACE ({replaced}) FROM {f.source}"
+
+
+def _count_misfits(con: duckdb.DuckDBPyConnection, files: list[_File]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for f in files:
+        names = [name for name, to in f.types.items() if to != "VARCHAR"]
+        if not names:
+            continue
+        counts = ", ".join(
+            f"count(*) FILTER ({_ident(n)} IS NOT NULL AND ({_as_type(n, f.types[n])}) IS NULL)" for n in names
+        )
+        for name, count in zip(names, con.execute(f"SELECT {counts} FROM {f.source}").fetchone()):
+            if count:
+                out[name] = out.get(name, 0) + int(count)
+    return out
+
+
+def convert_to_parquet(
+    con: duckdb.DuckDBPyConnection, raw_files: list[str], data_part: str, column_types: dict[str, str] | None = None
+) -> IngestResult:
+    """Reads every raw file, writes one Parquet file, and returns the columns
+    and row count. Types are inferred except for column_types (name -> one of
+    COLUMN_TYPES), which someone chose. Schemas are lined up by name (UNION
+    ALL BY NAME), so a later file with an extra column widens the dataset;
+    where a file lacks a column it reads as NULL. DuckDB streams the
+    conversion, so a file larger than memory still converts."""
+    column_types = column_types or {}
+    for name, to in column_types.items():
+        if to not in COLUMN_TYPES:
+            raise ValueError(f"column {name!r}: type must be one of {', '.join(COLUMN_TYPES)}, not {to!r}")
+    if not raw_files:
+        raise ValueError("no raw files to read")
+    files = [_plan_file(con, p, column_types) for p in sorted(raw_files)]
+    result = write_parquet(con, "\nUNION ALL BY NAME\n".join(_select(f) for f in files), data_part)
     result.files = list(raw_files)
+    result.misfits = _count_misfits(con, files)
     return result
 
 

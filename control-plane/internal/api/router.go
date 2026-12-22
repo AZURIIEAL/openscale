@@ -254,6 +254,7 @@ func NewRouter(d Deps) http.Handler {
 				r.Get("/datasets/{name}/files", datasetFilesHandler.List)
 				r.Get("/datasets/{name}/files/{part}", datasetFilesHandler.Get)
 				r.With(write).Put("/datasets/{name}/rules", datasetsHandler.UpdateRules)
+				r.With(write).Put("/datasets/{name}/column-types", datasetsHandler.UpdateColumnTypes)
 				// Testing rules and running SQL read data; the engine's
 				// sandbox refuses writes, so viewers may do both.
 				r.Post("/datasets/{name}/rules/test", datasetsHandler.TestRules)

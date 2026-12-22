@@ -37,6 +37,8 @@ type Dataset struct {
 	Layer string          `json:"layer,omitempty"`
 	URL   string          `json:"url"`
 	Rules []datasets.Rule `json:"rules,omitempty"`
+	// ColumnTypes are the types chosen for its columns; omitted for none.
+	ColumnTypes map[string]string `json:"columnTypes,omitempty"`
 }
 
 // Pipeline is a saved pipeline's definition.
@@ -115,6 +117,11 @@ func Parse(raw []byte) (Bundle, error) {
 		if d.Rules, err = datasets.ParseRules(rules, nil); err != nil {
 			return b, invalid("dataset %s: %v", d.Name, err)
 		}
+		if len(d.ColumnTypes) > 0 {
+			if d.ColumnTypes, err = datasets.CheckColumnTypes(d.ColumnTypes, nil); err != nil {
+				return b, invalid("dataset %s: %v", d.Name, err)
+			}
+		}
 	}
 
 	seen = map[string]bool{}
@@ -182,7 +189,7 @@ func Export(p projects.Project, all []datasets.Dataset, pls []pipelines.Pipeline
 		if err := json.Unmarshal(d.Rules, &rules); err != nil {
 			return b, fmt.Errorf("bundle: dataset %s: bad rules json: %w", d.Name, err)
 		}
-		b.Datasets = append(b.Datasets, Dataset{Name: d.Name, Layer: d.Layer, URL: d.Source.URL, Rules: rules})
+		b.Datasets = append(b.Datasets, Dataset{Name: d.Name, Layer: d.Layer, URL: d.Source.URL, Rules: rules, ColumnTypes: d.ColumnTypes})
 	}
 	for _, p := range pls {
 		b.Pipelines = append(b.Pipelines, Pipeline{Name: p.Name, Description: p.Description, Steps: p.Steps, Parameters: p.Parameters, Schedule: p.Schedule})

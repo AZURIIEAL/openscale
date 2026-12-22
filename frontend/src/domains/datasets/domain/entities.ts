@@ -28,6 +28,8 @@ export interface ProfileColumn {
   min?: unknown;
   max?: unknown;
   mean?: number | null;
+  /** Values that didn't fit the column's chosen type and were left empty. */
+  misfits?: number;
 }
 
 export interface DatasetProfile {
@@ -35,6 +37,12 @@ export interface DatasetProfile {
   columns: ProfileColumn[];
   error?: string;
 }
+
+/** What a column can be read as (control-plane datasets.ColumnTypes). */
+export type ColumnType = 'VARCHAR' | 'BIGINT' | 'DOUBLE' | 'BOOLEAN' | 'DATE' | 'TIMESTAMP';
+
+/** Chosen types by column name; a column not listed keeps its inferred type. */
+export type ColumnTypes = Record<string, ColumnType>;
 
 export interface Dataset {
   id: string;
@@ -44,6 +52,9 @@ export interface Dataset {
   status: DatasetStatus;
   source: DatasetSource;
   columns: DatasetColumn[];
+  columnTypes: ColumnTypes;
+  /** Written by ingest; absent until the first one finishes. */
+  profile?: DatasetProfile;
   rowCount?: number;
   sizeBytes?: number;
   /** Quality rules, in priority order; run by the validate job. */

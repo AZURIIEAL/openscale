@@ -444,6 +444,48 @@ func (h *DatasetsHandler) UpdateRules(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, updated)
 }
 
+// UpdateColumnTypes handles PUT /api/projects/{p}/datasets/{name}/column-types
+// with {"types": {"code": "VARCHAR"}}: the whole set, so a column left out
+// goes back to its inferred type. The raw files are read again to apply it,
+// so this answers 202 with the dataset (pending) and the ingest run.
+func (h *DatasetsHandler) UpdateColumnTypes(w http.ResponseWriter, r *http.Request) {
+	ds, ok := h.load(w, r)
+	if !ok {
+		return
+	}
+	if ds.Source.Kind == datasets.SourceDerived {
+		http.Error(w, "this dataset is written by the "+ds.Source.Job+" job; change the types there, e.g. with CAST", http.StatusConflict)
+		return
+	}
+	var body struct {
+		Types map[string]string `json:"types"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	if body.Types == nil {
+		http.Error(w, `expected {"types": {"column": "TYPE"}}`, http.StatusBadRequest)
+		return
+	}
+	types, err := datasets.CheckColumnTypes(body.Types, ds.Columns)
+	if err != nil {
+		writeDatasetErr(w, err)
+		return
+	}
+	ctx, cancel := afterRequest(r.Context())
+	defer cancel()
+	updated, err := h.db.SetColumnTypes(ctx, ds.ID, types)
+	if errors.Is(err, db.ErrConflict) {
+		http.Error(w, "the dataset is still loading; try again when it's done", http.StatusConflict)
+		return
+	}
+	if err != nil {
+		writeDatasetErr(w, err)
+		return
+	}
+	h.queueJob(ctx, w, updated, jobDatasetIngest, map[string]any{"dataset_id": ds.ID, "dataset_name": ds.Name})
+}
+
 // TestRules handles POST /api/projects/{p}/datasets/{name}/rules/test with
 // {"rules": [...]}, saved or not: what a validate run would keep, remove
 // and flag, per rule, over the whole dataset. Like the SQL editor, a

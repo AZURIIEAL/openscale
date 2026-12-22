@@ -213,6 +213,14 @@ def get_dataset(conn, project_id: str, name: str) -> dict | None:
         return _dataset_row(cur.fetchone())
 
 
+def get_column_types(conn, dataset_id: str) -> dict[str, str]:
+    """The types people chose for the dataset's columns; {} for all inferred."""
+    with conn, conn.cursor() as cur:
+        cur.execute("SELECT column_types FROM control_plane.datasets WHERE id = %s", (dataset_id,))
+        row = cur.fetchone()
+        return row[0] if row else {}
+
+
 def list_ready_datasets(conn, project_id: str) -> list[dict]:
     with conn, conn.cursor() as cur:
         cur.execute(

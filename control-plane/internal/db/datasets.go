@@ -12,13 +12,13 @@ import (
 )
 
 const datasetColumns = `id::text, project_id::text, name, layer, status, source, columns, profile,
-	row_count, size_bytes, rules, error, created_at, updated_at`
+	row_count, size_bytes, rules, column_types, error, created_at, updated_at`
 
 func scanDataset(row pgx.Row) (datasets.Dataset, error) {
 	var d datasets.Dataset
-	var source, columns, profile, rules []byte
+	var source, columns, profile, rules, types []byte
 	err := row.Scan(&d.ID, &d.ProjectID, &d.Name, &d.Layer, &d.Status, &source, &columns, &profile,
-		&d.RowCount, &d.SizeBytes, &rules, &d.Error, &d.CreatedAt, &d.UpdatedAt)
+		&d.RowCount, &d.SizeBytes, &rules, &types, &d.Error, &d.CreatedAt, &d.UpdatedAt)
 	if err != nil {
 		return datasets.Dataset{}, err
 	}
@@ -33,6 +33,10 @@ func scanDataset(row pgx.Row) (datasets.Dataset, error) {
 	}
 	if len(profile) > 0 {
 		d.Profile = json.RawMessage(profile)
+	}
+	d.ColumnTypes = map[string]string{}
+	if err := json.Unmarshal(types, &d.ColumnTypes); err != nil {
+		return datasets.Dataset{}, fmt.Errorf("db: dataset %s: bad column types json: %w", d.ID, err)
 	}
 	d.Rules = json.RawMessage(rules)
 	if len(d.Rules) == 0 {
@@ -141,6 +145,27 @@ func (d *DB) UpdateDatasetRules(ctx context.Context, id string, rules []datasets
 			return datasets.Dataset{}, fmt.Errorf("db: dataset %s: %w", id, ErrNotFound)
 		}
 		return datasets.Dataset{}, fmt.Errorf("db: update dataset rules: %w", err)
+	}
+	return ds, nil
+}
+
+// SetColumnTypes stores a dataset's chosen column types (already checked)
+// and sets it pending, ready for the ingest that applies them. ErrConflict
+// when the dataset is still loading: the running ingest may or may not see
+// the change.
+func (d *DB) SetColumnTypes(ctx context.Context, id string, types map[string]string) (datasets.Dataset, error) {
+	raw, err := json.Marshal(types)
+	if err != nil {
+		return datasets.Dataset{}, fmt.Errorf("db: encode column types: %w", err)
+	}
+	ds, err := scanDataset(d.pool.QueryRow(ctx,
+		`UPDATE control_plane.datasets SET column_types = $2::jsonb, status = 'pending', error = NULL, updated_at = now()
+		 WHERE id = $1::uuid AND status <> 'pending' RETURNING `+datasetColumns, id, raw))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ds, fmt.Errorf("db: dataset %s is loading: %w", id, ErrConflict)
+	}
+	if err != nil {
+		return ds, fmt.Errorf("db: set column types: %w", err)
 	}
 	return ds, nil
 }

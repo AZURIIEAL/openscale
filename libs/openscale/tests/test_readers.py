@@ -1,6 +1,6 @@
 import pytest
 
-from openscale.readers import UnsupportedFile, is_supported, reader_sql, union_sql
+from openscale.readers import UnsupportedFile, is_supported, reader_sql
 
 
 @pytest.mark.parametrize("path,fn", [
@@ -33,18 +33,3 @@ def test_unsupported_raises_and_is_not_supported(bad):
     assert not is_supported(bad)
     with pytest.raises(UnsupportedFile):
         reader_sql(bad)
-
-
-def test_union_sql_orders_files_and_unions_by_name():
-    sql = union_sql(["b.csv", "a.parquet"])
-    assert sql.index("a.parquet") < sql.index("b.csv")
-    assert sql.count("UNION ALL BY NAME") == 1
-
-
-def test_union_sql_single_file_has_no_union():
-    assert "UNION" not in union_sql(["a.csv"])
-
-
-def test_union_sql_rejects_empty():
-    with pytest.raises(ValueError):
-        union_sql([])

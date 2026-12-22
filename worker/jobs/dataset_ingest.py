@@ -31,7 +31,8 @@ def ingest_into_dataset(ctx: JobContext) -> None:
         try:
             con = connect(memory_limit=MEMORY_LIMIT)
             ctx.log(f"ingesting dataset {name}")
-            outcome = ingest_dataset(con, project_id, dataset_id, ctx.log)
+            # Read here, under the lock, so a change made while this waited counts.
+            outcome = ingest_dataset(con, project_id, dataset_id, ctx.log, db.get_column_types(conn, dataset_id))
             db.mark_dataset_ready(
                 conn,
                 dataset_id,

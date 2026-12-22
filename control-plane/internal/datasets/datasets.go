@@ -85,9 +85,12 @@ type Dataset struct {
 	RowCount  *int64          `json:"rowCount,omitempty"`
 	SizeBytes *int64          `json:"sizeBytes,omitempty"`
 	Rules     json.RawMessage `json:"rules"`
-	Error     *string         `json:"error,omitempty"`
-	CreatedAt time.Time       `json:"createdAt"`
-	UpdatedAt time.Time       `json:"updatedAt"`
+	// ColumnTypes are the types people chose, by column; Columns has what
+	// every column actually is.
+	ColumnTypes map[string]string `json:"columnTypes"`
+	Error       *string           `json:"error,omitempty"`
+	CreatedAt   time.Time         `json:"createdAt"`
+	UpdatedAt   time.Time         `json:"updatedAt"`
 }
 
 // ErrInvalid wraps every validation error.
