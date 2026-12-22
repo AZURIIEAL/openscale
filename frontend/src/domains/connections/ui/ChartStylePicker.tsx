@@ -7,10 +7,10 @@ interface ChartStyleOption {
 }
 
 const CHART_STYLES: ChartStyleOption[] = [
-  { key: 'hatch', label: 'Hatched', hint: 'The console default — wide stacked bars with a fine hatch.' },
+  { key: 'hatch', label: 'Hatched', hint: 'The console default: wide stacked bars with a fine hatch.' },
   { key: 'grid', label: 'Hairline grid', hint: 'Thin flat columns. The quietest option on dense screens.' },
   { key: 'paired', label: 'Grouped pairs', hint: 'Series side by side, for comparing rather than totalling.' },
-  { key: 'lollipop', label: 'Lollipop', hint: 'Stem and dot — least ink per data point.' },
+  { key: 'lollipop', label: 'Lollipop', hint: 'Stem and dot, the least ink per data point.' },
   { key: 'area', label: 'Stacked area', hint: 'Continuous shape when the trend matters more than the day.' },
   { key: 'block', label: 'Solid block', hint: 'Full-width columns, square corners. The loudest option.' },
   { key: 'split', label: 'Split baseline', hint: 'Primary up, secondary down from a shared line.' },
@@ -143,18 +143,16 @@ export function ChartStylePicker({ value, onChange }: ChartStylePickerProps) {
   const active = CHART_STYLES.find((c) => c.key === value) ?? CHART_STYLES[0];
   return (
     <div>
-      <div role="radiogroup" aria-label="Chart style" className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))' }}>
+      <div role="group" aria-label="Chart style" className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))' }}>
         {CHART_STYLES.map((cs) => {
           const selected = cs.key === value;
           return (
             <button
               key={cs.key}
               type="button"
-              role="radio"
-              aria-checked={selected}
-              title={cs.label}
-              onClick={() => onChange(cs.key)}
-              className="flex flex-col items-stretch gap-2 cursor-pointer rounded-lg p-2.5 text-left"
+              aria-pressed={selected}
+                            onClick={() => onChange(cs.key)}
+              className="flex flex-col items-stretch gap-2 cursor-pointer rounded-[10px] p-2.5 text-left"
               style={{
                 background: selected ? 'var(--brand-tint)' : 'var(--surface-sunken)',
                 border: selected ? '1px solid var(--brand)' : '1px solid var(--border-subtle)',
@@ -162,7 +160,6 @@ export function ChartStylePicker({ value, onChange }: ChartStylePickerProps) {
             >
               <ChartSketch variant={cs.key} />
               <span
-                className="truncate"
                 style={{ fontSize: 12, fontWeight: selected ? 600 : 500, color: selected ? 'var(--text-heading)' : 'var(--text-muted)' }}
               >
                 {cs.label}
@@ -171,8 +168,8 @@ export function ChartStylePicker({ value, onChange }: ChartStylePickerProps) {
           );
         })}
       </div>
-      <p className="text-wrap-pretty" style={{ margin: '16px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-        {active.label} — {active.hint}
+      <p className="m-0 mt-4" style={{ color: 'var(--text-muted)' }}>
+        <b style={{ color: 'var(--text-heading)', fontWeight: 600 }}>{active.label}.</b> {active.hint}
       </p>
     </div>
   );

@@ -15,12 +15,7 @@ export { DeltaChip } from './DeltaChip';
 export { StatCard } from './StatCard';
 export { ConsoleBarChart } from './ConsoleBarChart';
 export type { ConsoleBarDatum, ChartVariant } from './ConsoleBarChart';
-export { LinkIcon } from './LinkIcon';
 export { MenuIcon } from './MenuIcon';
-export { BrokenHeartIcon } from './BrokenHeartIcon';
-export { RestartIcon } from './RestartIcon';
-export { PlayIcon } from './PlayIcon';
-export { StopIcon } from './StopIcon';
 export {
   HomeIcon,
   PipelinesIcon,

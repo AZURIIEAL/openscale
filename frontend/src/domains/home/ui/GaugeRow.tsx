@@ -31,7 +31,7 @@ export function GaugeRow({ gauges, activityTrend }: GaugeRowProps) {
           <p className="m-0 mt-0.5 text-[13px]" style={{ color: 'var(--text-muted)' }}>Last 14 days</p>
         </header>
         <div className="my-3 flex flex-wrap items-baseline gap-x-2.5">
-          <span className="os-tabular-nums" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
+          <span className="os-tabular-nums" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>
             {activityTrend.totalLabel}
           </span>
           {activityTrend.changeLabel && (

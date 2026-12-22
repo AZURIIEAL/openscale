@@ -1,44 +1,18 @@
 import { Led } from '@/shared/design-system/Led';
-import { ServiceConsoleAffordance } from './ServiceConsoleAffordance';
 import type { ServiceHealth } from '../domain/entities';
+import { ServiceName } from './ServiceName';
 
-/** One row in Home's "Services" card -- status dot + name on the left,
- * response-time detail on the right, in a responsive grid of rows (not the
- * old small-card grid). Opens the service's real console in a new tab when
- * one exists and the service is healthy enough to reach. */
+/** One service on Home: whether it is up, its name, how fast it answered. */
 export function ServiceHealthCard({ service }: { service: ServiceHealth }) {
-  const isLinkable = Boolean(service.consoleUrl) && service.status !== 'crit';
-
-  const body = (
-    <>
-      <span className="flex min-w-0 items-center gap-2.5">
+  return (
+    <div className="os-well flex min-h-[44px] items-center justify-between gap-3 px-3 py-2">
+      <span className="flex min-w-0 items-center gap-2.5 font-semibold">
         <Led status={service.status} label={`${service.name}: ${service.status}`} />
-        <span className="flex items-center gap-1.5 truncate text-[14px] font-semibold">
-          {service.name}
-          <ServiceConsoleAffordance service={service} />
-        </span>
+        <ServiceName service={service} />
       </span>
-      <span className="os-font-mono os-tabular-nums whitespace-nowrap text-[12px]" style={{ color: 'var(--text-subtle)' }}>
+      <span className="os-tabular-nums text-right text-[12px]" style={{ color: 'var(--text-muted)' }}>
         {service.detail}
       </span>
-    </>
-  );
-
-  const rowClass =
-    'flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 transition-transform hover:-translate-y-0.5 active:translate-y-0';
-  const rowStyle = { background: 'var(--surface-sunken)' } as const;
-
-  if (isLinkable) {
-    return (
-      <a href={service.consoleUrl} target="_blank" rel="noopener noreferrer" className={`group ${rowClass}`} style={rowStyle} title={`Open ${service.name} console`}>
-        {body}
-      </a>
-    );
-  }
-
-  return (
-    <div className={rowClass} style={rowStyle}>
-      {body}
     </div>
   );
 }

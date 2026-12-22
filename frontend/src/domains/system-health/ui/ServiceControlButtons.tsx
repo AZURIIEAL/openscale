@@ -1,9 +1,8 @@
+import { Play, RotateCw, Square } from 'lucide-react';
 import { IconButton } from '@/shared/design-system/IconButton';
-import { RestartIcon } from '@/shared/design-system/RestartIcon';
-import { PlayIcon } from '@/shared/design-system/PlayIcon';
-import { StopIcon } from '@/shared/design-system/StopIcon';
 import { useServiceControl } from '../application/useServiceControl';
 import type { ServiceHealth } from '../domain/entities';
+import { apiErrorMessage } from '@/shared/auth/rules';
 import { useSession } from '@/shared/auth/useAuth';
 
 /**
@@ -19,33 +18,35 @@ export function ServiceControlButtons({ service }: { service: ServiceHealth }) {
 }
 
 function Controls({ service }: { service: ServiceHealth }) {
-  const { mutate, isPending, variables } = useServiceControl();
+  const { mutate, isPending, variables, error } = useServiceControl();
   const pendingAction = isPending ? variables?.action : undefined;
+  const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
   return (
-    <div className="flex flex-shrink-0 items-center gap-1.5">
-      <IconButton
-        label={`Restart ${service.name}`}
-        disabled={isPending}
-        onClick={() => mutate({ serviceId: service.id, action: 'restart' })}
-      >
-        <RestartIcon className={pendingAction === 'restart' ? 'animate-spin' : undefined} />
+    <div className="flex flex-none items-center gap-1">
+      {error && (
+        <span className="max-w-60 text-right text-[12px]" role="alert" style={{ color: 'var(--danger)' }}>
+          {apiErrorMessage(error)}
+        </span>
+      )}
+      <IconButton label={`Restart ${service.name}`} disabled={isPending} onClick={() => mutate({ serviceId: service.id, action: 'restart' })}>
+        <RotateCw {...icon} className={pendingAction === 'restart' ? 'animate-spin' : undefined} />
       </IconButton>
       {service.running ? (
         <IconButton
           label={`Stop ${service.name}`}
           disabled={isPending}
-          onClick={() => mutate({ serviceId: service.id, action: 'stop' })}
+          onClick={() => {
+            if (window.confirm(`Stop ${service.name}? Whatever depends on it stops working until it is started again.`)) {
+              mutate({ serviceId: service.id, action: 'stop' });
+            }
+          }}
         >
-          <StopIcon />
+          <Square {...icon} />
         </IconButton>
       ) : (
-        <IconButton
-          label={`Start ${service.name}`}
-          disabled={isPending}
-          onClick={() => mutate({ serviceId: service.id, action: 'start' })}
-        >
-          <PlayIcon />
+        <IconButton label={`Start ${service.name}`} disabled={isPending} onClick={() => mutate({ serviceId: service.id, action: 'start' })}>
+          <Play {...icon} />
         </IconButton>
       )}
     </div>

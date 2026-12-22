@@ -21,14 +21,14 @@ export function FontSizeStepper({ value, onChange }: FontSizeStepperProps) {
 
   return (
     <div className="flex items-center gap-2.5">
-      <IconButton label="Decrease font size" onClick={() => step(-STEP)} disabled={value <= MIN}>
-        <Minus size={15} aria-hidden />
+      <IconButton label="Smaller text" onClick={() => step(-STEP)} disabled={value <= MIN}>
+        <Minus size={16} strokeWidth={1.75} aria-hidden />
       </IconButton>
-      <span className="os-font-mono os-tabular-nums w-10 text-center text-[13px] font-semibold">
+      <span className="os-tabular-nums w-10 text-center text-[13px] font-semibold">
         {Math.round(value * 100)}%
       </span>
-      <IconButton label="Increase font size" onClick={() => step(STEP)} disabled={value >= MAX}>
-        <Plus size={15} aria-hidden />
+      <IconButton label="Larger text" onClick={() => step(STEP)} disabled={value >= MAX}>
+        <Plus size={16} strokeWidth={1.75} aria-hidden />
       </IconButton>
     </div>
   );

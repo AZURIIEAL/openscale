@@ -16,13 +16,9 @@ function shortLabel(label: string): string {
   return label.replace(/^Container /, '');
 }
 
-const box: CSSProperties = { background: 'var(--surface-sunken)', borderRadius: 16, padding: 16 };
+const box: CSSProperties = { background: 'var(--surface-sunken)', borderRadius: 'var(--radius-md)', padding: 16 };
 const trackBg = 'var(--track)';
-/** `trackBg` reads fine as a continuous bar's backdrop, but discrete marks
- * (tick pips, the ghost ring) need to read as individually visible shapes
- * -- against the sunken card background the two tokens are only 5 units
- * apart in lightness (#F2F2F2 on #F7F7F7), which made "off" ticks
- * disappear instead of reading as a dim track. */
+/** Separate marks (ticks, the ring) need more contrast than a bar's track. */
 const markTrackBg = 'var(--border-default)';
 
 interface MetersProps {
@@ -81,7 +77,7 @@ function DefaultMeters({ gauges }: MetersProps) {
         <div key={g.id} style={box}>
           <div className="flex items-baseline justify-between">
             <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{g.label}</span>
-            <span className="os-tabular-nums" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
+            <span className="os-tabular-nums" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em' }}>
               {Math.round(g.valuePercent)}%
             </span>
           </div>
@@ -99,7 +95,7 @@ function DefaultMeters({ gauges }: MetersProps) {
           </div>
           <div className="os-tabular-nums mt-2.5 flex justify-between" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
             <span>{g.usedLabel} used</span>
-            <span style={{ fontWeight: 700, color: 'var(--text-body)' }}>{g.totalLabel}</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-body)' }}>{g.totalLabel}</span>
           </div>
         </div>
       ))}
@@ -114,8 +110,8 @@ function GridMeters({ gauges }: MetersProps) {
       {gauges.map((g) => (
         <div key={g.id} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</span>
-            <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{g.label}</span>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
           </div>
           <div style={{ height: 4, borderRadius: 999, background: trackBg }}>
             <div style={{ width: `${g.valuePercent}%`, height: '100%', borderRadius: 999, background: `var(--${COLOR_VAR[g.color]})`, transition: 'width var(--dur-slow) var(--ease-out)' }} />
@@ -134,8 +130,8 @@ function PairedMeters({ gauges }: MetersProps) {
       {gauges.map((g) => (
         <div key={g.id} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</span>
-            <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{g.label}</span>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
           </div>
           <div className="flex" style={{ gap: 3, height: 8 }}>
             <div style={{ width: `${g.valuePercent}%`, borderRadius: 999, background: `var(--${COLOR_VAR[g.color]})` }} />
@@ -153,7 +149,7 @@ function LollipopMeters({ gauges }: MetersProps) {
     <div className="flex flex-col gap-3.5" style={box}>
       {gauges.map((g) => (
         <div key={g.id} className="flex items-center" style={{ gap: 12 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', width: 56, flexShrink: 0 }}>{shortLabel(g.label)}</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)', width: 56, flexShrink: 0 }}>{shortLabel(g.label)}</span>
           <div style={{ flex: 1, height: 2, background: trackBg, position: 'relative' }}>
             <div
               style={{
@@ -169,7 +165,7 @@ function LollipopMeters({ gauges }: MetersProps) {
               }}
             />
           </div>
-          <span className="os-tabular-nums" style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', width: 36, flexShrink: 0, textAlign: 'right' }}>
+          <span className="os-tabular-nums" style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)', width: 36, flexShrink: 0, textAlign: 'right' }}>
             {Math.round(g.valuePercent)}%
           </span>
         </div>
@@ -185,8 +181,8 @@ function AreaMeters({ gauges }: MetersProps) {
       {gauges.map((g) => (
         <div key={g.id} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</span>
-            <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{g.label}</span>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
           </div>
           <div style={{ height: 6, background: trackBg, position: 'relative' }}>
             <div style={{ width: `${g.valuePercent}%`, height: '100%', background: `var(--${COLOR_VAR[g.color]})` }} />
@@ -213,9 +209,9 @@ function BlockMeters({ gauges }: MetersProps) {
   return (
     <div className="flex" style={{ gap: 10 }}>
       {gauges.map((g) => (
-        <div key={g.id} className="flex flex-1 flex-col gap-2" style={{ background: 'var(--surface-sunken)', borderRadius: 12, padding: 14 }}>
-          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>{shortLabel(g.label)}</span>
-          <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+        <div key={g.id} className="flex flex-1 flex-col gap-2" style={{ background: 'var(--surface-sunken)', borderRadius: 'var(--radius-md)', padding: 14 }}>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{shortLabel(g.label)}</span>
+          <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
           <div className="flex" style={{ gap: 2, height: 10 }}>
             <div style={{ width: `${g.valuePercent}%`, background: `var(--${COLOR_VAR[g.color]})` }} />
             <div style={{ flex: 1, background: trackBg }} />
@@ -233,11 +229,11 @@ function SplitMeters({ gauges }: MetersProps) {
     <div className="flex flex-col gap-3" style={box}>
       {gauges.map((g) => (
         <div key={g.id} className="flex items-center" style={{ gap: 12 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', width: 56, flexShrink: 0 }}>{shortLabel(g.label)}</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)', width: 56, flexShrink: 0 }}>{shortLabel(g.label)}</span>
           <div className="flex justify-center" style={{ flex: 1, height: 10, borderRadius: 999, background: trackBg }}>
             <div style={{ width: `${g.valuePercent}%`, height: '100%', borderRadius: 999, background: `var(--${COLOR_VAR[g.color]})` }} />
           </div>
-          <span className="os-tabular-nums" style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)', width: 36, flexShrink: 0, textAlign: 'right' }}>
+          <span className="os-tabular-nums" style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)', width: 36, flexShrink: 0, textAlign: 'right' }}>
             {Math.round(g.valuePercent)}%
           </span>
         </div>
@@ -256,8 +252,8 @@ function TicksMeters({ gauges }: MetersProps) {
         return (
           <div key={g.id} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</span>
-              <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{g.label}</span>
+              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
             </div>
             <div className="flex" style={{ gap: 3, height: 8 }}>
               {Array.from({ length: N }, (_, i) => (
@@ -280,13 +276,13 @@ function CapsuleMeters({ gauges }: MetersProps) {
       {gauges.map((g) => (
         <div key={g.id} className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</span>
-            <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{g.label}</span>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
           </div>
           <div style={{ height: 14, borderRadius: 999, background: trackBg, padding: 3, boxSizing: 'border-box' }}>
             <div style={{ width: `${g.valuePercent}%`, height: '100%', borderRadius: 999, background: `var(--${COLOR_VAR[g.color]})`, transition: 'width var(--dur-slow) var(--ease-out)' }} />
           </div>
-          <div className="os-tabular-nums flex justify-between" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-subtle)' }}>
+          <div className="os-tabular-nums flex justify-between" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>
             <span>{g.usedLabel} used</span>
             <span style={{ color: 'var(--text-heading)' }}>{g.totalLabel}</span>
           </div>
@@ -303,11 +299,11 @@ function LedgerMeters({ gauges }: MetersProps) {
     <div className="flex flex-col gap-2.5" style={box}>
       {gauges.map((g) => (
         <div key={g.id} className="flex items-center" style={{ gap: 12 }}>
-          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{shortLabel(g.label)}</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{shortLabel(g.label)}</span>
           <div style={{ flex: 1, height: 12, borderRadius: 999, background: trackBg }}>
             <div style={{ width: `${g.valuePercent}%`, height: '100%', borderRadius: 999, background: `var(--${COLOR_VAR[g.color]})`, transition: 'width var(--dur-slow) var(--ease-out)' }} />
           </div>
-          <span className="os-tabular-nums" style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-heading)', width: 64, flexShrink: 0, textAlign: 'right' }}>
+          <span className="os-tabular-nums" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-heading)', width: 64, flexShrink: 0, textAlign: 'right' }}>
             {g.usedLabel}
           </span>
         </div>
@@ -341,8 +337,8 @@ function GhostMeters({ gauges }: MetersProps) {
               />
             </svg>
             <div className="flex flex-col" style={{ gap: 3 }}>
-              <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>{shortLabel(g.label)}</span>
+              <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--text-heading)' }}>{Math.round(g.valuePercent)}%</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-muted)' }}>{shortLabel(g.label)}</span>
             </div>
           </div>
         );

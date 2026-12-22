@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { Field } from '@/shared/design-system/Field';
+import { Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { useIsDemo, useSession } from '@/shared/auth/useAuth';
 import { apiErrorMessage } from '@/shared/auth/rules';
@@ -18,14 +21,9 @@ export function LicensePanel() {
   const warn = lic.status === 'grace' || lic.status === 'expired' || (lic.daysLeft !== undefined && lic.daysLeft <= 30 && lic.status === 'active');
 
   return (
-    <Panel>
-      <header>
-        <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>License</h3>
-        <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
-          Paid seats are people with a role of editor or above, across the install. Viewers are free.
-        </p>
-      </header>
-      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13.5px]" style={{ margin: '16px 0 0' }}>
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader title="License" intro="Paid seats are people with a role of editor or above, across the install. Viewers are free." />
+      <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5">
         <dt style={{ color: 'var(--text-muted)' }}>Plan</dt>
         <dd className="m-0 font-semibold capitalize" style={{ color: 'var(--text-heading)' }}>{lic.plan}</dd>
         {lic.customer && (
@@ -49,32 +47,25 @@ export function LicensePanel() {
           </>
         )}
       </dl>
-      {notice && (
-        <p className="m-0 mt-3 text-[13px]" style={{ color: warn ? 'var(--warning)' : 'var(--text-muted)' }}>
-          {notice}
-        </p>
-      )}
+      {notice && <Notice tone={warn ? 'warning' : 'info'}>{notice}</Notice>}
       {user.isInstanceAdmin && !demo && (
         <form
-          className="mt-4 flex flex-col gap-2"
+          className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             install.mutate(key.trim(), { onSuccess: () => setKey('') });
           }}
         >
-          <textarea
-            aria-label="License key"
-            className="os-field os-font-mono min-h-[64px] w-full resize-y p-3"
-            style={{ color: 'var(--text-heading)' }}
-            placeholder="Paste a license key (osl1.…)"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-          />
-          {install.isError && (
-            <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>
-              {apiErrorMessage(install.error)}
-            </span>
-          )}
+          <Field label="License key">
+            <textarea
+              className="os-field os-font-mono min-h-[72px] w-full resize-y"
+              placeholder="Paste a license key (osl1.…)"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+            />
+          </Field>
+          {install.isError && <Notice>{apiErrorMessage(install.error)}</Notice>}
+          {install.isSuccess && !key && <Notice tone="success">License installed.</Notice>}
           <div>
             <RunButton type="submit" disabled={!key.trim() || install.isPending}>
               {install.isPending ? 'Installing…' : 'Install license'}
