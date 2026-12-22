@@ -1,0 +1,129 @@
+/* A chart: the value axis on the left, the plot, the labels under it. */
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.chart-scale {
+  position: relative;
+}
+.chart-scale-size {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+.chart-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+.chart-area {
+  position: relative;
+  border-radius: 2px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.chart-area:focus-visible {
+  outline-offset: 6px;
+}
+.chart-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.chart-line[data-zero='true'] {
+  background: var(--border-strong);
+}
+.chart-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.chart-drag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--text-heading) 14%, transparent);
+}
+.chart-readout {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-pop);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-muted);
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  white-space: nowrap;
+}
+.chart-readout strong {
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+}
+.chart-labels {
+  position: relative;
+  grid-column: 2;
+  height: 18px;
+  margin-top: 8px;
+}
+.chart-labels > span {
+  position: absolute;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.chart-labels > span[data-edge='end'] {
+  transform: translateX(-100%);
+}
+
+/* Ranked bars: names take what they need, up to a share of the row. */
+.chart-ranked {
+  display: grid;
+  max-height: 360px;
+  grid-template-columns: fit-content(42%) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.chart-ranked > dt {
+  overflow: hidden;
+  color: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-ranked > dd {
+  margin: 0;
+}
+
+.tiles {
+  display: grid;
+  gap: 20px;
+}
+.tiles-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+}
+@media (min-width: 1100px) {
+  .tiles-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

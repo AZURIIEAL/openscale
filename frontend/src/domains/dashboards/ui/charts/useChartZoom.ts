@@ -3,11 +3,8 @@ import { useEffect, useState } from 'react';
 /**
  * Shared drag-to-zoom mechanics for TrendChart/BarChart: drag a selection
  * across the chart to zoom into that range (rescaling both axes to the
- * subset), with a reset back to the full series. Index-space only -- each
- * chart owns its own pixel<->index conversion (SVG viewBox math for
- * TrendChart, flexbox percentages for BarChart) and calls startDrag/
- * updateDrag with whatever "local index into the currently displayed
- * points" it computes.
+ * subset), with a reset back to the full series. Index-space only -- ChartFrame
+ * turns pointer positions into indexes and calls startDrag/updateDrag.
  */
 export function useChartZoom<T>(points: T[], labelOf: (point: T) => string) {
   const [zoomRange, setZoomRange] = useState<[number, number] | null>(null);
@@ -32,7 +29,7 @@ export function useChartZoom<T>(points: T[], labelOf: (point: T) => string) {
     setDragEndLocal(localIndex);
   }
 
-  // Finalized on window 'mouseup' (not the chart's own onMouseUp) so a drag
+  // Finalized on window 'pointerup' (not the chart's own) so a drag
   // that ends outside the chart's bounds still completes correctly.
   useEffect(() => {
     if (dragStartLocal === null) return;
@@ -45,8 +42,8 @@ export function useChartZoom<T>(points: T[], labelOf: (point: T) => string) {
       setDragStartLocal(null);
       setDragEndLocal(null);
     }
-    window.addEventListener('mouseup', finish);
-    return () => window.removeEventListener('mouseup', finish);
+    window.addEventListener('pointerup', finish);
+    return () => window.removeEventListener('pointerup', finish);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragStartLocal, dragEndLocal]);
 
@@ -56,9 +53,8 @@ export function useChartZoom<T>(points: T[], labelOf: (point: T) => string) {
       : null;
 
   const isZoomed = clamped !== null;
-  const magnification = isZoomed ? points.length / displayPoints.length : 1;
   const zoomLabel = isZoomed
-    ? `${labelOf(points[clamped[0]])} – ${labelOf(points[clamped[1]])} · ${magnification.toFixed(1)}x (${displayPoints.length}/${points.length})`
+    ? `${labelOf(points[clamped[0]])} – ${labelOf(points[clamped[1]])} (${displayPoints.length} of ${points.length})`
     : null;
 
   return {

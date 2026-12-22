@@ -1,76 +1,43 @@
-import { useState } from 'react';
-import { BarMark } from './BarMark';
+import { Fragment } from 'react';
 import { useThemeStore } from '@/app/theme-store';
-
-interface HorizontalBarChartPoint {
-  label: string;
-  value: number;
-}
+import { axisFor } from '../../domain/rules';
+import { BarMark } from './BarMark';
+import type { ChartPoint } from './ChartFrame';
+import './charts.css';
 
 interface HorizontalBarChartProps {
-  points: HorizontalBarChartPoint[];
-  color?: 'accent' | 'good' | 'warn' | 'crit';
-  valueFormatter?: (value: number) => string;
+  points: ChartPoint[];
+  format: (value: number) => string;
 }
 
-/** Maps the chart's semantic color prop to the design-system token that
- * actually carries that meaning post-redesign (brand/success/warning/danger). */
-const COLOR_VAR: Record<NonNullable<HorizontalBarChartProps['color']>, string> = {
-  accent: 'brand',
-  good: 'success',
-  warn: 'warning',
-  crit: 'danger',
-};
-
-/** Horizontal bar leaderboard -- top-N categorical data (e.g. zones by
- * trip volume), where labels need real width to read. Values are already
- * shown as text, so hover just highlights the row rather than adding a
- * floating tooltip. */
-export function HorizontalBarChart({ points, color = 'accent', valueFormatter }: HorizontalBarChartProps) {
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+/** Names with a bar each, for ranked lists. Every value is written out, so
+ * there is nothing to hover for. */
+export function HorizontalBarChart({ points, format }: HorizontalBarChartProps) {
   const chartStyle = useThemeStore((s) => s.chartStyle);
-
-  if (points.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-6 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-        Not enough data yet.
-      </div>
-    );
-  }
-
-  const colorVar = COLOR_VAR[color];
-  const max = Math.max(...points.map((p) => p.value), 1);
-
+  const values = points.map((p) => p.value);
+  const lo = Math.min(0, ...values);
+  const hi = Math.max(0, ...values);
+  const span = hi - lo || axisFor(values, true).max;
+  const zero = (-lo / span) * 100;
   return (
-    <div className="flex flex-col gap-1">
-      {points.map((p, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-2.5 rounded-md px-1.5 py-0.5 transition-colors"
-          style={{ background: hoverIndex === i ? 'var(--surface-hover)' : 'transparent', cursor: 'default' }}
-          onMouseEnter={() => setHoverIndex(i)}
-          onMouseLeave={() => setHoverIndex((current) => (current === i ? null : current))}
-        >
-          <span
-            className="os-font-mono w-16 flex-shrink-0 text-[11px]"
-            style={{ color: hoverIndex === i ? 'var(--text-body)' : 'var(--text-muted)' }}
-          >
-            {p.label}
-          </span>
-          <div className="relative h-4 flex-1 overflow-hidden rounded" style={{ background: 'var(--track)' }}>
-            <BarMark
-              variant={chartStyle}
-              colorVar={colorVar}
-              pct={Math.max(2, (p.value / max) * 100)}
-              dimmed={hoverIndex !== null && hoverIndex !== i}
-              orientation="horizontal"
-            />
-          </div>
-          <span className="os-font-mono os-tabular-nums w-14 flex-shrink-0 text-right text-[11px]" style={{ color: 'var(--text-body)' }}>
-            {valueFormatter ? valueFormatter(p.value) : p.value.toLocaleString()}
-          </span>
-        </div>
-      ))}
-    </div>
+    <dl className="chart-ranked">
+      {points.map((p, i) => {
+        const down = p.value < 0;
+        const room = down ? zero : 100 - zero;
+        return (
+          <Fragment key={i}>
+            <dt title={p.label}>{p.label}</dt>
+            <dd className="relative h-4" aria-hidden="true">
+              <div style={{ position: 'absolute', inset: 0, left: down ? 0 : `${zero}%`, right: down ? `${100 - zero}%` : 0, transform: down ? 'scaleX(-1)' : undefined }}>
+                {p.value !== 0 && <BarMark variant={chartStyle} pct={((Math.abs(p.value) / span) * 10000) / room} orientation="horizontal" />}
+              </div>
+            </dd>
+            <dd className="os-tabular-nums text-right" style={{ color: 'var(--text-heading)' }}>
+              {format(p.value)}
+            </dd>
+          </Fragment>
+        );
+      })}
+    </dl>
   );
 }

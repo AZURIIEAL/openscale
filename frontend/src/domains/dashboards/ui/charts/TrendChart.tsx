@@ -1,20 +1,13 @@
-import { useState, type MouseEvent } from 'react';
-import { ChartTooltip } from './ChartTooltip';
-import { ZoomControls } from './ZoomControls';
-import { useChartZoom } from './useChartZoom';
+import { useId } from 'react';
 import { useThemeStore } from '@/app/theme-store';
 import type { ChartVariant } from '@/shared/design-system';
-
-interface TrendChartPoint {
-  label: string;
-  value: number;
-}
+import { ChartFrame, type ChartPoint } from './ChartFrame';
 
 interface TrendChartProps {
-  points: TrendChartPoint[];
-  color?: 'accent' | 'good' | 'warn' | 'crit';
+  points: ChartPoint[];
+  name: string;
   height?: number;
-  valueFormatter?: (value: number) => string;
+  format: (value: number) => string;
 }
 
 /** Same grouping idea as BarMark: the Connections screen's chart-style
@@ -29,7 +22,7 @@ function trendTreatment(variant: ChartVariant) {
     case 'ledger':
       return { area: 'none' as const, strokeWidth: 1.5, dash: undefined, step: false, dots: false };
     case 'block':
-      return { area: 'gradient' as const, strokeWidth: 2.5, dash: undefined, step: true, dots: false };
+      return { area: 'gradient' as const, strokeWidth: 2, dash: undefined, step: true, dots: false };
     case 'ticks':
     case 'split':
       return { area: 'gradient' as const, strokeWidth: 2, dash: '5,4', step: false, dots: false };
@@ -40,10 +33,10 @@ function trendTreatment(variant: ChartVariant) {
     case 'ghost':
       return { area: 'ghost' as const, strokeWidth: 1.5, dash: undefined, step: false, dots: false };
     case 'hatch':
-      return { area: 'hatch' as const, strokeWidth: 2.5, dash: undefined, step: false, dots: false };
+      return { area: 'hatch' as const, strokeWidth: 2, dash: undefined, step: false, dots: false };
     case 'area':
     default:
-      return { area: 'gradient' as const, strokeWidth: 2.5, dash: undefined, step: false, dots: false };
+      return { area: 'gradient' as const, strokeWidth: 2, dash: undefined, step: false, dots: false };
   }
 }
 
@@ -59,177 +52,48 @@ function toStepPoints(coords: readonly (readonly [number, number])[]): string {
   return out.join(' ');
 }
 
-const VIEWBOX_WIDTH = 560;
-
-/** Maps the chart's semantic color prop to the design-system token that
- * actually carries that meaning post-redesign (brand/success/warning/danger). */
-const COLOR_VAR: Record<NonNullable<TrendChartProps['color']>, string> = {
-  accent: 'brand',
-  good: 'success',
-  warn: 'warning',
-  crit: 'danger',
-};
-
-/** Line+area trend chart with date/hour axis labels, a hover tooltip, and
- * drag-to-zoom (drag across the chart to select a range, rescaling both
- * axes to it; "Reset zoom" returns to the full series) -- same hand-rolled
- * SVG approach as shared/design-system/Sparkline, generalized for
- * {label, value} points, a labeled x-axis, and pointer interaction.
- * Dashboards-domain-owned rather than bolted onto Sparkline, per that
- * component's own comment pointing here for anything needing more than a
- * bare trend line. */
-export function TrendChart({ points, color = 'accent', height = 120, valueFormatter }: TrendChartProps) {
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const zoom = useChartZoom(points, (p) => p.label);
-  const displayPoints = zoom.displayPoints;
+/** Values over an ordered axis, as a line. Its fill and stroke follow the
+ * chart style chosen in Settings. */
+export function TrendChart({ points, name, height = 180, format }: TrendChartProps) {
   const chartStyle = useThemeStore((s) => s.chartStyle);
-  const treatment = trendTreatment(chartStyle);
-
-  if (points.length < 2) {
-    return (
-      <div className="flex items-center justify-center text-[12px]" style={{ height, color: 'var(--text-subtle)' }}>
-        Not enough data yet.
-      </div>
-    );
-  }
-
-  const values = displayPoints.map((p) => p.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max - min || 1;
-  const padTop = height * 0.12;
-  const usableHeight = height - padTop * 2;
-  const step = displayPoints.length > 1 ? VIEWBOX_WIDTH / (displayPoints.length - 1) : VIEWBOX_WIDTH;
-
-  const coords = displayPoints.map((p, i) => {
-    const x = i * step;
-    const y = padTop + usableHeight * (1 - (p.value - min) / range);
-    return [x, y] as const;
-  });
-
-  const linePoints = treatment.step ? toStepPoints(coords) : coords.map(([x, y]) => `${x},${y}`).join(' ');
-  const areaPoints = `${linePoints} ${VIEWBOX_WIDTH},${height} 0,${height}`;
-  const [lastX, lastY] = coords[coords.length - 1];
-  const gradientId = `trend-fill-${color}-${points.length}`;
-  const hatchId = `trend-hatch-${color}-${points.length}`;
-  const colorVar = COLOR_VAR[color];
-
-  // Avoid crowding the axis: at most 6 labels, evenly spaced, always
-  // including the first and last point.
-  const labelCount = Math.min(6, displayPoints.length);
-  const labelIndices = Array.from({ length: labelCount }, (_, i) =>
-    Math.round((i * (displayPoints.length - 1)) / (labelCount - 1)),
-  );
-
-  function indexAt(e: MouseEvent<SVGRectElement>): number {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width;
-    return Math.max(0, Math.min(displayPoints.length - 1, Math.round(relX * (displayPoints.length - 1))));
-  }
-
-  function handleMouseDown(e: MouseEvent<SVGRectElement>) {
-    zoom.startDrag(indexAt(e));
-    setHoverIndex(null);
-  }
-
-  function handleMouseMove(e: MouseEvent<SVGRectElement>) {
-    if (zoom.isDragging) {
-      zoom.updateDrag(indexAt(e));
-    } else {
-      setHoverIndex(indexAt(e));
-    }
-  }
-
-  const hoverCoord = !zoom.isDragging && hoverIndex !== null ? coords[hoverIndex] : null;
-  const hoverPoint = !zoom.isDragging && hoverIndex !== null ? displayPoints[hoverIndex] : null;
-  const dragBand = zoom.dragLocalRange ? [coords[zoom.dragLocalRange[0]][0], coords[zoom.dragLocalRange[1]][0]] : null;
+  const { area, strokeWidth, dash, step, dots } = trendTreatment(chartStyle);
+  const id = useId();
+  const color = 'var(--chart-primary)';
 
   return (
-    <div>
-      {zoom.isZoomed && zoom.zoomLabel && <ZoomControls zoomLabel={zoom.zoomLabel} onReset={zoom.reset} />}
-      <div className="relative">
-        <svg width="100%" height={height} viewBox={`0 0 ${VIEWBOX_WIDTH} ${height}`} preserveAspectRatio="none" style={{ overflow: 'visible' }}>
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={`var(--${colorVar})`} stopOpacity={treatment.area === 'ghost' ? 0.1 : 0.35} />
-              <stop offset="100%" stopColor={`var(--${colorVar})`} stopOpacity={0} />
-            </linearGradient>
-            <pattern id={hatchId} patternUnits="userSpaceOnUse" width={4} height={4} patternTransform="rotate(-60)">
-              <rect width={4} height={4} fill={`var(--${colorVar})`} opacity={0.12} />
-              <line x1={0} y1={0} x2={0} y2={4} stroke={`var(--${colorVar})`} strokeWidth={1.4} />
-            </pattern>
-          </defs>
-          {[0.25, 0.5, 0.75].map((f) => (
-            <line key={f} x1={0} y1={height * f} x2={VIEWBOX_WIDTH} y2={height * f} stroke="var(--border-subtle)" strokeWidth={1} />
-          ))}
-          {treatment.area !== 'none' && (
-            <polygon points={areaPoints} fill={treatment.area === 'hatch' ? `url(#${hatchId})` : `url(#${gradientId})`} />
-          )}
-          <polyline
-            points={linePoints}
-            fill="none"
-            stroke={`var(--${colorVar})`}
-            strokeWidth={treatment.strokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin={treatment.step ? 'miter' : 'round'}
-            strokeDasharray={treatment.dash}
-          />
-          {treatment.dots &&
-            coords.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3} fill={`var(--${colorVar})`} stroke="var(--canvas)" strokeWidth={1.5} />)}
-          <circle cx={lastX} cy={lastY} r={4.5} fill={`var(--${colorVar})`} stroke="var(--canvas)" strokeWidth={2} />
-          {hoverCoord && (
-            <>
-              <line x1={hoverCoord[0]} y1={0} x2={hoverCoord[0]} y2={height} stroke="var(--text-subtle)" strokeWidth={1} strokeDasharray="3,3" />
-              <circle cx={hoverCoord[0]} cy={hoverCoord[1]} r={5.5} fill={`var(--${colorVar})`} stroke="var(--canvas)" strokeWidth={2} />
-            </>
-          )}
-          {dragBand && (
-            <rect
-              x={dragBand[0]}
-              y={0}
-              width={Math.max(1, dragBand[1] - dragBand[0])}
-              height={height}
-              fill="var(--brand)"
-              opacity={0.18}
-              stroke="var(--brand)"
-              strokeWidth={1}
-              strokeDasharray="2,2"
+    <ChartFrame points={points} name={name} height={height} format={format} placement="point">
+      {({ points, width, height, active, x, y }) => {
+        const coords = points.map((p, i) => [x(i), y(p.value)] as const);
+        const line = step ? toStepPoints(coords) : coords.map(([px, py]) => `${px},${py}`).join(' ');
+        const marked = dots ? coords.map((_, i) => i) : [coords.length - 1];
+        return (
+          <svg className="chart-svg" width={width} height={height} aria-hidden="true">
+            <defs>
+              <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color} stopOpacity={area === 'ghost' ? 0.08 : 0.22} />
+                <stop offset="100%" stopColor={color} stopOpacity={0} />
+              </linearGradient>
+              <pattern id={`${id}-hatch`} patternUnits="userSpaceOnUse" width={5} height={5} patternTransform="rotate(-60)">
+                <line x1={0} y1={0} x2={0} y2={5} stroke={color} strokeWidth={1} opacity={0.45} />
+              </pattern>
+            </defs>
+            {area !== 'none' && <polygon points={`${line} ${width},${height} 0,${height}`} fill={`url(#${id}-${area === 'hatch' ? 'hatch' : 'fade'})`} />}
+            <polyline
+              points={line}
+              fill="none"
+              stroke={color}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeLinejoin={step ? 'miter' : 'round'}
+              strokeDasharray={dash}
             />
-          )}
-          {/* Transparent full-canvas hit target -- the line/area shapes above
-           * don't cover empty space, so hover/drag tracking needs its own layer. */}
-          <rect
-            x={0}
-            y={0}
-            width={VIEWBOX_WIDTH}
-            height={height}
-            fill="transparent"
-            style={{ cursor: zoom.isDragging ? 'ew-resize' : 'crosshair' }}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={() => !zoom.isDragging && setHoverIndex(null)}
-          />
-        </svg>
-        {hoverCoord && hoverPoint && (
-          <ChartTooltip
-            leftPct={(hoverCoord[0] / VIEWBOX_WIDTH) * 100}
-            topPct={(hoverCoord[1] / height) * 100}
-            label={hoverPoint.label}
-            value={valueFormatter ? valueFormatter(hoverPoint.value) : String(hoverPoint.value)}
-          />
-        )}
-      </div>
-      <div className="os-font-mono mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--text-subtle)' }}>
-        {labelIndices.map((i) => (
-          <span key={i}>{displayPoints[i].label}</span>
-        ))}
-      </div>
-      {valueFormatter && (
-        <div className="os-font-mono mt-1 flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
-          <span>min {valueFormatter(min)}</span>
-          <span>max {valueFormatter(max)}</span>
-        </div>
-      )}
-    </div>
+            {active !== null && <line x1={coords[active][0]} x2={coords[active][0]} y1={0} y2={height} stroke="var(--border-strong)" strokeWidth={1} />}
+            {[...new Set(active === null ? marked : [...marked, active])].map((i) => (
+              <circle key={i} cx={coords[i][0]} cy={coords[i][1]} r={i === active ? 5 : 4} fill={color} stroke="var(--surface-card)" strokeWidth={2} />
+            ))}
+          </svg>
+        );
+      }}
+    </ChartFrame>
   );
 }

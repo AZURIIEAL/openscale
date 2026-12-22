@@ -3,29 +3,22 @@ import { Panel } from '@/shared/design-system/Panel';
 
 interface ChartPanelProps {
   title: string;
-  value?: string;
-  valueColor?: string;
+  /** Icon buttons on the right of the title. */
+  actions?: ReactNode;
   children: ReactNode;
-  className?: string;
 }
 
-/** Shared tile shell for every Dashboards chart -- title + optional
- * headline value beneath it (mirrors the artifact's chart-panel Cards). */
-export function ChartPanel({ title, value, valueColor, children, className }: ChartPanelProps) {
+/** The frame around one chart on Dashboards. */
+export function ChartPanel({ title, actions, children }: ChartPanelProps) {
   return (
-    <Panel className={className}>
-      <header>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text-heading)' }}>{title}</h3>
-      </header>
-      {value && (
-        <div
-          className="os-tabular-nums"
-          style={{ margin: '10px 0 14px', fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: valueColor ?? 'var(--text-heading)' }}
-        >
-          {value}
-        </div>
-      )}
-      <div className={value ? '' : 'mt-4'}>{children}</div>
+    <Panel className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="os-heading m-0 min-w-0 pt-1" style={{ overflowWrap: 'anywhere' }}>
+          {title}
+        </h2>
+        {actions && <div className="-mr-2 flex flex-none">{actions}</div>}
+      </div>
+      <div className="min-w-0">{children}</div>
     </Panel>
   );
 }

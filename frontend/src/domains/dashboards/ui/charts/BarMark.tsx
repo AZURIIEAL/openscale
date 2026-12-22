@@ -2,14 +2,13 @@ import type { ChartVariant } from '@/shared/design-system';
 
 interface BarMarkProps {
   variant: ChartVariant;
-  colorVar: string;
   /** 0-100, how full the bar/track is. */
   pct: number;
   dimmed?: boolean;
   orientation: 'vertical' | 'horizontal';
 }
 
-/** Groups the Connections screen's 11 chart-style variants down to the
+/** Groups the Settings screen's 11 chart-style variants down to the
  * handful that read as genuinely distinct on a single-series bar (unlike
  * ConsoleBarChart's two-series mockup charts, Dashboards' real data is one
  * series) -- the paired/split/ledger treatments exist to contrast two
@@ -42,17 +41,19 @@ function resolveVariant(variant: ChartVariant): 'hatch' | 'grid' | 'block' | 'gh
 /**
  * Renders a single bar/track mark for Dashboards' interactive BarChart and
  * HorizontalBarChart. Unlike the static ConsoleBarChart used on Home, these
- * keep their own hover-tooltip and drag-to-zoom behavior -- this component
- * only decides how the mark *looks*, driven by the Connections screen's
+ * keep their own readout and zooming (see ChartFrame) -- this component
+ * only decides how the mark *looks*, driven by the Settings screen's
  * chart-style picker (see theme-store's `chartStyle`), never the
  * interaction logic in the chart components that render it.
  */
-export function BarMark({ variant, colorVar, pct, dimmed, orientation }: BarMarkProps) {
+export function BarMark({ variant, pct, dimmed, orientation }: BarMarkProps) {
+  const v = orientation === 'vertical';
   const resolved = resolveVariant(variant);
-  const color = `var(--${colorVar})`;
+  const color = 'var(--chart-primary)';
+  // Rounded where the value ends, square where the bar starts.
+  const tip = v ? '4px 4px 0 0' : '0 4px 4px 0';
   const opacity = dimmed ? 0.45 : 1;
   const fillPct = `${Math.max(pct, 1.5)}%`;
-  const v = orientation === 'vertical';
 
   if (resolved === 'hatch') {
     return (
@@ -61,7 +62,7 @@ export function BarMark({ variant, colorVar, pct, dimmed, orientation }: BarMark
           position: 'absolute',
           ...(v ? { bottom: 0, left: 0, right: 0, height: fillPct } : { left: 0, top: 0, bottom: 0, width: fillPct }),
           opacity,
-          borderRadius: 'var(--radius-sm)',
+          borderRadius: tip,
           background: `repeating-linear-gradient(${v ? -60 : 30}deg, ${color} 0 1px, color-mix(in srgb, ${color} 55%, transparent) 1px 3px)`,
           transition: `${v ? 'height' : 'width'} var(--dur-slow) var(--ease-out), opacity var(--dur-fast) var(--ease-standard)`,
         }}
@@ -83,7 +84,7 @@ export function BarMark({ variant, colorVar, pct, dimmed, orientation }: BarMark
         <div
           style={{
             opacity,
-            borderRadius: 2,
+            borderRadius: tip,
             background: color,
             transition: `${v ? 'height' : 'width'} var(--dur-slow) var(--ease-out), opacity var(--dur-fast) var(--ease-standard)`,
             ...(v ? { width: '46%', height: fillPct } : { height: '46%', width: fillPct }),
@@ -100,6 +101,7 @@ export function BarMark({ variant, colorVar, pct, dimmed, orientation }: BarMark
           position: 'absolute',
           ...(v ? { bottom: 0, left: 0, right: 0, height: fillPct } : { left: 0, top: 0, bottom: 0, width: fillPct }),
           opacity,
+          borderRadius: tip,
           background: color,
           transition: `${v ? 'height' : 'width'} var(--dur-slow) var(--ease-out), opacity var(--dur-fast) var(--ease-standard)`,
         }}
@@ -108,38 +110,20 @@ export function BarMark({ variant, colorVar, pct, dimmed, orientation }: BarMark
   }
 
   if (resolved === 'ghost') {
+    // A faint fill with a solid edge at the value.
     return (
-      <div style={{ position: 'absolute', inset: 0, opacity }}>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'var(--surface-sunken)',
-            borderRadius: 'var(--radius-sm)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            borderRadius: 'var(--radius-sm)',
-            background: color,
-            transition: `${v ? 'height' : 'width'} var(--dur-slow) var(--ease-out)`,
-            ...(v ? { left: 0, right: 0, bottom: 0, height: fillPct, maxHeight: '100%' } : { top: 0, bottom: 0, left: 0, width: fillPct, maxWidth: '100%' }),
-            // The "cap": a thin solid band at the value edge, the rest of the fill is a faint tint.
-            boxShadow: v ? `inset 0 -6px 0 -1px ${color}` : `inset 6px 0 0 -1px ${color}`,
-            opacity: 0.35,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            background: color,
-            borderRadius: 999,
-            ...(v ? { left: 0, right: 0, height: 6, bottom: fillPct, transform: 'translateY(3px)' } : { top: 0, bottom: 0, width: 6, left: fillPct, transform: 'translateX(-3px)' }),
-            transition: `${v ? 'bottom' : 'left'} var(--dur-slow) var(--ease-out)`,
-          }}
-        />
-      </div>
+      <div
+        style={{
+          position: 'absolute',
+          opacity,
+          borderRadius: tip,
+          background: `color-mix(in srgb, ${color} 26%, transparent)`,
+          ...(v
+            ? { left: 0, right: 0, bottom: 0, height: fillPct, borderTop: `3px solid ${color}` }
+            : { top: 0, bottom: 0, left: 0, width: fillPct, borderRight: `3px solid ${color}` }),
+          transition: `${v ? 'height' : 'width'} var(--dur-slow) var(--ease-out)`,
+        }}
+      />
     );
   }
 

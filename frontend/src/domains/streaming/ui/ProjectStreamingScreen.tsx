@@ -147,8 +147,9 @@ export function ProjectStreamingScreen() {
           </div>
           <TrendChart
             points={tail.windows.map((w) => ({ label: formatWindowTickLabel(w.at), value: w.messagesPerSecond }))}
+            name="Messages per second"
             height={120}
-            valueFormatter={(v) => `${v.toFixed(1)}/s`}
+            format={(v) => `${v.toFixed(1)}/s`}
           />
         </Panel>
       </div>
