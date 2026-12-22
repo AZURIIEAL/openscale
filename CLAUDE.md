@@ -31,6 +31,13 @@ Product phases (agreed 2026-12; auth moved ahead of the AI work, since the agent
 
 Milestone 1 ("upload a CSV and query it") is complete on `main`.
 
+### Redesign ("Blue hour", agreed 2026-12)
+`DESIGN.md` is the design system; `PRODUCT.md` says who it is for. Done: tokens, shared components, sidebar, top bar,
+notifications (`domains/notifications`: failed runs of the last 24 h + pending suggestions). There is one look: the 12
+interface styles and shadow depth are gone (migration 0021). Next: Home (verdict of the last 24 h, one card per
+pipeline, needs per-pipeline recent runs from the API), then the SQL Editor (query above results, one side panel).
+Colours come only from `tokens.css`; `RunButton` once per area, `Button` for the rest.
+
 ### Known follow-ups
 - In local dev (Vite proxy) the embedded tools aren't behind forward auth; only the deploy gateway is.
 - No email: invitations and reset links are shown to the admin to pass on.

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T20:43:08.152337+00:00",
+  "title": "Design System: OpenScale",
+  "extensions": {
+    "colorMeta": {
+      "lamp": {
+        "role": "primary",
+        "displayName": "Lamp",
+        "canonical": "#ffc27a",
+        "tonalRamp": [
+          "oklch(15% 0.052 72)",
+          "oklch(27% 0.085 72)",
+          "oklch(39% 0.111 72)",
+          "oklch(51% 0.13 72)",
+          "oklch(63% 0.13 72)",
+          "oklch(75% 0.117 72)",
+          "oklch(86% 0.078 72)",
+          "oklch(95% 0.033 72)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#1b2534",
+        "tonalRamp": [
+          "oklch(15% 0.014 255)",
+          "oklch(27% 0.023 255)",
+          "oklch(39% 0.03 255)",
+          "oklch(51% 0.035 255)",
+          "oklch(63% 0.035 255)",
+          "oklch(75% 0.032 255)",
+          "oklch(86% 0.021 255)",
+          "oklch(95% 0.009 255)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#223044",
+        "tonalRamp": [
+          "oklch(15% 0.016 255)",
+          "oklch(27% 0.026 255)",
+          "oklch(39% 0.034 255)",
+          "oklch(51% 0.04 255)",
+          "oklch(63% 0.04 255)",
+          "oklch(75% 0.036 255)",
+          "oklch(86% 0.024 255)",
+          "oklch(95% 0.01 255)"
+        ]
+      },
+      "text-heading": {
+        "role": "neutral",
+        "displayName": "Heading text",
+        "canonical": "#f3f6fa",
+        "tonalRamp": [
+          "oklch(15% 0.005 250)",
+          "oklch(27% 0.008 250)",
+          "oklch(39% 0.01 250)",
+          "oklch(51% 0.012 250)",
+          "oklch(63% 0.012 250)",
+          "oklch(75% 0.011 250)",
+          "oklch(86% 0.007 250)",
+          "oklch(95% 0.003 250)"
+        ]
+      },
+      "border-field": {
+        "role": "neutral",
+        "displayName": "Field edge",
+        "canonical": "#7189a8",
+        "tonalRamp": [
+          "oklch(15% 0.022 252)",
+          "oklch(27% 0.036 252)",
+          "oklch(39% 0.047 252)",
+          "oklch(51% 0.055 252)",
+          "oklch(63% 0.055 252)",
+          "oklch(75% 0.05 252)",
+          "oklch(86% 0.033 252)",
+          "oklch(95% 0.014 252)"
+        ]
+      },
+      "success": {
+        "role": "state",
+        "displayName": "Success",
+        "canonical": "#7cc5a4",
+        "tonalRamp": [
+          "oklch(15% 0.036 163)",
+          "oklch(27% 0.058 163)",
+          "oklch(39% 0.076 163)",
+          "oklch(51% 0.09 163)",
+          "oklch(63% 0.09 163)",
+          "oklch(75% 0.081 163)",
+          "oklch(86% 0.054 163)",
+          "oklch(95% 0.022 163)"
+        ]
+      },
+      "danger": {
+        "role": "state",
+        "displayName": "Danger",
+        "canonical": "#ff9a89",
+        "tonalRamp": [
+          "oklch(15% 0.052 30)",
+          "oklch(27% 0.085 30)",
+          "oklch(39% 0.111 30)",
+          "oklch(51% 0.13 30)",
+          "oklch(63% 0.13 30)",
+          "oklch(75% 0.117 30)",
+          "oklch(86% 0.078 30)",
+          "oklch(95% 0.033 30)"
+        ]
+      },
+      "warning": {
+        "role": "state",
+        "displayName": "Warning",
+        "canonical": "#ecd06f",
+        "tonalRamp": [
+          "oklch(15% 0.048 93)",
+          "oklch(27% 0.078 93)",
+          "oklch(39% 0.102 93)",
+          "oklch(51% 0.12 93)",
+          "oklch(63% 0.12 93)",
+          "oklch(75% 0.108 93)",
+          "oklch(86% 0.072 93)",
+          "oklch(95% 0.03 93)"
+        ]
+      },
+      "info": {
+        "role": "state",
+        "displayName": "Info",
+        "canonical": "#94c0f5",
+        "tonalRamp": [
+          "oklch(15% 0.036 252)",
+          "oklch(27% 0.058 252)",
+          "oklch(39% 0.076 252)",
+          "oklch(51% 0.09 252)",
+          "oklch(63% 0.09 252)",
+          "oklch(75% 0.081 252)",
+          "oklch(86% 0.054 252)",
+          "oklch(95% 0.022 252)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings and the screen name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headings, captions."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "SQL, identifiers and logs."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 18px 44px -14px rgb(4 8 14 / 0.75)",
+        "purpose": "Menus, search results and notifications only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.2, 0.6, 0.2, 1)",
+        "purpose": "Hover and state changes, 140ms."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Drawer and toggle movement."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main button",
+      "kind": "button",
+      "refersTo": "button-main",
+      "description": "The one main action in an area.",
+      "html": "<button class=\"ds-main\">Add data</button>",
+      "css": ".ds-main{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid transparent;border-radius:8px;font: 600 14px/1.3 'Onest', sans-serif;cursor:pointer;transition:background 140ms;background:var(--brand);color:var(--text-on-brand)}.ds-main:hover{background:var(--brand-hover)}.ds-main:active{background:var(--brand-press)}.ds-main:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Quiet button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Every other action, and actions repeated in a list.",
+      "html": "<button class=\"ds-quiet\">Run</button>",
+      "css": ".ds-quiet{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid transparent;border-radius:8px;font: 600 14px/1.3 'Onest', sans-serif;cursor:pointer;transition:background 140ms;background:var(--surface-hover);border-color:var(--border-default);color:var(--text-heading)}.ds-quiet:hover{background:var(--surface-selected);border-color:var(--border-strong)}.ds-quiet:active{background:var(--surface-sunken)}.ds-quiet:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Anything typed in or picked from.",
+      "html": "<input class=\"ds-field\" placeholder=\"name@company.com\" aria-label=\"Email\">",
+      "css": ".ds-field{min-height:36px;padding:6px 10px;border:1px solid var(--border-field);border-radius:8px;background:var(--surface-sunken);color:var(--text-heading);font:400 14px 'Onest',sans-serif}.ds-field:hover{border-color:var(--text-muted)}.ds-field:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}"
+    },
+    {
+      "name": "Navigation item",
+      "kind": "nav",
+      "refersTo": "nav-item-current",
+      "description": "The current screen in the sidebar.",
+      "html": "<a class=\"ds-nav\" href=\"#\" aria-current=\"page\">Pipelines</a>",
+      "css": ".ds-nav{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;color:var(--text-muted);font:500 14px 'Onest',sans-serif;text-decoration:none}.ds-nav[aria-current],.ds-nav:hover{background:var(--surface-selected);color:var(--text-heading)}.ds-nav:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The standard container on a screen.",
+      "html": "<section class=\"ds-panel\"><h3>Services</h3><p>9 containers, all healthy</p></section>",
+      "css": ".ds-panel{padding:20px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--surface-card);box-shadow:var(--shadow-card);font:400 14px/1.5 'Onest',sans-serif;color:var(--text-muted)}.ds-panel h3{margin:0;font-size:16px;font-weight:600;color:var(--text-heading)}.ds-panel p{margin:4px 0 0}"
+    },
+    {
+      "name": "Status pill",
+      "kind": "chip",
+      "description": "A state in words, with a dot.",
+      "html": "<span class=\"ds-pill\"><i></i>running</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:8px;color:var(--live);font:500 13px 'Onest',sans-serif}.ds-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Blue Hour",
+    "overview": "A building at dusk: everything rests in close blue-grey layers, and a warm light is on where something is happening. The screens are for one person doing all the data work, often in long sessions, so surfaces stay quiet and the eye goes to the main action, to running work, and to what failed.\n\nDark is the default. The light theme is the same building by day: the same layers, borders and roles, with a deeper amber that stays readable on white. It is not the older grey dashboard with a decorative accent, and it is not a neon terminal or a dense enterprise console.",
+    "keyCharacteristics": [
+      "Blue-grey layers one small step apart, separated by fine borders",
+      "One warm light, for the main action and for running work",
+      "One typeface throughout; monospace only for code and data",
+      "Fields with visible edges; popovers are the only raised surfaces"
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Rule",
+        "body": "Warm light means \"act here\" or \"this is running\". Repeated actions in a list use the quiet button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Failed Rule",
+        "body": "Red is for failures and for actions that destroy something. A chart series that counts failures is red too.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do read every color from `tokens.css`, and check both themes.",
+      "Do use `RunButton` once per area and `Button` for the rest.",
+      "Do keep the `[OpenScale]` wordmark, brackets included.",
+      "Do put a word or icon beside every status color."
+    ],
+    "donts": [
+      "Don't use neon, glow, or color as decoration.",
+      "Don't give cards shadows to separate them; use a tone step and a border.",
+      "Don't set small uppercase mono labels above headings.",
+      "Don't mark state with a thick stripe on one side of a rounded box.",
+      "Don't pack tables tightly; the look to avoid is a dense enterprise console."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "81e2bab52543e93c903e645a3871394e42a21d171324696f2bcf354d5fc8ee3e"
+  }
+}
