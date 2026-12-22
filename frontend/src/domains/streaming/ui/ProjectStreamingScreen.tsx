@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Led } from '@/shared/design-system/Led';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Empty, Loading, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
-import { Well } from '@/shared/design-system/Well';
-import type { Status } from '@/shared/types/status';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
+import { StatusPill, type PillTone } from '@/shared/design-system/StatusPill';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { Button } from '@/shared/design-system/Button';
 import { TrendChart } from '@/domains/dashboards/ui/charts/TrendChart';
@@ -15,8 +16,11 @@ import { useProjectTopics, useTopicTail } from '../application/useProjectStream'
 import type { ConnectionStatus } from '../domain/entities';
 import { datasetTopic, feedColumns, formatWindowTickLabel } from '../domain/rules';
 
-const STATUS_LED: Record<ConnectionStatus, Status> = { connecting: 'warn', live: 'good', disconnected: 'crit' };
-const headingClass = 'os-heading m-0';
+const TAIL: Record<ConnectionStatus, { tone: PillTone; label: string }> = {
+  connecting: { tone: 'warn', label: 'Connecting' },
+  live: { tone: 'good', label: 'Live' },
+  disconnected: { tone: 'crit', label: 'Disconnected' },
+};
 
 /**
  * Streaming for any project: the stream_dataset job sends a dataset's rows
@@ -42,34 +46,34 @@ export function ProjectStreamingScreen() {
   const schema = catalog.data?.find((j) => j.type === 'stream_dataset')?.paramsSchema;
   const columns = feedColumns(tail.messages.map((m) => m.value));
 
+  const error = trigger.error ?? control.error;
+
   return (
-    <div className="flex flex-col gap-4">
-      <Panel className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Stream a dataset</h3>
-            <p className="text-wrap-pretty" style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-              Sends a dataset's rows, one JSON message each, to the Kafka topic <span className="os-font-mono">{slug}.&lt;dataset&gt;</span> at a set rate.
-            </p>
-          </div>
+    <div className="flex flex-col gap-5">
+      <Panel className="flex flex-col gap-4 p-5">
+        <PanelHeader
+          title="Stream a dataset"
+          intro={
+            <>
+              Sends a dataset’s rows, one JSON message each, to the Kafka topic <code>{slug}.&lt;dataset&gt;</code> at a set rate.
+            </>
+          }
+        >
           {running && canWrite && (
-            <div className="flex items-center gap-2">
-              <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                {paused ? 'Paused' : 'Streaming…'}
-              </span>
-              <Button size="sm"
-                onClick={() =>
-                  control.mutate({ jobId: activeJob, action: paused ? 'resume' : 'pause' }, { onSuccess: () => setPaused(!paused) })
-                }
+            <>
+              <StatusPill status={paused ? 'idle' : 'live'}>{paused ? 'Paused' : 'Streaming'}</StatusPill>
+              <Button
+                disabled={control.isPending}
+                onClick={() => control.mutate({ jobId: activeJob, action: paused ? 'resume' : 'pause' }, { onSuccess: () => setPaused(!paused) })}
               >
                 {paused ? 'Resume' : 'Pause'}
               </Button>
-              <Button size="sm" danger onClick={() => control.mutate({ jobId: activeJob, action: 'cancel' })}>
+              <Button danger disabled={control.isPending} onClick={() => control.mutate({ jobId: activeJob, action: 'cancel' })}>
                 Stop
               </Button>
-            </div>
+            </>
           )}
-        </div>
+        </PanelHeader>
         {schema && !running && canWrite && (
           <RunJobForm
             schema={schema}
@@ -89,102 +93,91 @@ export function ProjectStreamingScreen() {
             }
           />
         )}
-        {(trigger.error ?? control.error) && (
-          <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
-            {(trigger.error ?? control.error)!.message.replace(/^\w+ \S+ failed: \d+ /, '')}
+        {!canWrite && (
+          <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+            An editor can start a stream. You can watch any topic below.
           </p>
         )}
+        {error && <Notice>{apiErrorMessage(error)}</Notice>}
       </Panel>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel className="flex flex-col gap-3 p-4">
-          <h3 className={headingClass}>
-            Topics
-          </h3>
-          {topics.data && !topics.data.brokerReachable ? (
-            <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
-              Kafka isn't responding. Check the openscale-kafka container.
-            </p>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Panel className="flex min-w-0 flex-col gap-3 p-5">
+          <PanelHeader title="Topics" />
+          {topics.isLoading ? (
+            <Loading>Loading topics</Loading>
+          ) : topics.isError ? (
+            <Notice>Couldn’t load the topics. {apiErrorMessage(topics.error)}</Notice>
+          ) : topics.data && !topics.data.brokerReachable ? (
+            <Notice>Kafka isn’t responding. Check the openscale-kafka container.</Notice>
           ) : topicList.length === 0 ? (
-            <p className="m-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-              No topics yet. Stream a dataset to create one.
-            </p>
+            <Empty title="No topics yet">Stream a dataset to create one.</Empty>
           ) : (
-            topicList.map((t) => (
-              <button
-                key={t.name}
-                type="button"
-                onClick={() => setPicked(t.name)}
-                aria-pressed={t.name === topic}
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-              >
-                <Well
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
-                  style={t.name === topic ? { outline: '1.5px solid var(--brand)' } : undefined}
-                >
-                  <span className="os-font-mono text-[12.5px] font-semibold" style={{ color: 'var(--text-body)' }}>
-                    {t.name}
-                  </span>
-                  <span className="os-font-mono os-tabular-nums text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    {t.messageCount.toLocaleString()} messages
-                  </span>
-                </Well>
-              </button>
-            ))
+            <ul className="os-list -mx-2.5" style={{ width: 'auto' }}>
+              {topicList.map((t) => (
+                <li key={t.name}>
+                  <button type="button" className="os-list-item" onClick={() => setPicked(t.name)} aria-current={t.name === topic}>
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="font-semibold [overflow-wrap:anywhere]">{t.name}</span>
+                      <span className="os-tabular-nums text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.messageCount.toLocaleString()} messages
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </Panel>
-        <Panel className="flex flex-col gap-3 p-4">
-          <div className="flex items-center justify-between">
-            <h3 className={headingClass}>
-              Messages / sec
-            </h3>
-            {topic && (
-              <span className="os-font-mono flex items-center gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                <Led status={STATUS_LED[tail.status]} label={`Tail ${tail.status}`} />
-                {tail.status === 'live' ? `live: ${topic}` : tail.status}
-              </span>
-            )}
-          </div>
-          <TrendChart
-            points={tail.windows.map((w) => ({ label: formatWindowTickLabel(w.at), value: w.messagesPerSecond }))}
-            name="Messages per second"
-            height={120}
-            format={(v) => `${v.toFixed(1)}/s`}
-          />
+        <Panel className="flex min-w-0 flex-col gap-3 p-5">
+          <PanelHeader title="Messages per second">{topic && <StatusPill status={TAIL[tail.status].tone}>{TAIL[tail.status].label}</StatusPill>}</PanelHeader>
+          {tail.windows.length > 1 ? (
+            <TrendChart
+              points={tail.windows.map((w) => ({ label: formatWindowTickLabel(w.at), value: w.messagesPerSecond }))}
+              name="Messages per second"
+              height={150}
+              format={(v) => `${v.toFixed(1)}/s`}
+            />
+          ) : (
+            <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+              {topic ? 'The chart starts after a few seconds of messages.' : 'Pick a topic to watch.'}
+            </p>
+          )}
         </Panel>
       </div>
 
-      <Panel className="flex flex-col gap-3 p-4">
-        <h3 className={headingClass}>
-          Live messages {topic ? `· ${topic}` : ''}
-        </h3>
+      <Panel className="flex min-w-0 flex-col gap-3 p-5">
+        <PanelHeader title="Live messages" intro={topic && `The newest messages on ${topic}.`} />
         {tail.messages.length === 0 ? (
-          <p className="m-0 text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-            {topic ? 'Waiting for new messages on this topic…' : 'Pick a topic to watch.'}
+          <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+            {topic ? 'Waiting for new messages on this topic.' : 'Pick a topic to watch.'}
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="os-font-mono w-full text-left text-[12px]" style={{ borderCollapse: 'collapse' }}>
+          <div className="os-table-frame">
+            <table className="os-table os-table-compact">
               <thead>
-                <tr style={{ color: 'var(--text-subtle)' }}>
-                  <th className="py-1 pr-3 font-semibold">offset</th>
-                  {columns.length > 0 ? columns.map((c) => <th key={c} className="py-1 pr-3 font-semibold">{c}</th>) : <th className="py-1 font-semibold">value</th>}
+                <tr>
+                  <th className="os-num">offset</th>
+                  {columns.length > 0 ? columns.map((c) => <th key={c}>{c}</th>) : <th>value</th>}
                 </tr>
               </thead>
               <tbody>
                 {tail.messages.map((m) => (
-                  <tr key={m.offset} style={{ color: 'var(--text-body)', borderTop: '1px solid var(--border-subtle)' }}>
-                    <td className="os-tabular-nums py-1 pr-3" style={{ color: 'var(--text-muted)' }}>
+                  <tr key={m.offset}>
+                    <td className="os-num" style={{ color: 'var(--text-muted)' }}>
                       {m.offset}
                     </td>
                     {columns.length > 0 ? (
-                      columns.map((c) => (
-                        <td key={c} className="max-w-[16rem] truncate py-1 pr-3">
-                          {cell((m.value as Record<string, unknown> | null)?.[c])}
-                        </td>
-                      ))
+                      columns.map((c) => {
+                        const text = cell((m.value as Record<string, unknown> | null)?.[c]);
+                        return (
+                          <td key={c} className="max-w-[16rem] truncate" title={text}>
+                            {text}
+                          </td>
+                        );
+                      })
                     ) : (
-                      <td className="py-1">{cell(m.value)}</td>
+                      <td>{cell(m.value)}</td>
                     )}
                   </tr>
                 ))}
