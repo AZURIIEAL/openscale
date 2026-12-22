@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T20:43:08.152337+00:00",
+  "generatedAt": "2026-12-22T20:56:36.415099+00:00",
   "title": "Design System: OpenScale",
   "extensions": {
     "colorMeta": {
@@ -138,6 +138,261 @@
           "oklch(86% 0.054 252)",
           "oklch(95% 0.022 252)"
         ]
+      },
+      "lamp-day": {
+        "role": "primary",
+        "displayName": "Lamp by day",
+        "canonical": "#96500c",
+        "tonalRamp": [
+          "oklch(15% 0.048 57)",
+          "oklch(27% 0.078 57)",
+          "oklch(39% 0.102 57)",
+          "oklch(51% 0.12 57)",
+          "oklch(63% 0.12 57)",
+          "oklch(75% 0.108 57)",
+          "oklch(86% 0.072 57)",
+          "oklch(95% 0.03 57)"
+        ]
+      },
+      "on-lamp": {
+        "role": "neutral",
+        "displayName": "Text on lamp",
+        "canonical": "#141b27",
+        "tonalRamp": [
+          "oklch(15% 0.012 258)",
+          "oklch(27% 0.019 258)",
+          "oklch(39% 0.025 258)",
+          "oklch(51% 0.03 258)",
+          "oklch(63% 0.03 258)",
+          "oklch(75% 0.027 258)",
+          "oklch(86% 0.018 258)",
+          "oklch(95% 0.007 258)"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "#151d2a",
+        "tonalRamp": [
+          "oklch(15% 0.012 258)",
+          "oklch(27% 0.019 258)",
+          "oklch(39% 0.025 258)",
+          "oklch(51% 0.03 258)",
+          "oklch(63% 0.03 258)",
+          "oklch(75% 0.027 258)",
+          "oklch(86% 0.018 258)",
+          "oklch(95% 0.007 258)"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken",
+        "canonical": "#1c283a",
+        "tonalRamp": [
+          "oklch(15% 0.015 256)",
+          "oklch(27% 0.024 256)",
+          "oklch(39% 0.031 256)",
+          "oklch(51% 0.037 256)",
+          "oklch(63% 0.037 256)",
+          "oklch(75% 0.033 256)",
+          "oklch(86% 0.022 256)",
+          "oklch(95% 0.009 256)"
+        ]
+      },
+      "pop": {
+        "role": "neutral",
+        "displayName": "Popover",
+        "canonical": "#2a3950",
+        "tonalRamp": [
+          "oklch(15% 0.018 256)",
+          "oklch(27% 0.029 256)",
+          "oklch(39% 0.038 256)",
+          "oklch(51% 0.045 256)",
+          "oklch(63% 0.045 256)",
+          "oklch(75% 0.041 256)",
+          "oklch(86% 0.027 256)",
+          "oklch(95% 0.011 256)"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "#2b3b53",
+        "tonalRamp": [
+          "oklch(15% 0.018 256)",
+          "oklch(27% 0.03 256)",
+          "oklch(39% 0.039 256)",
+          "oklch(51% 0.046 256)",
+          "oklch(63% 0.046 256)",
+          "oklch(75% 0.041 256)",
+          "oklch(86% 0.028 256)",
+          "oklch(95% 0.011 256)"
+        ]
+      },
+      "selected": {
+        "role": "neutral",
+        "displayName": "Selected",
+        "canonical": "#2f415c",
+        "tonalRamp": [
+          "oklch(15% 0.021 257)",
+          "oklch(27% 0.034 257)",
+          "oklch(39% 0.044 257)",
+          "oklch(51% 0.052 257)",
+          "oklch(63% 0.052 257)",
+          "oklch(75% 0.047 257)",
+          "oklch(86% 0.031 257)",
+          "oklch(95% 0.013 257)"
+        ]
+      },
+      "lit": {
+        "role": "primary",
+        "displayName": "Lit",
+        "canonical": "#ffdca8",
+        "tonalRamp": [
+          "oklch(15% 0.032 78)",
+          "oklch(27% 0.052 78)",
+          "oklch(39% 0.068 78)",
+          "oklch(51% 0.08 78)",
+          "oklch(63% 0.08 78)",
+          "oklch(75% 0.072 78)",
+          "oklch(86% 0.048 78)",
+          "oklch(95% 0.02 78)"
+        ]
+      },
+      "lit-ink": {
+        "role": "primary",
+        "displayName": "Text on lit",
+        "canonical": "#2b1a05",
+        "tonalRamp": [
+          "oklch(15% 0.018 70)",
+          "oklch(27% 0.029 70)",
+          "oklch(39% 0.038 70)",
+          "oklch(51% 0.045 70)",
+          "oklch(63% 0.045 70)",
+          "oklch(75% 0.041 70)",
+          "oklch(86% 0.027 70)",
+          "oklch(95% 0.011 70)"
+        ]
+      },
+      "lit-muted": {
+        "role": "primary",
+        "displayName": "Muted text on lit",
+        "canonical": "#6b4a1c",
+        "tonalRamp": [
+          "oklch(15% 0.032 70)",
+          "oklch(27% 0.052 70)",
+          "oklch(39% 0.068 70)",
+          "oklch(51% 0.08 70)",
+          "oklch(63% 0.08 70)",
+          "oklch(75% 0.072 70)",
+          "oklch(86% 0.048 70)",
+          "oklch(95% 0.02 70)"
+        ]
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Body text",
+        "canonical": "#c9d3e1",
+        "tonalRamp": [
+          "oklch(15% 0.009 255)",
+          "oklch(27% 0.014 255)",
+          "oklch(39% 0.019 255)",
+          "oklch(51% 0.022 255)",
+          "oklch(63% 0.022 255)",
+          "oklch(75% 0.02 255)",
+          "oklch(86% 0.013 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted text",
+        "canonical": "#afbccf",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(27% 0.019 255)",
+          "oklch(39% 0.025 255)",
+          "oklch(51% 0.03 255)",
+          "oklch(63% 0.03 255)",
+          "oklch(75% 0.027 255)",
+          "oklch(86% 0.018 255)",
+          "oklch(95% 0.007 255)"
+        ]
+      },
+      "text-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle text",
+        "canonical": "#a5b3c7",
+        "tonalRamp": [
+          "oklch(15% 0.013 255)",
+          "oklch(27% 0.021 255)",
+          "oklch(39% 0.027 255)",
+          "oklch(51% 0.032 255)",
+          "oklch(63% 0.032 255)",
+          "oklch(75% 0.029 255)",
+          "oklch(86% 0.019 255)",
+          "oklch(95% 0.008 255)"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle line",
+        "canonical": "#32425a",
+        "tonalRamp": [
+          "oklch(15% 0.018 256)",
+          "oklch(27% 0.029 256)",
+          "oklch(39% 0.038 256)",
+          "oklch(51% 0.045 256)",
+          "oklch(63% 0.045 256)",
+          "oklch(75% 0.041 256)",
+          "oklch(86% 0.027 256)",
+          "oklch(95% 0.011 256)"
+        ]
+      },
+      "border-default": {
+        "role": "neutral",
+        "displayName": "Default line",
+        "canonical": "#3f516d",
+        "tonalRamp": [
+          "oklch(15% 0.021 257)",
+          "oklch(27% 0.034 257)",
+          "oklch(39% 0.044 257)",
+          "oklch(51% 0.052 257)",
+          "oklch(63% 0.052 257)",
+          "oklch(75% 0.047 257)",
+          "oklch(86% 0.031 257)",
+          "oklch(95% 0.013 257)"
+        ]
+      },
+      "chart-secondary": {
+        "role": "chart",
+        "displayName": "Second series",
+        "canonical": "#7f97b8",
+        "tonalRamp": [
+          "oklch(15% 0.022 255)",
+          "oklch(27% 0.036 255)",
+          "oklch(39% 0.047 255)",
+          "oklch(51% 0.055 255)",
+          "oklch(63% 0.055 255)",
+          "oklch(75% 0.05 255)",
+          "oklch(86% 0.033 255)",
+          "oklch(95% 0.014 255)"
+        ]
+      },
+      "history": {
+        "role": "chart",
+        "displayName": "History",
+        "canonical": "#5b708d",
+        "tonalRamp": [
+          "oklch(15% 0.021 256)",
+          "oklch(27% 0.034 256)",
+          "oklch(39% 0.044 256)",
+          "oklch(51% 0.052 256)",
+          "oklch(63% 0.052 256)",
+          "oklch(75% 0.047 256)",
+          "oklch(86% 0.031 256)",
+          "oklch(95% 0.013 256)"
+        ]
       }
     },
     "typographyMeta": {
@@ -156,13 +411,31 @@
       "code": {
         "displayName": "Code",
         "purpose": "SQL, identifiers and logs."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "The sentence Home opens with."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Helper text, metadata and compact tables."
       }
     },
     "shadows": [
       {
         "name": "pop",
         "value": "0 18px 44px -14px rgb(4 8 14 / 0.75)",
-        "purpose": "Menus, search results and notifications only."
+        "purpose": "Anything floating over the page, dark theme."
+      },
+      {
+        "name": "pop-day",
+        "value": "0 18px 44px -14px rgb(20 32 47 / 0.32)",
+        "purpose": "The same, light theme."
+      },
+      {
+        "name": "card-day",
+        "value": "0 1px 2px rgb(20 32 47 / 0.06)",
+        "purpose": "Cards in the light theme; none in the dark."
       }
     ],
     "motion": [
@@ -188,8 +461,16 @@
         "value": "640px"
       },
       {
+        "name": "home-cards",
+        "value": "700px"
+      },
+      {
         "name": "lg",
         "value": "1024px"
+      },
+      {
+        "name": "home-activity",
+        "value": "1180px"
       }
     ]
   },
@@ -246,7 +527,24 @@
       "kind": "custom",
       "description": "A job that is running now, on Home.",
       "html": "<article class=\"ds-lit\"><strong>emissions_refresh</strong><span>2 of 5 steps done</span></article>",
-      "css": ".ds-lit{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:12px;background:var(--lit);color:var(--lit-ink);font:400 14px/1.4 'Onest',sans-serif}.ds-lit strong{font-weight:600;font-size:16px}.ds-lit span{color:var(--lit-muted)}"
+      "css": ".ds-lit{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:12px;background:var(--lit);color:var(--lit-ink);font:400 14px/1.4 'Onest',sans-serif}.ds-lit strong{font-weight:600;font-size:16px}.ds-lit span{color:var(--lit-muted)}",
+      "refersTo": "job-card-running"
+    },
+    {
+      "name": "Small button",
+      "kind": "button",
+      "refersTo": "button-small",
+      "description": "The quiet button for tools inside a panel.",
+      "html": "<button class=\"ds-small\">Edit</button>",
+      "css": ".ds-small{min-height:30px;padding:3px 10px;border:1px solid var(--border-default);border-radius:8px;background:var(--surface-hover);color:var(--text-heading);font:600 13px/1.3 'Onest',sans-serif;cursor:pointer;transition:background 140ms}.ds-small:hover{background:var(--surface-selected);border-color:var(--border-strong)}.ds-small:active{background:var(--surface-sunken)}.ds-small:focus-visible{outline:2px solid var(--brand);outline-offset:2px}"
+    },
+    {
+      "name": "Popover menu",
+      "kind": "custom",
+      "refersTo": "popover",
+      "description": "What floats over the page.",
+      "html": "<div class=\"ds-pop\"><button class=\"ds-pop-item\">Members</button><button class=\"ds-pop-item\">Sign out</button></div>",
+      "css": ".ds-pop{width:220px;padding:6px;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-pop);box-shadow:var(--shadow-pop)}.ds-pop-item{display:block;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:6px;background:none;color:var(--text-body);font:400 14px 'Onest',sans-serif;text-align:left;cursor:pointer}.ds-pop-item:hover{background:var(--border-subtle);color:var(--text-heading)}.ds-pop-item:active{background:var(--surface-hover)}.ds-pop-item:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}"
     }
   ],
   "narrative": {
@@ -256,7 +554,7 @@
       "Blue-grey layers one small step apart, separated by fine borders",
       "One warm light, for the main action and for running work",
       "One typeface throughout; monospace only for code and data",
-      "Fields with visible edges; popovers are the only raised surfaces"
+      "Fields with visible edges; only what floats above the page casts a shadow"
     ],
     "rules": [
       {
@@ -268,10 +566,15 @@
         "name": "The Red Means Failed Rule",
         "body": "Red is for failures and for actions that destroy something. A chart series that counts failures is red too.",
         "section": "colors"
+      },
+      {
+        "name": "The Floating Rule",
+        "body": "If it sits in the page, it has a border and a tone step. If it floats over the page, it has the Pop shadow. Dialogs are the exception: a scrim separates them instead.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "Do read every color from `tokens.css`, and check both themes.",
+      "Do read every color from `tokens.css` (code editors aside), and check both themes.",
       "Do use `RunButton` once per area and `Button` for the rest.",
       "Do keep the `[OpenScale]` wordmark, brackets included.",
       "Do put a word or icon beside every status color."
@@ -287,6 +590,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "003239c5d1bf6b1b0768bfa7004599a44be5c5db6b5f220341ee7363025d7e49"
+    "digest": "b15d7ad882464d2b169c3455d484d6d522d91aa05d66dc07c36b695ae4fe5148"
   }
 }

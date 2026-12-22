@@ -10,7 +10,11 @@ colors:
   sunken: "#1c283a"
   card: "#223044"
   pop: "#2a3950"
+  hover: "#2b3b53"
   selected: "#2f415c"
+  lit: "#ffdca8"
+  lit-ink: "#2b1a05"
+  lit-muted: "#6b4a1c"
   text-heading: "#f3f6fa"
   text-body: "#c9d3e1"
   text-muted: "#afbccf"
@@ -23,7 +27,14 @@ colors:
   warning: "#ecd06f"
   info: "#94c0f5"
   chart-secondary: "#7f97b8"
+  history: "#5b708d"
 typography:
+  verdict:
+    fontFamily: "Onest, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "27px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.022em"
   title:
     fontFamily: "Onest, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "16px"
@@ -39,6 +50,10 @@ typography:
     fontFamily: "Onest, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "13px"
     fontWeight: 500
+  detail:
+    fontFamily: "Onest, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
   code:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
     fontSize: "13px"
@@ -59,11 +74,17 @@ components:
     padding: "6px 14px"
     height: "36px"
   button:
-    backgroundColor: "#2b3b53"
+    backgroundColor: "{colors.hover}"
     textColor: "{colors.text-heading}"
     rounded: "{rounded.control}"
     padding: "6px 14px"
     height: "36px"
+  button-small:
+    backgroundColor: "{colors.hover}"
+    textColor: "{colors.text-heading}"
+    rounded: "{rounded.control}"
+    padding: "3px 10px"
+    height: "30px"
   field:
     backgroundColor: "{colors.sunken}"
     textColor: "{colors.text-heading}"
@@ -79,6 +100,15 @@ components:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.lg}"
     padding: "{spacing.card}"
+  job-card-running:
+    backgroundColor: "{colors.lit}"
+    textColor: "{colors.lit-ink}"
+    rounded: "{rounded.lg}"
+    padding: "18px 20px"
+  popover:
+    backgroundColor: "{colors.pop}"
+    rounded: "{rounded.lg}"
+    padding: "6px"
 ---
 
 # Design System: OpenScale
@@ -94,7 +124,7 @@ Dark is the default. The light theme is the same building by day: the same layer
 - Blue-grey layers one small step apart, separated by fine borders
 - One warm light, for the main action and for running work
 - One typeface throughout; monospace only for code and data
-- Fields with visible edges; popovers are the only raised surfaces
+- Fields with visible edges; only what floats above the page casts a shadow
 
 ## Colors
 Cool, close neutrals with one warm light. The values above are the dark theme; `frontend/src/shared/design-system/tokens.css` holds both themes and is the source of truth.
@@ -102,14 +132,19 @@ Cool, close neutrals with one warm light. The values above are the dark theme; `
 ### Primary
 - **Lamp** (#ffc27a dark, #96500c light): the main action, the icon of the current screen, focus, the first series of dashboard charts and the wordmark's brackets. People can choose another accent; each has one value per theme and is tested for contrast in both (`frontend/src/app/accent-presets.test.ts`).
 - **Live** (#ffc27a dark, #8a5200 light): running and queued work. It stays amber whichever accent is chosen.
+- **Lit** (#ffdca8, text #2b1a05 and #6b4a1c): the card of a running job on Home, the same in both themes. Nothing else is filled with it.
 
 ### Neutral
 - **Rail, canvas, sunken, card, pop** (#151d2a to #2a3950): furthest to nearest. The sidebar is furthest back and popovers are nearest.
 - **Text heading, body, muted, subtle** (#f3f6fa to #a5b3c7): all four meet 4.5:1 on every surface they are used on.
 - **Field edge** (#7189a8): the border of anything you type in or pick from.
+- **History** (#5b708d dark, #9db0c7 light): past runs in Home's cards and chart.
 
 ### State
 - **Success** (#7cc5a4), **Danger** (#ff9a89), **Warning** (#ecd06f), **Info** (#94c0f5): always beside a word or an icon, never the only signal.
+
+### Code
+- The notebook editor has its own light and dark syntax set (`--nb-*` in `frontend/src/domains/notebooks/ui/notebook.css`). These are the only colors kept outside `tokens.css`.
 
 ### Named Rules
 **The Lamp Rule.** Warm light means "act here" or "this is running". Repeated actions in a list use the quiet button.
@@ -124,6 +159,7 @@ Cool, close neutrals with one warm light. The values above are the dark theme; `
 - **Verdict** (600, 22 to 27px, 1.2, -0.022em): the sentence Home opens with. One per screen, and only there.
 - **Body** (400, 14px, 1.5): text and controls. Prose stays under 75 characters a line.
 - **Label** (500, 13px): field labels, table headings and captions, in sentence case.
+- **Detail** (400, 12px): helper text, metadata and compact tables on the tool screens. The smallest size for new work.
 - **Figures** use tabular numerals wherever they line up or update.
 
 People can scale everything from 80% to 140% in Settings.
@@ -131,13 +167,20 @@ People can scale everything from 80% to 140% in Settings.
 ## Layout
 A 224px sidebar runs the full height, with a 60px top bar beside it. The top bar holds the screen name, project picker, search, system status, notifications and account. Content starts with a one-line description of the screen, then panels with 20px padding and 20px gaps.
 
-Below 1024px the sidebar becomes a drawer. On phones the project picker moves to a second row, and search opens from an icon. No screen scrolls sideways at 360px.
+Spacing between related items is 8 or 12px, and 16 or 20px between panels.
+
+Below 1024px the sidebar becomes a drawer. On phones the project picker moves to a second row, and search opens from an icon. Home shows its cards two abreast from 700px, and puts activity in a 300px column beside them from 1180px. Wide tables scroll inside their own panel, so the page itself does not scroll sideways.
+
+The text-size setting zooms the whole interface.
 
 ## Elevation & Depth
 Depth comes from tone. In the dark theme cards have no shadow; in the light theme they have a trace of one (`0 1px 2px rgb(20 32 47 / 0.06)`).
 
 ### Shadow Vocabulary
-- **Pop** (`0 18px 44px -14px rgb(4 8 14 / 0.75)`): menus, search results and notifications only.
+- **Pop** (`0 18px 44px -14px rgb(4 8 14 / 0.75)`): anything that floats over the page: menus, search results, notifications, and the notebook's cell toolbar and undo message. The light theme uses `0 18px 44px -14px rgb(20 32 47 / 0.32)`.
+
+### Named Rules
+**The Floating Rule.** If it sits in the page, it has a border and a tone step. If it floats over the page, it has the Pop shadow. Dialogs are the exception: a scrim separates them instead.
 
 ## Shapes
 Corners get rounder as surfaces get bigger: 6px for badges and menu items, 8px for controls, 10px for wells, 12px for panels and popovers. Status dots, toggles and meters are fully round. Borders are 1px.
@@ -147,7 +190,8 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 
 ### Buttons
 - **Main (`RunButton`)**: filled lamp, 36px high. One per area of a screen.
-- **Quiet (`Button`)**: raised blue with a border. Used for every other action and for actions repeated in a list. `danger` turns the text red, and `sm` is 30px high.
+- **Quiet (`Button`)**: raised blue with a border. Used for every other action and for actions repeated in a list. `danger` turns the text red.
+- **Small (`ActionButton`, or `Button size="sm"`)**: the quiet button at 30px, for tools inside a panel. It is the most used button. The two components look the same; use `Button` in new work.
 - **Icon (`IconButton`)**: 36px square, no border, always with a label that also shows as a tooltip.
 - Hover changes the fill, focus shows a 2px accent outline, and disabled drops to 50% opacity.
 
@@ -156,6 +200,17 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 
 ### Cards / Containers
 - **`Panel`**: a card with a fine border. **`Well`**: a sunken area inside a panel. Panels are not nested in panels.
+
+### Tables
+- **Roomy:** a heading row on a sunken fill, 12px by 14px cell padding and a fine line between rows. Used for runs and containers. Query results share the heading fill and row lines.
+- **Compact:** plain headings and 4 to 8px of vertical padding. Used for dataset columns and members.
+- Numbers use tabular numerals; identifiers and times in run tables are mono.
+
+### Dialogs
+- A `Panel` up to 512px wide, centered over the scrim. Adding data is the only one; other forms open in place.
+
+### Choices
+- **`SegmentedToggle`** for a few exclusive options, **`Toggle`** for on and off. An on toggle is filled with the accent.
 
 ### Navigation
 - The current screen has a filled row, a bright label and an accent icon. The drawer closes with Escape and returns focus to the menu button.
@@ -174,7 +229,7 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** read every color from `tokens.css`, and check both themes.
+- **Do** read every color from `tokens.css` (code editors aside), and check both themes.
 - **Do** use `RunButton` once per area and `Button` for the rest.
 - **Do** keep the `[OpenScale]` wordmark, brackets included.
 - **Do** put a word or icon beside every status color.
@@ -185,3 +240,12 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 - **Don't** set small uppercase mono labels above headings.
 - **Don't** mark state with a thick stripe on one side of a rounded box.
 - **Don't** pack tables tightly; the look to avoid is a dense enterprise console.
+
+## Known Drift
+Older styles the redesign has not reached. They are here to be cleaned up, not copied.
+
+- **Text under 12px** (10 to 11.5px) on most tool screens, including the SQL Editor, Pipelines and Data Catalog.
+- **18px bold panel headings** on Pipelines, ML Workbench, Streaming, Infrastructure and the license panel. Titles are 16px semibold.
+- **A small label above the heading** in the Add data dialog.
+- **Characters used as icons**, such as the reset-zoom arrow on charts and the clock beside a pipeline's schedule.
+- **800-weight figures** in some of the CPU and memory meter styles.
