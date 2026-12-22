@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { CopyBlock } from '@/shared/design-system/CopyBlock';
+import { Field as LabelledField } from '@/shared/design-system/Field';
+import { IconButton } from '@/shared/design-system/IconButton';
+import { Loading, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { authGateway } from '../httpAuthGateway';
 import { AUTH_STATUS_KEY, useIsDemo, useLinkedIdentities, useSession, useSsoProviders } from '../useAuth';
@@ -11,28 +16,6 @@ import { formatDate, inputClass } from './formStyles';
 import { mcpSetup } from '../mcp';
 
 const TOKENS_KEY = ['auth', 'tokens'] as const;
-
-/** `context` names what the section belongs to when the screen repeats it,
- * e.g. one Members section per organization. */
-export function SectionTitle({ title, context, intro }: { title: string; context?: string; intro?: string }) {
-  return (
-    <div>
-      <h2 className="os-heading m-0">
-        {title}
-        {context && (
-          <span className="ml-2 font-normal" style={{ color: 'var(--text-muted)' }}>
-            {context}
-          </span>
-        )}
-      </h2>
-      {intro && (
-        <p className="m-0 mt-1 max-w-[75ch] text-sm" style={{ color: 'var(--text-muted)' }}>
-          {intro}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /** /account -- the signed-in user's profile, password, API tokens and how
  * to connect an AI assistant. */
@@ -44,22 +27,29 @@ export function AccountScreen() {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       {demo ? (
-        <Panel className="flex flex-col gap-1 p-6">
-          <SectionTitle title={user.name} intro={`${user.email}. Demo accounts are shared, so their name and password can’t be changed.`} />
+        <Panel className="flex flex-col gap-4 p-5">
+          <PanelHeader title={user.name} intro={`${user.email}. Demo accounts are shared, so their name and password can’t be changed.`} />
         </Panel>
       ) : (
         <ProfilePanel name={user.name} email={user.email} />
       )}
-      <Panel className="flex flex-col gap-2 p-6">
-        <SectionTitle title="Your organizations" />
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+      <Panel className="flex flex-col gap-3 p-5">
+        <PanelHeader title="Your organizations" />
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5">
           {orgs.map((o) => (
-            <li key={o.id} style={{ color: 'var(--text-body)' }}>
-              {o.name} <span style={{ color: 'var(--text-muted)' }}>— {roleLabel(o.role)}</span>
-            </li>
+            <div key={o.id} className="contents">
+              <dt>{o.name}</dt>
+              <dd className="m-0" style={{ color: 'var(--text-muted)' }}>
+                {roleLabel(o.role)}
+              </dd>
+            </div>
           ))}
-          {user.isInstanceAdmin && <li style={{ color: 'var(--text-muted)' }}>You also administer this install (infrastructure, notebooks).</li>}
-        </ul>
+        </dl>
+        {user.isInstanceAdmin && (
+          <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+            You also administer this install (infrastructure, notebooks).
+          </p>
+        )}
       </Panel>
       {!demo && <SignInMethodsPanel />}
       {!demo && <PasswordPanel />}
@@ -77,10 +67,10 @@ function ProfilePanel({ name: initial, email }: { name: string; email: string })
     onSuccess: () => queryClient.invalidateQueries({ queryKey: AUTH_STATUS_KEY }),
   });
   return (
-    <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle title="Profile" />
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader title="Profile" />
       <form
-        className="flex flex-col gap-3"
+        className="flex max-w-md flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim()) save.mutate(name.trim());
@@ -93,7 +83,7 @@ function ProfilePanel({ name: initial, email }: { name: string; email: string })
           <RunButton type="submit" disabled={save.isPending || name.trim() === initial}>
             Save
           </RunButton>
-          {save.isSuccess && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Saved.</span>}
+          {save.isSuccess && name.trim() === initial && <Notice tone="success">Saved.</Notice>}
         </div>
       </form>
     </Panel>
@@ -108,21 +98,21 @@ function SignInMethodsPanel() {
   if (providers.length === 0 && linked.length === 0) return null;
   const label = (name: string) => providers.find((p) => p.name === name)?.label ?? name;
   return (
-    <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader
         title="Sign-in methods"
         intro="Signing in with GitHub or Google links that account to this one when its verified email matches yours."
       />
       {linked.length === 0 ? (
-        <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="m-0" style={{ color: 'var(--text-muted)' }}>
           None linked yet. Sign out and use “Sign in with {providers.map((p) => p.label).join('” or “')}” to link one.
-        </span>
+        </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px]">
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {linked.map((i) => (
             <li key={i.provider + i.email} style={{ color: 'var(--text-body)' }}>
-              <span className="font-semibold">{label(i.provider)}</span> · {i.email}{' '}
-              <span style={{ color: 'var(--text-muted)' }}>— last used {formatDate(i.lastUsedAt)}</span>
+              <span className="font-semibold">{label(i.provider)}</span> {i.email}
+              <span style={{ color: 'var(--text-muted)' }}>, last used {formatDate(i.lastUsedAt)}</span>
             </li>
           ))}
         </ul>
@@ -150,9 +140,9 @@ function PasswordPanel() {
     if (!problem) change.mutate();
   }
   return (
-    <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle title="Change password" intro="Other browsers you’re signed in on are signed out." />
-      <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader title="Change password" intro="Other browsers you’re signed in on are signed out." />
+      <form className="flex max-w-md flex-col gap-4" onSubmit={onSubmit}>
         <Field label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
         <Field
           label="New password"
@@ -168,7 +158,7 @@ function PasswordPanel() {
           <RunButton type="submit" disabled={change.isPending}>
             Change password
           </RunButton>
-          {change.isSuccess && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Password changed.</span>}
+          {change.isSuccess && <Notice tone="success">Password changed.</Notice>}
         </div>
       </form>
     </Panel>
@@ -192,26 +182,12 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
   const revoke = useMutation({ mutationFn: authGateway.revokeToken, onSuccess: refresh });
 
   return (
-    <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader
         title="API tokens"
         intro="A token acts as you, with your roles, from scripts and tools: send it as “Authorization: Bearer <token>”."
       />
-      {shown && (
-        <div className="os-well flex flex-col gap-2 rounded-lg p-3">
-          <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-            Copy the token now; it won’t be shown again.
-          </span>
-          <div className="flex items-center gap-2">
-            <code className="os-font-mono min-w-0 flex-1 break-all text-[12px]" style={{ color: 'var(--text-heading)' }}>
-              {shown}
-            </code>
-            <button type="button" className="os-icon-btn" aria-label="Copy token" onClick={() => void navigator.clipboard?.writeText(shown)}>
-              <Copy size={14} />
-            </button>
-          </div>
-        </div>
-      )}
+      {shown && <CopyBlock label="Your new token. Copy it now; it won’t be shown again." text={shown} copyLabel="Copy token" />}
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -219,70 +195,68 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
           if (name.trim()) create.mutate();
         }}
       >
-        <label className="flex min-w-[180px] flex-1 flex-col gap-1">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Name
-          </span>
-          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. nightly export" maxLength={60} />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-            Expires
-          </span>
+        <LabelledField label="Name" className="flex-1 basis-48">
+          <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="nightly export" maxLength={60} />
+        </LabelledField>
+        <LabelledField label="Expires">
           <select className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={30}>in 30 days</option>
             <option value={90}>in 90 days</option>
             <option value={365}>in a year</option>
             <option value={0}>never</option>
           </select>
-        </label>
+        </LabelledField>
         <RunButton type="submit" disabled={create.isPending || !name.trim()}>
           Create token
         </RunButton>
       </form>
       <FormError message={create.isError ? apiErrorMessage(create.error) : revoke.isError ? apiErrorMessage(revoke.error) : ''} />
-      <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
-        <thead>
-          <tr className="os-label text-left" style={{ color: 'var(--text-subtle)' }}>
-            <th className="py-1.5 font-medium">Name</th>
-            <th className="py-1.5 font-medium">Token</th>
-            <th className="py-1.5 font-medium">Last used</th>
-            <th className="py-1.5 font-medium">Expires</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {(tokens.data ?? []).map((t) => (
-            <tr key={t.id} style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-body)' }}>
-              <td className="py-2">{t.name}</td>
-              <td className="os-font-mono py-2 text-[12px]">{t.displayPrefix}…</td>
-              <td className="py-2">{formatDate(t.lastUsedAt)}</td>
-              <td className="py-2">{t.expiresAt ? formatDate(t.expiresAt) : 'never'}</td>
-              <td className="py-2 text-right">
-                <button
-                  type="button"
-                  className="os-icon-btn"
-                  aria-label={`Revoke ${t.name}`}
-                  title="Revoke"
-                  disabled={revoke.isPending}
-                  onClick={() => {
-                    if (window.confirm(`Revoke the token “${t.name}”? Anything using it stops working.`)) revoke.mutate(t.id);
-                  }}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </td>
-            </tr>
-          ))}
-          {tokens.data?.length === 0 && (
-            <tr>
-              <td colSpan={5} className="py-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-                No tokens yet.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      {tokens.isLoading && <Loading>Loading your tokens</Loading>}
+      {tokens.isError && <Notice>Couldn’t load your tokens. {apiErrorMessage(tokens.error)}</Notice>}
+      {tokens.data?.length === 0 && (
+        <p className="m-0" style={{ color: 'var(--text-muted)' }}>
+          No tokens yet.
+        </p>
+      )}
+      {(tokens.data?.length ?? 0) > 0 && (
+        <div className="os-table-frame">
+          <table className="os-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Token</th>
+                <th>Last used</th>
+                <th>Expires</th>
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tokens.data!.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.name}</td>
+                  <td className="os-font-mono text-[12px]">{t.displayPrefix}…</td>
+                  <td>{t.lastUsedAt ? formatDate(t.lastUsedAt) : 'never'}</td>
+                  <td>{t.expiresAt ? formatDate(t.expiresAt) : 'never'}</td>
+                  <td>
+                    <IconButton
+                      label={`Revoke ${t.name}`}
+                      className="ml-auto"
+                      disabled={revoke.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Revoke the token “${t.name}”? Anything using it stops working.`)) revoke.mutate(t.id);
+                      }}
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} />
+                    </IconButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Panel>
   );
 }
@@ -290,35 +264,18 @@ function TokensPanel({ shown, onCreated }: { shown: string; onCreated: (token: s
 function AssistantPanel({ token }: { token: string }) {
   const setup = mcpSetup(window.location.origin, token);
   return (
-    <Panel className="flex flex-col gap-3 p-6">
-      <SectionTitle
+    <Panel className="flex flex-col gap-4 p-5">
+      <PanelHeader
         title="Connect an AI assistant"
         intro="Claude and other MCP clients can read your projects through OpenScale’s MCP server, as you: only what your roles allow, never a change. Create a token above, then add the server."
       />
-      <CopyBlock label="Server URL" text={setup.url} />
-      <CopyBlock label="Claude Code" text={setup.claudeCode} />
-      <CopyBlock label="Other clients (mcpServers JSON)" text={setup.json} />
-      <span className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-        Project admins can keep a project out of reach from its Home screen. Revoking the token cuts the assistant off.
-      </span>
+      <CopyBlock label="Server URL" text={setup.url} copyLabel="Copy the server URL" />
+      <CopyBlock label="Claude Code" text={setup.claudeCode} copyLabel="Copy the Claude Code command" />
+      <CopyBlock label="Other clients (mcpServers JSON)" text={setup.json} copyLabel="Copy the JSON" />
+      <Notice tone="info">
+        What a connected client reads leaves OpenScale: it goes to whichever AI service that client uses. Project admins can keep a
+        project out of reach from its Home screen. Revoking the token cuts the client off.
+      </Notice>
     </Panel>
-  );
-}
-
-function CopyBlock({ label, text }: { label: string; text: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-        {label}
-      </span>
-      <div className="os-well flex items-start gap-2 rounded-lg p-3">
-        <pre className="os-font-mono m-0 min-w-0 flex-1 whitespace-pre-wrap break-all text-[12px]" style={{ color: 'var(--text-heading)' }}>
-          {text}
-        </pre>
-        <button type="button" className="os-icon-btn" aria-label={`Copy ${label}`} onClick={() => void navigator.clipboard?.writeText(text)}>
-          <Copy size={14} />
-        </button>
-      </div>
-    </div>
   );
 }
