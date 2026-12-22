@@ -1,4 +1,4 @@
-import type { QueryError, QueryResult } from './entities';
+import type { ChartType, QueryError, QueryResult } from './entities';
 
 export function isQueryError(result: QueryResult | QueryError): result is QueryError {
   return 'error' in result;
@@ -51,3 +51,6 @@ export function formatDurationMs(ms: number): string {
 export function qualifiedTableName(schema: string, table: string): string {
   return schema === 'public' ? table : `${schema}.${table}`;
 }
+
+/** What each kind of chart is called wherever one is chosen or listed. */
+export const CHART_LABELS: Record<ChartType, string> = { line: 'Line', bar: 'Bars', hbar: 'Ranked bars', number: 'Number' };

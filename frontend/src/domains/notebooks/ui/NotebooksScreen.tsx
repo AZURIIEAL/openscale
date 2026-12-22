@@ -425,7 +425,7 @@ function TreeRow({ node, depth, tools, open }: { node: TreeNode; depth: number; 
   return (
     <div
       className="group flex items-center gap-1.5 rounded-lg py-1.5 pr-1.5"
-      style={{ ...indent(depth), background: active ? 'var(--nb-accent-soft)' : undefined, cursor: 'pointer' }}
+      style={{ ...indent(depth), background: active ? 'var(--code-selection)' : undefined, cursor: 'pointer' }}
       draggable={mode === 'view'}
       onDragStart={(e) => {
         e.dataTransfer.setData(DRAG_TYPE, node.path);
@@ -539,7 +539,7 @@ function NameInput({
 function Welcome({ root, recent, onOpen, onCreate, ready }: { root: string; recent: Notebook[]; onOpen: (path: string) => void; onCreate: () => void; ready: boolean }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--nb-accent-soft)', color: 'var(--brand)' }}>
+      <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--code-selection)', color: 'var(--brand)' }}>
         <BookOpen size={26} />
       </span>
       <div className="flex max-w-md flex-col gap-2">

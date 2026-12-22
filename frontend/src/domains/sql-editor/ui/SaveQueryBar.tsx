@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { useSaveQuery } from '../application/useSavedQueries';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { Button } from '@/shared/design-system/Button';
+import { Field } from '@/shared/design-system/Field';
+import { Notice } from '@/shared/design-system/Notice';
+import { CHART_LABELS } from '../domain/rules';
 import type { ChartSpec, ChartType } from '../domain/entities';
-
-const inputClass = 'os-field os-field-sm';
-const CHARTS: { value: ChartType | ''; label: string }[] = [
-  { value: '', label: 'No chart' },
-  { value: 'line', label: 'Line' },
-  { value: 'bar', label: 'Bars' },
-  { value: 'hbar', label: 'Ranked bars' },
-  { value: 'number', label: 'Number' },
-];
 
 interface SaveQueryBarProps {
   sql: string;
@@ -32,57 +28,57 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
   const ready = name.trim() && sql.trim() && (!type || (y && (type === 'number' || x)));
 
   const column = (label: string, value: string, set: (v: string) => void) => (
-    <select className={inputClass} aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
-      <option value="">{label}…</option>
-      {options.map((c) => (
-        <option key={c} value={c}>
-          {c}
-        </option>
-      ))}
-    </select>
+    <Field label={label}>
+      <select className="os-field" value={value} onChange={(e) => set(e.target.value)}>
+        <option value="">Choose…</option>
+        {options.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          className={`${inputClass} os-font-mono`}
-          style={{ width: '12rem' }}
-          aria-label="Saved query name"
-          placeholder="query_name"
-          spellCheck={false}
-          autoCapitalize="off"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <select className={inputClass} aria-label="Chart" value={type} onChange={(e) => setType(e.target.value as ChartType | '')}>
-          {CHARTS.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-        {type && type !== 'number' && column('X (labels)', x, setX)}
-        {type && column('Y (values)', y, setY)}
-        <button
-          type="button"
-          className="os-btn os-btn-sm"
-          disabled={!ready || save.isPending}
-          onClick={() => save.mutate({ name: name.trim(), sql: sql.trim(), chart })}
-        >
+    <form
+      className="flex flex-col gap-3 px-5 pb-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) save.mutate({ name: name.trim(), sql: sql.trim(), chart });
+      }}
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Name" className="basis-52">
+          <input
+            className="os-field os-font-mono w-full"
+            placeholder="query_name"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field label="Chart on Dashboards">
+          <select className="os-field" value={type} onChange={(e) => setType(e.target.value as ChartType | '')}>
+            <option value="">No chart</option>
+            {(Object.keys(CHART_LABELS) as ChartType[]).map((c) => (
+              <option key={c} value={c}>
+                {CHART_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {type && type !== 'number' && column('Labels (x)', x, setX)}
+        {type && column('Values (y)', y, setY)}
+        <Button type="submit" disabled={!ready || save.isPending}>
           {save.isPending ? 'Saving…' : 'Save query'}
-        </button>
-        {save.isSuccess && !save.isPending && (
-          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            Saved{chart ? ' — on the Dashboards screen' : ''}
-          </span>
-        )}
+        </Button>
       </div>
-      {save.isError && (
-        <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
-          {save.error.message.replace(/^\w+ \S+ failed: \d+ /, '')}
-        </p>
-      )}
-    </div>
+      {type && options.length === 0 && <Notice tone="info">Run the query first: its columns are the choices for the chart.</Notice>}
+      {save.isSuccess && !save.isPending && <Notice tone="success">Saved{chart ? '. The chart is on the Dashboards screen.' : '.'}</Notice>}
+      {save.isError && <Notice>{apiErrorMessage(save.error)}</Notice>}
+    </form>
   );
 }

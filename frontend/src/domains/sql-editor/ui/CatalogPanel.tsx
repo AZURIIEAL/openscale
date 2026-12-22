@@ -1,89 +1,71 @@
+import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Panel } from '@/shared/design-system/Panel';
-import { Spinner } from '@/shared/design-system/Spinner';
+import { Link } from 'react-router-dom';
+import { IconButton } from '@/shared/design-system/IconButton';
+import { Empty, Loading, Notice } from '@/shared/design-system/Notice';
 import { useCatalog } from '../application/useCatalog';
 import { qualifiedTableName } from '../domain/rules';
 import type { CatalogTable } from '../domain/entities';
 
 function TableRow({ table, onInsert }: { table: CatalogTable; onInsert: (text: string) => void }) {
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const name = qualifiedTableName(table.schema, table.table);
-
   return (
-    <div>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-label={expanded ? `Collapse ${name} columns` : `Expand ${name} columns`}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: 'var(--text-subtle)', fontSize: 10 }}
-        >
-          {expanded ? '▾' : '▸'}
-        </button>
-        <button
-          type="button"
-          className="os-font-mono min-w-0 flex-1 truncate text-left text-[12.5px] font-semibold"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--text-body)' }}
-          onClick={() => onInsert(name)}
-          title={`Insert "${name}" into the editor`}
-        >
+    <li>
+      <div className="sql-row">
+        <IconButton label={open ? `Hide the columns of ${name}` : `Show the columns of ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" style={{ transform: open ? 'rotate(90deg)' : undefined }} />
+        </IconButton>
+        <button type="button" className="os-list-item os-font-mono truncate" style={{ fontSize: 13 }} onClick={() => onInsert(name)} title={`Insert ${name} into the query`}>
           {name}
         </button>
       </div>
-      {expanded && (
-        <div className="ml-5 mt-1 flex flex-col gap-0.5 border-l pl-3" style={{ borderColor: 'var(--border-subtle)' }}>
+      {open && (
+        <ul className="os-list mb-2 ml-9">
           {table.columns.map((col) => (
-            <div key={col.name} className="flex items-center justify-between gap-2">
-              <span className="os-font-mono truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {col.name}
-              </span>
-              <span className="os-font-mono flex-shrink-0 text-[10px]" style={{ color: 'var(--text-subtle)' }}>
-                {col.type}
-              </span>
-            </div>
+            <li key={col.name}>
+              <button
+                type="button"
+                className="os-list-item os-font-mono flex items-baseline justify-between gap-2"
+                style={{ padding: '4px 10px', fontSize: 12 }}
+                onClick={() => onInsert(col.name)}
+                title={`Insert ${col.name} into the query`}
+              >
+                <span className="truncate">{col.name}</span>
+                <span className="flex-none" style={{ color: 'var(--text-subtle)' }}>
+                  {col.type}
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </li>
   );
 }
 
-/** Schema browser -- lists every real, live queryable table (see
- * control-plane's GET /api/projects/{p}/query/catalog), grouped implicitly by whatever
- * order the backend returns (schema, then table). Clicking a table name
- * inserts it into the editor at the cursor. */
-export function CatalogPanel({ onInsertTable }: { onInsertTable: (text: string) => void }) {
+/** Every dataset that can be queried, with its columns. Clicking a name puts
+ * it into the query at the cursor. */
+export function CatalogPanel({ onInsert }: { onInsert: (text: string) => void }) {
   const { data, isLoading, isError } = useCatalog();
-
+  if (isLoading) return <Loading>Loading datasets…</Loading>;
+  if (isError || !data) return <Notice>Couldn’t load the datasets. Is the control-plane running?</Notice>;
+  if (data.length === 0) {
+    return (
+      <Empty title="Nothing to query yet">
+        Upload or fetch a dataset in the{' '}
+        <Link className="os-link" to="../data-catalog">
+          Data Catalog
+        </Link>
+        . It appears here once it’s ingested.
+      </Empty>
+    );
+  }
   return (
-    <Panel className="flex flex-col gap-3 p-4">
-      <div>
-        <h3 className="os-heading m-0">
-          Schema
-        </h3>
-        <p className="m-0 mt-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-          Your datasets, each a DuckDB view named after it. Uploads appear here once ingested.
-        </p>
-      </div>
-      {isLoading ? (
-        <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          <Spinner /> Loading schema…
-        </div>
-      ) : isError ? (
-        <div className="text-[12px]" style={{ color: 'var(--danger)' }}>
-          Failed to load schema. Is the control-plane running?
-        </div>
-      ) : !data || data.length === 0 ? (
-        <div className="text-[12px]" style={{ color: 'var(--text-subtle)' }}>
-          No datasets yet -- upload or fetch one in the Data Catalog.
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2 overflow-y-auto pr-1" style={{ maxHeight: 420 }}>
-          {data.map((table) => (
-            <TableRow key={`${table.schema}.${table.table}`} table={table} onInsert={onInsertTable} />
-          ))}
-        </div>
-      )}
-    </Panel>
+    <ul className="os-list">
+      {data.map((table) => (
+        <TableRow key={`${table.schema}.${table.table}`} table={table} onInsert={onInsert} />
+      ))}
+    </ul>
   );
 }

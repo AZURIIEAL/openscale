@@ -1,27 +1,6 @@
 /*
- * The notebook editor's own styles. Everything reads the console's tokens
- * (tokens.css), so accents and dark mode carry over.
- * Syntax colours are the only new values: a light and a dark set.
+ * The notebook editor's own layout. Every colour comes from tokens.css.
  */
-:root {
-  --nb-keyword: #a626a4;
-  --nb-string: #2f8a3d;
-  --nb-number: #b5530a;
-  --nb-comment: var(--text-subtle);
-  --nb-function: #2e6be6;
-  --nb-type: #b07d00;
-  --nb-operator: var(--text-muted);
-  /* The accent, faint: works on light and dark surfaces alike. */
-  --nb-accent-soft: color-mix(in srgb, var(--brand) 13%, transparent);
-}
-:root[data-theme='dark'] {
-  --nb-keyword: #d38bf0;
-  --nb-string: #8bd49c;
-  --nb-number: #f5a86b;
-  --nb-function: #82aaff;
-  --nb-type: #f5c46b;
-}
-
 /* ---- cells ---- */
 .nb-cell { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px; padding: 6px 0; }
 .nb-gutter { display: flex; flex-direction: column; align-items: flex-end; padding-top: 9px; padding-right: 8px; }
@@ -66,7 +45,7 @@
   background: var(--danger-tint); color: var(--text-body); padding: 10px 12px; border-radius: 10px; }
 .nb-image { max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
 .nb-ansi-red { color: var(--danger); } .nb-ansi-green { color: var(--success); } .nb-ansi-yellow { color: #b07d00; }
-.nb-ansi-blue { color: var(--nb-function); } .nb-ansi-magenta { color: var(--nb-keyword); } .nb-ansi-cyan { color: #0e8a9a; }
+.nb-ansi-blue { color: var(--code-function); } .nb-ansi-magenta { color: var(--code-keyword); } .nb-ansi-cyan { color: #0e8a9a; }
 :root[data-theme='dark'] .nb-ansi-yellow { color: var(--warning); } :root[data-theme='dark'] .nb-ansi-cyan { color: #6fd3e0; }
 
 /* HTML outputs (pandas tables and the like) */
@@ -98,12 +77,12 @@
 .nb-editor .cm-scroller { font-family: var(--font-mono); line-height: 1.55; padding: 8px 0; }
 .nb-editor .cm-content { caret-color: var(--brand); padding: 0 6px; }
 .nb-editor .cm-cursor { border-left-color: var(--brand); border-left-width: 2px; }
-.nb-editor .cm-selectionBackground, .nb-editor .cm-focused .cm-selectionBackground, .nb-editor .cm-content ::selection { background: var(--nb-accent-soft) !important; }
+.nb-editor .cm-selectionBackground, .nb-editor .cm-focused .cm-selectionBackground, .nb-editor .cm-content ::selection { background: var(--code-selection) !important; }
 .nb-editor .cm-activeLine { background: transparent; }
-.nb-editor .cm-matchingBracket { background: var(--nb-accent-soft); color: inherit !important; outline: 1px solid var(--border-strong); }
+.nb-editor .cm-matchingBracket { background: var(--code-selection); color: inherit !important; outline: 1px solid var(--border-strong); }
 .nb-editor .cm-placeholder { color: var(--text-subtle); }
 .nb-editor .cm-tooltip { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 8px; color: var(--text-body); }
-.nb-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--nb-accent-soft); color: var(--text-body); }
+.nb-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--code-selection); color: var(--text-body); }
 
 .nb-kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border-default); color: var(--text-muted); background: var(--surface-card); }
 

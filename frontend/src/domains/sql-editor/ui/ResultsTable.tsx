@@ -19,7 +19,7 @@ function downloadCsv(result: QueryResult) {
 }
 
 /** A result as a table, with its size, timing and a CSV download. The
- * columns come from the query, so numbers are told apart cell by cell. */
+ * columns come from the query, so the cells say which ones are numbers. */
 export function ResultsTable({ result, maxHeight }: { result: QueryResult; maxHeight?: number | string }) {
   const numeric = result.columns.map((_, j) => result.rows.some((r) => isNumericCell(r[j])));
   return (
@@ -55,7 +55,7 @@ export function ResultsTable({ result, maxHeight }: { result: QueryResult; maxHe
                   {row.map((cell, j) => (
                     <td
                       key={j}
-                      className={isNumericCell(cell) ? 'os-num' : undefined}
+                      className={isNumericCell(cell) || (numeric[j] && (cell === null || cell === undefined)) ? 'os-num' : undefined}
                       style={{ whiteSpace: 'nowrap', color: cell === null || cell === undefined ? 'var(--text-subtle)' : undefined }}
                     >
                       {formatCellValue(cell)}

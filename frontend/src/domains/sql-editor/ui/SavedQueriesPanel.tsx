@@ -1,66 +1,58 @@
-import { Panel } from '@/shared/design-system/Panel';
+import { ChartColumn, Trash2 } from 'lucide-react';
+import { apiErrorMessage } from '@/shared/auth/rules';
+import { IconButton } from '@/shared/design-system/IconButton';
+import { Empty, Loading, Notice } from '@/shared/design-system/Notice';
+import { useCanWrite } from '@/shared/project/useCurrentProject';
 import { useDeleteSavedQuery, useSavedQueries } from '../application/useSavedQueries';
 import type { SavedQuery } from '../domain/entities';
-import { useCanWrite } from '@/shared/project/useCurrentProject';
+import { CHART_LABELS } from '../domain/rules';
 
 interface SavedQueriesPanelProps {
+  /** The query in the editor, if it was loaded from here. */
+  current?: string;
   onSelect: (query: SavedQuery) => void;
 }
 
-/** The project's saved queries; click one to load it. A chart badge marks
- * the ones shown on the Dashboards screen. */
-export function SavedQueriesPanel({ onSelect }: SavedQueriesPanelProps) {
+/** The project's saved queries; click one to load it. A chart line marks the
+ * ones shown on the Dashboards screen. */
+export function SavedQueriesPanel({ current, onSelect }: SavedQueriesPanelProps) {
   const saved = useSavedQueries();
   const remove = useDeleteSavedQuery();
   const canWrite = useCanWrite();
-  const list = saved.data ?? [];
 
+  if (saved.isLoading) return <Loading>Loading saved queries…</Loading>;
+  if (saved.isError || !saved.data) return <Notice>Couldn’t load the saved queries.</Notice>;
+  if (saved.data.length === 0) {
+    return <Empty title="No saved queries yet">Save a query to keep it for this project. Give it a chart to put it on the Dashboards screen.</Empty>;
+  }
   return (
-    <Panel className="flex flex-col gap-3 p-4">
-      <h3 className="os-heading m-0">
-        Saved queries
-      </h3>
-      {list.length === 0 ? (
-        <p className="m-0 text-[12px] leading-snug" style={{ color: 'var(--text-subtle)' }}>
-          Save a query to keep it for this project. Give it a chart to put it on the Dashboards screen.
-        </p>
-      ) : (
-        <ul className="m-0 flex flex-col gap-1 overflow-y-auto p-0 pr-1" style={{ listStyle: 'none', maxHeight: 320 }}>
-          {list.map((q) => (
-            <li key={q.id} className="flex items-center gap-2">
-              <button
-                type="button"
-                className="os-font-mono min-w-0 flex-1 truncate text-left text-[12px]"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0', color: 'var(--text-body)' }}
-                title={q.sql}
-                onClick={() => onSelect(q)}
-              >
-                {q.name}
-              </button>
+    <>
+      {remove.isError && <Notice>Couldn’t delete it: {apiErrorMessage(remove.error)}</Notice>}
+      <ul className="os-list">
+        {saved.data.map((q) => (
+          <li key={q.id} className="sql-row">
+            <button type="button" className="os-list-item" title={q.sql} aria-current={q.id === current} onClick={() => onSelect(q)}>
+              <span className="os-font-mono block truncate text-[13px]">{q.name}</span>
               {q.chart && (
-                <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-                  {q.chart.type}
+                <span className="mt-0.5 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                  <ChartColumn size={13} strokeWidth={1.75} aria-hidden="true" /> {CHART_LABELS[q.chart.type]}, on Dashboards
                 </span>
               )}
-              {canWrite && (
-              <button
-                type="button"
-                aria-label={`Delete ${q.name}`}
-                title="Delete"
-                className="text-[11px]"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--text-muted)' }}
+            </button>
+            {canWrite && (
+              <IconButton
+                label={`Delete ${q.name}`}
                 disabled={remove.isPending}
                 onClick={() => {
                   if (window.confirm(`Delete saved query "${q.name}"?`)) remove.mutate(q.name);
                 }}
               >
-                ✕
-              </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
+                <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+              </IconButton>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

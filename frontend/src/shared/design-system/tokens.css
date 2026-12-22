@@ -72,6 +72,16 @@
   --history: #5b708d; /* past runs on Home's cards */
   --track: #35465f; /* the unfilled part of a meter */
 
+  /* Syntax colours, for the SQL and notebook editors. */
+  --code-keyword: #d38bf0;
+  --code-string: #8bd49c;
+  --code-number: #f5a86b;
+  --code-comment: var(--text-subtle);
+  --code-function: #8fb4ff;
+  --code-type: #f5c46b;
+  --code-operator: var(--text-muted);
+  --code-selection: color-mix(in srgb, var(--brand) 22%, transparent);
+
   /* ---- Type ---- */
   --font-core: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -158,6 +168,12 @@
   --chart-grid: #d3deea;
   --history: #9db0c7;
   --track: #d6e0eb;
+
+  --code-keyword: #8f1f8d;
+  --code-string: #1f6e2d;
+  --code-number: #984506;
+  --code-function: #1f56c4;
+  --code-type: #7d5900;
 
   --shadow-card: 0 1px 2px rgb(20 32 47 / 0.06);
   --shadow-pop: 0 18px 44px -14px rgb(20 32 47 / 0.32);

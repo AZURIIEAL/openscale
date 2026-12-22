@@ -1,0 +1,188 @@
+/* Side panel beside the workbench; the query above the results. On a wide
+   screen the workbench fills the window, so both stay in view. */
+.sql {
+  display: grid;
+  gap: 20px;
+}
+.sql-work {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.sql-query {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sql-code {
+  display: flex;
+  height: 230px;
+  min-height: 60px;
+  flex-direction: column;
+  border-block: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+}
+.sql-divider {
+  display: none;
+}
+.sql-results {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  margin-top: 20px;
+}
+.sql-results > .os-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.sql-side {
+  display: flex;
+  min-width: 0;
+  max-height: 420px;
+  flex-direction: column;
+}
+.sql-side [role='tabpanel'] {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 12px;
+}
+@media (min-width: 1100px) {
+  .sql {
+    height: calc(100dvh / var(--ui-scale) - 164px);
+    min-height: 480px;
+  }
+  .sql[data-side='true'] {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .sql-side {
+    max-height: none;
+    min-height: 0;
+  }
+  .sql-work {
+    min-height: 0;
+  }
+  .sql-query {
+    flex: 0 0 var(--split);
+  }
+  .sql-code {
+    height: auto;
+    flex: 1;
+  }
+  .sql-results {
+    flex: 1;
+    margin-top: 0;
+  }
+  .sql-divider {
+    display: flex;
+    height: 20px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .sql-divider::before {
+    width: 44px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    content: '';
+    transition: background var(--dur-fast) var(--ease-standard);
+  }
+  .sql-divider:focus-visible {
+    outline: none;
+  }
+  .sql-divider:hover::before,
+  .sql-divider:focus-visible::before {
+    background: var(--brand);
+  }
+}
+
+.sql-code .cm-editor {
+  min-height: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 13px;
+}
+.sql-code .cm-editor.cm-focused {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.sql-code .cm-scroller {
+  padding: 10px 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+.sql-code .cm-content {
+  caret-color: var(--brand);
+}
+.sql-code .cm-cursor {
+  border-left: 2px solid var(--brand);
+}
+.sql-code .cm-gutters {
+  border: none;
+  background: transparent;
+  color: var(--text-subtle);
+}
+.sql-code .cm-lineNumbers .cm-gutterElement {
+  min-width: 40px;
+  padding-right: 12px;
+}
+.sql-code .cm-selectionBackground,
+.sql-code .cm-focused .cm-selectionBackground,
+.sql-code .cm-content ::selection {
+  background: var(--code-selection) !important;
+}
+.sql-code .cm-matchingBracket {
+  outline: 1px solid var(--border-strong);
+  background: var(--code-selection);
+  color: inherit !important;
+}
+.sql-code .cm-placeholder {
+  color: var(--text-subtle);
+}
+.sql-code .cm-tooltip {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-pop);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-body);
+}
+.sql-code .cm-tooltip-autocomplete ul li {
+  padding: 3px 8px;
+}
+.sql-code .cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--code-selection);
+  color: var(--text-heading);
+}
+
+.sql-table > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.sql-table > summary::-webkit-details-marker {
+  display: none;
+}
+.sql-chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+.sql-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sql-row > .os-list-item {
+  min-width: 0;
+  flex: 1;
+}

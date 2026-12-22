@@ -3,26 +3,10 @@ import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } 
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
 import { python } from '@codemirror/lang-python';
-import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap, placeholder as placeholderExt } from '@codemirror/view';
-import { tags as t } from '@lezer/highlight';
-
-/** Syntax colours from notebook.css, so they follow the console's theme. */
-const highlight = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.moduleKeyword], color: 'var(--nb-keyword)' },
-  { tag: [t.string, t.special(t.string)], color: 'var(--nb-string)' },
-  { tag: [t.number, t.bool, t.null], color: 'var(--nb-number)' },
-  { tag: t.comment, color: 'var(--nb-comment)', fontStyle: 'italic' },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--nb-function)' },
-  { tag: [t.className, t.typeName, t.definition(t.className)], color: 'var(--nb-type)' },
-  { tag: [t.operator, t.punctuation], color: 'var(--nb-operator)' },
-  { tag: t.heading, color: 'var(--text-heading)', fontWeight: '700' },
-  { tag: t.emphasis, fontStyle: 'italic' },
-  { tag: t.strong, fontWeight: '700' },
-  { tag: [t.link, t.url], color: 'var(--text-link)' },
-  { tag: t.monospace, color: 'var(--nb-string)' },
-]);
+import { codeHighlight } from '@/shared/code/highlight';
 
 export interface EditorKeys {
   /** Shift+Enter */
@@ -90,7 +74,7 @@ export function CodeEditor({ value, language, onChange, onFocus, keys, autoFocus
           EditorState.tabSize.of(4),
           autocompletion({ activateOnTyping: false }),
           keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
-          syntaxHighlighting(highlight),
+          syntaxHighlighting(codeHighlight),
           language === 'python' ? python() : markdown(),
           EditorView.lineWrapping,
           placeholder ? placeholderExt(placeholder) : [],
