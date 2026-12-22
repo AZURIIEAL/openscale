@@ -52,6 +52,9 @@ describe('defaultMetric', () => {
     expect(defaultMetric([run('a', { f1_macro: 1, accuracy: 0.5 })])).toBe('accuracy');
     expect(defaultMetric([])).toBeUndefined();
   });
+  it('is one most runs have, not one regression among classifiers', () => {
+    expect(defaultMetric([run('a', { accuracy: 0.9 }), run('b', { accuracy: 0.8 }), run('c', { r2: 0.5 })])).toBe('accuracy');
+  });
 });
 
 describe('runTitle', () => {

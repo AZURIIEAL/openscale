@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Clock, FlaskConical, Trophy } from 'lucide-react';
 import { Badge } from '@/shared/design-system/Badge';
+import { Empty, Loading, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
+import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
-import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
 import { StatCard } from '@/shared/design-system/StatCard';
+import { StatusPill } from '@/shared/design-system/StatusPill';
 import { Well } from '@/shared/design-system/Well';
+import { apiErrorMessage } from '@/shared/auth/rules';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { Button } from '@/shared/design-system/Button';
 import { useJobCatalog } from '@/domains/pipelines/application/useJobCatalog';
@@ -16,15 +19,6 @@ import { RunJobForm } from '@/domains/pipelines/ui/RunJobForm';
 import { mlRunsKey, useMlRuns } from '../application/useMlRuns';
 import type { MlRun } from '../domain/entities';
 import { bestRun, defaultMetric, featureList, formatMetric, higherIsBetter, metricKeys, metricLabel, runDuration, runTitle } from '../domain/rules';
-
-const headingClass = 'os-heading m-0';
-const STATUS_TONE: Record<string, 'success' | 'danger' | 'info' | 'neutral'> = {
-  FINISHED: 'success',
-  FAILED: 'danger',
-  KILLED: 'neutral',
-  RUNNING: 'info',
-  SCHEDULED: 'info',
-};
 
 /**
  * The ML Workbench: the project's models, trained by the `train` job and
@@ -63,23 +57,16 @@ export function MlWorkbenchScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Panel className="flex flex-col gap-3 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', color: 'var(--text-heading)' }}>Models</h3>
-            <p className="text-wrap-pretty" style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
-              Train a model on any dataset in the project, then compare runs by their test-set scores.
-            </p>
-          </div>
-          {canWrite && schema && !training && list.length > 0 && (
-            <RunButton onClick={() => setFormOpen((open) => !open)}>{formOpen ? 'Close' : 'Train a model'}</RunButton>
-          )}
-        </div>
+      <Panel className="flex flex-col gap-4 p-5">
+        <PanelHeader title="Models" intro="Train a model on any dataset in the project, then compare runs by their test-set scores.">
+          {canWrite && schema && !training && list.length > 0 && !formOpen && <RunButton onClick={() => setFormOpen(true)}>Train a model</RunButton>}
+        </PanelHeader>
         {showForm && (
           <RunJobForm
             schema={schema}
             pending={trigger.isPending}
             submitLabel="Train"
+            onCancel={list.length > 0 ? () => setFormOpen(false) : undefined}
             onSubmit={(params) =>
               trigger.mutate(
                 { jobType: 'train', params },
@@ -94,36 +81,22 @@ export function MlWorkbenchScreen() {
           />
         )}
         {activeJob && job.state && <TrainingStatus state={job.state} lastLine={job.logLines.at(-1)} onDismiss={() => setActiveJob(null)} />}
-        {trigger.error && (
-          <p className="m-0 text-[12px]" style={{ color: 'var(--danger)' }}>
-            {trigger.error.message.replace(/^\w+ \S+ failed: \d+ /, '')}
-          </p>
-        )}
-      </Panel>
-
-      {runs.isError ? (
-        <Panel className="p-5 text-[13px]" style={{ color: 'var(--danger)' }}>
-          The model tracking service isn’t reachable right now. Check the openscale-mlflow container on Infrastructure.
-        </Panel>
-      ) : runs.isLoading ? (
-        <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Loading runs…
-        </div>
-      ) : list.length === 0 ? (
-        <Panel className="flex flex-col gap-1 p-6">
-          <span className="text-sm font-medium" style={{ color: 'var(--text-heading)' }}>
-            No models yet
-          </span>
-          <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+        {trigger.error && <Notice>{apiErrorMessage(trigger.error)}</Notice>}
+        {runs.isSuccess && list.length === 0 && (
+          <Empty title="No models yet">
             {canWrite
               ? 'Pick a dataset and the column to predict above. Training also runs as a pipeline step, so a schedule can retrain it.'
               : 'An editor can train one here, or as a step in a pipeline.'}
-          </span>
-        </Panel>
-      ) : (
+          </Empty>
+        )}
+      </Panel>
+
+      {runs.isError && <Notice>The model tracking service isn’t reachable right now. Check the openscale-mlflow container on Infrastructure.</Notice>}
+      {runs.isLoading && <Loading>Loading runs</Loading>}
+      {!runs.isError && list.length > 0 && (
         <>
-          <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-            <StatCard label="Training runs" value={String(list.length)} icon={FlaskConical} />
+          <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+            <StatCard label={list.length === 1 ? 'Training run' : 'Training runs'} value={String(list.length)} icon={FlaskConical} />
             <StatCard
               label={metric ? `Best ${metricLabel(metric)}` : 'Best run'}
               value={best && metric ? formatMetric(best.metrics[metric]) : '—'}
@@ -132,16 +105,22 @@ export function MlWorkbenchScreen() {
             <StatCard label="Last trained" value={list[0].startedAt ? shortDate(list[0].startedAt) : '—'} icon={Clock} />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Panel className="flex min-w-0 flex-col gap-3 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className={headingClass}>
-                  Runs
-                </h3>
+              <PanelHeader
+                title="Runs"
+                intro={metric && `Compared by ${metricLabel(metric)}. ${higherIsBetter(metric) ? 'Higher' : 'Lower'} is better.`}
+              >
                 {keys.length > 1 && metric && (
-                  <SegmentedToggle items={keys.slice(0, 5).map((k) => ({ value: k, label: metricLabel(k) }))} value={metric} onChange={setPickedMetric} />
+                  <select className="os-field" aria-label="Compare runs by" value={metric} onChange={(e) => setPickedMetric(e.target.value)}>
+                    {keys.map((k) => (
+                      <option key={k} value={k}>
+                        {metricLabel(k)}
+                      </option>
+                    ))}
+                  </select>
                 )}
-              </div>
+              </PanelHeader>
               <RunList runs={list} metric={metric} best={best} selected={selected} onSelect={setPickedRun} />
             </Panel>
             {selected && <RunDetail run={selected} isBest={selected.id === best?.id} />}
@@ -157,17 +136,21 @@ function TrainingStatus({ state, lastLine, onDismiss }: { state: string; lastLin
   const failed = state === 'failed' || state === 'cancelled';
   return (
     <Well className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Badge tone={failed ? 'danger' : done ? 'success' : 'info'} dot>
-          {state === 'queued' ? 'Queued' : state === 'running' ? 'Training' : failed ? 'Failed' : 'Trained'}
-        </Badge>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <StatusPill status={state === 'cancelled' ? 'idle' : failed ? 'crit' : done ? 'good' : 'live'}>
+          {{ queued: 'Queued', running: 'Training', failed: 'Failed', cancelled: 'Stopped' }[state] ?? 'Trained'}
+        </StatusPill>
         {lastLine && (
-          <span className="os-font-mono truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="os-font-mono min-w-0 text-[12px] [overflow-wrap:anywhere]" style={{ color: 'var(--text-muted)' }}>
             {lastLine}
           </span>
         )}
       </div>
-      {done && <Button size="sm" onClick={onDismiss}>Dismiss</Button>}
+      {done && (
+        <Button size="sm" onClick={onDismiss}>
+          Dismiss
+        </Button>
+      )}
     </Well>
   );
 }
@@ -188,56 +171,52 @@ function RunList({
   const values = metric ? runs.map((r) => r.metrics[metric]).filter((v): v is number => v !== undefined) : [];
   const max = Math.max(...values.map(Math.abs), Number.EPSILON);
   return (
-    <div className="flex flex-col gap-1.5" role="listbox" aria-label="Training runs">
+    <ul className="os-list" aria-label="Training runs">
       {runs.map((r) => {
         const value = metric ? r.metrics[metric] : undefined;
-        const active = r.id === selected?.id;
+        const isBest = r.id === best?.id;
         return (
-          <button
-            key={r.id}
-            type="button"
-            role="option"
-            aria-selected={active}
-            onClick={() => onSelect(r.id)}
-            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-          >
-            <Well className="flex items-center gap-4 px-3 py-2.5" style={active ? { outline: '1.5px solid var(--brand)' } : undefined}>
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-center gap-2 truncate text-[13px] font-semibold" style={{ color: 'var(--text-body)' }}>
-                  {runTitle(r)}
-                  {r.id === best?.id && <Badge tone="brand">best</Badge>}
-                  {r.status !== 'FINISHED' && <Badge tone={STATUS_TONE[r.status] ?? 'neutral'}>{r.status.toLowerCase()}</Badge>}
-                </span>
-                <span className="os-font-mono truncate text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-                  {[r.params.task, r.startedAt && shortDate(r.startedAt)].filter(Boolean).join(' · ')}
-                </span>
-              </div>
-              {metric && (
-                <div className="flex w-40 flex-shrink-0 items-center gap-2">
-                  <div className="relative h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--track)' }}>
-                    {value !== undefined && (
-                      <div
-                        className="absolute inset-y-0 left-0 rounded-full"
-                        style={{ width: `${(Math.abs(value) / max) * 100}%`, background: r.id === best?.id ? 'var(--brand)' : 'var(--text-subtle)' }}
-                      />
-                    )}
-                  </div>
-                  <span className="os-font-mono os-tabular-nums w-14 text-right text-[12px]" style={{ color: 'var(--text-body)' }}>
-                    {value !== undefined ? formatMetric(value) : '—'}
+          <li key={r.id}>
+            <button type="button" className="os-list-item" aria-current={r.id === selected?.id} onClick={() => onSelect(r.id)}>
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="min-w-0 flex-1 basis-48">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-semibold">{runTitle(r)}</span>
+                    {isBest && <Badge>Best</Badge>}
+                    <RunStatus status={r.status} />
                   </span>
-                </div>
-              )}
-            </Well>
-          </button>
+                  <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                    {[r.params.task, r.startedAt && shortDate(r.startedAt)].filter(Boolean).join(', ')}
+                  </span>
+                </span>
+                {metric && (
+                  <span className="flex w-44 flex-none items-center gap-3">
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--track)' }} aria-hidden="true">
+                      {value !== undefined && (
+                        <span
+                          className="block h-full rounded-full"
+                          style={{ width: `${(Math.abs(value) / max) * 100}%`, background: isBest ? 'var(--chart-primary)' : 'var(--text-subtle)' }}
+                        />
+                      )}
+                    </span>
+                    <span className="os-tabular-nums w-14 text-right">{value !== undefined ? formatMetric(value) : '—'}</span>
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
         );
       })}
-      {metric && (
-        <span className="text-[11.5px]" style={{ color: 'var(--text-subtle)' }}>
-          {metricLabel(metric)}: {higherIsBetter(metric) ? 'higher is better' : 'lower is better'}.
-        </span>
-      )}
-    </div>
+    </ul>
   );
+}
+
+/** Nothing for a finished run: that is what the list is of. */
+function RunStatus({ status }: { status: string }) {
+  if (status === 'FINISHED') return null;
+  if (status === 'FAILED') return <StatusPill status="crit">Failed</StatusPill>;
+  if (status === 'KILLED') return <StatusPill status="idle">Stopped</StatusPill>;
+  return <StatusPill status="live">{status === 'SCHEDULED' ? 'Queued' : 'Training'}</StatusPill>;
 }
 
 function RunDetail({ run, isBest }: { run: MlRun; isBest: boolean }) {
@@ -248,39 +227,36 @@ function RunDetail({ run, isBest }: { run: MlRun; isBest: boolean }) {
     ['Task', run.params.task],
     ['Rows', run.params.rows && Number(run.params.rows).toLocaleString()],
     ['Took', runDuration(run)],
+    ['Run', run.name],
+    ['Model', run.modelId],
   ];
   return (
-    <Panel className="flex min-w-0 flex-col gap-4 p-5">
-      <div className="flex flex-col gap-1">
-        <span className="flex items-center gap-2 text-base font-semibold" style={{ color: 'var(--text-heading)' }}>
-          {runTitle(run)}
-          {isBest && <Badge tone="brand">best</Badge>}
-        </span>
-        <span className="os-font-mono text-[11px]" style={{ color: 'var(--text-subtle)' }}>
-          {run.name} · {run.startedAt ? new Date(run.startedAt).toLocaleString() : 'not started'}
-        </span>
-      </div>
+    <Panel className="flex min-w-0 flex-col gap-5 p-5">
+      <PanelHeader title={runTitle(run)} intro={run.startedAt ? `${run.status === 'FINISHED' ? 'Trained' : 'Started'} ${new Date(run.startedAt).toLocaleString()}` : 'Not started'}>
+        {isBest && <Badge>Best</Badge>}
+        <RunStatus status={run.status} />
+      </PanelHeader>
 
-      <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }}>
-        {metricKeys([run]).map((k) => (
-          <Well key={k} className="flex flex-col gap-1 px-3 py-2.5">
-            <span className="os-label" style={{ color: 'var(--text-subtle)' }}>
-              {metricLabel(k)}
-            </span>
-            <span className="os-tabular-nums text-xl font-bold" style={{ color: 'var(--text-heading)' }}>
-              {formatMetric(run.metrics[k])}
-            </span>
-          </Well>
-        ))}
-      </div>
+      {metricKeys([run]).length > 0 && (
+        <dl className="m-0 grid gap-x-4 gap-y-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' }}>
+          {metricKeys([run]).map((k) => (
+            <div key={k} className="flex flex-col-reverse">
+              <dt className="os-label">{metricLabel(k)}</dt>
+              <dd className="os-tabular-nums m-0 text-[20px] font-semibold" style={{ color: 'var(--text-heading)' }}>
+                {formatMetric(run.metrics[k])}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
-      <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+      <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-[13px]">
         {facts
           .filter(([, v]) => v)
           .map(([label, v]) => (
             <div key={label} className="contents">
               <dt style={{ color: 'var(--text-muted)' }}>{label}</dt>
-              <dd className="os-font-mono m-0" style={{ color: 'var(--text-body)' }}>
+              <dd className="m-0 [overflow-wrap:anywhere]" style={{ color: 'var(--text-body)' }}>
                 {v}
               </dd>
             </div>
@@ -289,21 +265,13 @@ function RunDetail({ run, isBest }: { run: MlRun; isBest: boolean }) {
 
       {features.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className={headingClass}>
-            Features
-          </h4>
+          <h3 className="os-label m-0">{features.length === 1 ? 'Feature' : `${features.length} features`}</h3>
           <div className="flex flex-wrap gap-1.5">
             {features.map((f) => (
               <Badge key={f}>{f}</Badge>
             ))}
           </div>
         </div>
-      )}
-
-      {run.modelId && (
-        <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          Model saved as <span className="os-font-mono">{run.modelId}</span>
-        </span>
       )}
     </Panel>
   );

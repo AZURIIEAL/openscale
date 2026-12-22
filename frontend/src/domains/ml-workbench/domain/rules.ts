@@ -38,9 +38,11 @@ export function bestRun(runs: MlRun[], key: string): MlRun | undefined {
   return best;
 }
 
-/** The metric the screen ranks by until someone picks another. */
+/** The metric the screen ranks by until someone picks another: the one most
+ * runs have, so classifiers aren't ranked by the one regression's R². */
 export function defaultMetric(runs: MlRun[]): string | undefined {
-  return metricKeys(runs)[0];
+  const count = (k: string) => runs.filter((r) => r.metrics[k] !== undefined).length;
+  return metricKeys(runs).sort((a, b) => count(b) - count(a))[0];
 }
 
 /** "species from penguins" for train runs; the run's own name otherwise. */
