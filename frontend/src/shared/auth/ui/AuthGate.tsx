@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { onUnauthorized } from '@/shared/api/httpClient';
 import { Spinner } from '@/shared/design-system/Spinner';
-import { AUTH_STATUS_KEY, useAuthStatus } from '../useAuth';
+import { AUTH_STATUS_KEY, SessionContext, useAuthStatus, type Session } from '../useAuth';
 import { LoginScreen, SetupScreen, SignupScreen } from './SignInScreens';
 
 /**
@@ -43,5 +43,5 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (!status.data.user) {
     return pathname === '/signup' && status.data.signupAllowed ? <SignupScreen /> : <LoginScreen />;
   }
-  return <>{children}</>;
+  return <SessionContext value={status.data as Session}>{children}</SessionContext>;
 }

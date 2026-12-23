@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authGateway } from './httpAuthGateway';
 import type { Action, AuthStatus, Org } from './entities';
@@ -15,11 +16,17 @@ export function useAuthStatus() {
   });
 }
 
+export type Session = AuthStatus & { user: NonNullable<AuthStatus['user']> };
+
+/** Set by the auth gate. Screens read the session from here rather than from
+ * the query, so signing out removes them before they could see no user. */
+export const SessionContext = createContext<Session | null>(null);
+
 /** The signed-in status; only valid inside the auth gate. */
-export function useSession(): AuthStatus & { user: NonNullable<AuthStatus['user']> } {
-  const { data } = useAuthStatus();
-  if (!data?.user) throw new Error('useSession outside the auth gate');
-  return data as AuthStatus & { user: NonNullable<AuthStatus['user']> };
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error('useSession outside the auth gate');
+  return session;
 }
 
 /** After signing in, out, or as someone else: adopt the new status (the
