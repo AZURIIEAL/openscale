@@ -1,3 +1,4 @@
+import { formatCellValue, isLabelColumn } from '@/domains/sql-editor/domain/rules';
 import type { Dataset, DatasetStatus, ProfileColumn } from './entities';
 
 export const SUPPORTED_EXTENSIONS = ['.csv', '.tsv', '.parquet', '.json', '.jsonl', '.ndjson', '.csv.gz', '.tsv.gz', '.json.gz'];
@@ -74,9 +75,12 @@ export function formatNullShare(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-export function formatStat(v: unknown): string {
+export function formatStat(v: unknown, column = ''): string {
   if (v === null || v === undefined) return '—';
-  if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 4 });
+  if (typeof v === 'number') {
+    if (Number.isInteger(v) || Math.abs(v) < 1) return formatCellValue(v, column);
+    return v.toLocaleString(undefined, { maximumFractionDigits: 4, useGrouping: !isLabelColumn(column) });
+  }
   const s = String(v);
   return s.length > 40 ? `${s.slice(0, 37)}…` : s;
 }

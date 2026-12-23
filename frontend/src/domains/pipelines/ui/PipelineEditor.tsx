@@ -5,6 +5,7 @@ import { Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
 import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
+import { useUnsavedGuard } from '@/shared/design-system/useUnsavedGuard';
 import { useSession } from '@/shared/auth/useAuth';
 import { Button } from '@/shared/design-system/Button';
 import { useSavePipeline } from '../application/usePipelines';
@@ -86,19 +87,24 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
   const paramProblems = Object.keys(parameterErrors(parameters)).length > 0;
   const current = steps.find((s) => s.id === selected);
 
+  const input = {
+    name: name.trim(),
+    description,
+    steps,
+    parameters: parameters.map((p) => ({ name: p.name.trim(), default: p.default, ...(p.description?.trim() ? { description: p.description.trim() } : {}) })),
+    schedule: schedule.trim(),
+  };
+  const now = JSON.stringify(input);
+  const [opened] = useState(now);
+  const guard = useUnsavedGuard(now !== opened, pipeline ? `your changes to ${pipeline.name}` : 'the new pipeline');
+
   function onSave() {
-    const input = {
-      name: name.trim(),
-      description,
-      steps,
-      parameters: parameters.map((p) => ({ name: p.name.trim(), default: p.default, ...(p.description?.trim() ? { description: p.description.trim() } : {}) })),
-      schedule: schedule.trim(),
-    };
     save.mutate({ input, isNew: !pipeline }, { onSuccess: onDone });
   }
 
   return (
     <Panel className="flex flex-col gap-6">
+      {guard.dialog}
       <PanelHeader title={pipeline ? <>Edit {pipeline.name}</> : 'New pipeline'} />
 
       <div className="form-grid">
@@ -255,7 +261,7 @@ export function PipelineEditor({ pipeline, jobs, onDone }: PipelineEditorProps) 
         >
           {save.isPending ? 'Saving…' : pipeline ? 'Save pipeline' : 'Create pipeline'}
         </RunButton>
-        <Button onClick={onDone}>Cancel</Button>
+        <Button onClick={() => guard.leave(onDone)}>Cancel</Button>
       </div>
     </Panel>
   );

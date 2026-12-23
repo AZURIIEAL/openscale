@@ -8,6 +8,7 @@ import { Loading, Notice } from '@/shared/design-system/Notice';
 import { Panel } from '@/shared/design-system/Panel';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import { TabPanel, Tabs } from '@/shared/design-system/Tabs';
+import { useUnsavedGuard } from '@/shared/design-system/useUnsavedGuard';
 import { apiErrorMessage } from '@/shared/auth/rules';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { projectPath } from '@/shared/project/rules';
@@ -16,7 +17,9 @@ import { isQueryError } from '@/domains/sql-editor/domain/rules';
 import { formatBytes } from '@/domains/data-catalog/domain/rules';
 import { useAddDatasetFile, useDatasetPreview, useDatasetProfile, useDeleteDataset } from '../application/useDatasets';
 import { formatNullShare, countOf, formatStat, isSupportedFilename, profileWarnings, sourceLabel, statusLabel, statusTone, SUPPORTED_EXTENSIONS } from '../domain/rules';
-import type { Dataset } from '../domain/entities';
+import { changedColumns, forExistingColumns } from '../domain/columnTypes';
+import type { ColumnTypes, Dataset, QualityRule } from '../domain/entities';
+import { sameRules } from '../domain/qualityRules';
 import { ColumnsTab } from './ColumnsTab';
 import { RulesEditor } from './RulesEditor';
 import { useIsDemo } from '@/shared/auth/useAuth';
@@ -41,6 +44,14 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
   const remove = useDeleteDataset();
   const fileInput = useRef<HTMLInputElement>(null);
   const ready = dataset.status === 'ready';
+  // Edits live here, not in their tabs, so looking at another tab keeps them.
+  // Null while nothing is edited, so changes made elsewhere show through.
+  const [rules, setRules] = useState<QualityRule[] | null>(null);
+  const [types, setTypes] = useState<ColumnTypes | null>(null);
+  const rulesEdited = canWrite && rules !== null && !sameRules(rules, dataset.rules);
+  const typesEdited = canWrite && types !== null && changedColumns(forExistingColumns(dataset.columnTypes, dataset.columns), types).length > 0;
+  const deleting = remove.isPending || remove.isSuccess;
+  const guard = useUnsavedGuard((rulesEdited || typesEdited) && !deleting, `your changes to ${dataset.name}`);
 
   function openInSql() {
     navigate(projectPath(slug, 'sql-editor'), { state: { prefillSql: `select *\nfrom ${dataset.name}\nlimit 20;` } });
@@ -60,6 +71,7 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
 
   return (
     <Panel className="flex min-w-0 flex-col gap-4">
+      {guard.dialog}
       <button type="button" className="datasets-back os-link inline-flex items-center gap-1.5 self-start" onClick={onClose}>
         <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> All datasets
       </button>
@@ -126,17 +138,17 @@ export function DatasetDetail({ dataset, onClose }: DatasetDetailProps) {
         value={tab}
         onChange={setTab}
         items={[
-          { value: 'columns', label: 'Columns' },
+          { value: 'columns', label: typesEdited ? 'Columns, edited' : 'Columns' },
           { value: 'preview', label: 'Preview' },
           { value: 'profile', label: 'Profile' },
-          { value: 'rules', label: dataset.rules.length ? `Rules (${dataset.rules.length})` : 'Rules' },
+          { value: 'rules', label: rulesEdited ? 'Rules, edited' : dataset.rules.length ? `Rules (${dataset.rules.length})` : 'Rules' },
         ]}
       />
       <TabPanel id="dataset" value={tab} className="min-w-0">
-        {tab === 'columns' && <ColumnsTab dataset={dataset} />}
+        {tab === 'columns' && <ColumnsTab dataset={dataset} draft={types} onDraft={setTypes} />}
         {tab === 'preview' && (ready ? <PreviewTab name={dataset.name} /> : <NotReady />)}
         {tab === 'profile' && (ready ? <ProfileTab name={dataset.name} /> : <NotReady />)}
-        {tab === 'rules' && <RulesEditor dataset={dataset} />}
+        {tab === 'rules' && <RulesEditor dataset={dataset} draft={rules ?? dataset.rules} onDraft={setRules} />}
       </TabPanel>
     </Panel>
   );
@@ -189,9 +201,9 @@ function ProfileTab({ name }: { name: string }) {
                 <td className="os-font-mono text-[12px]">{c.type}</td>
                 <td className="os-num">{formatNullShare(c.nullShare)}</td>
                 <td className="os-num">{c.distinct?.toLocaleString() ?? '—'}</td>
-                <td className="os-font-mono whitespace-nowrap">{formatStat(c.min)}</td>
-                <td className="os-font-mono whitespace-nowrap">{formatStat(c.max)}</td>
-                <td className="os-num">{formatStat(c.mean)}</td>
+                <td className="os-font-mono whitespace-nowrap">{formatStat(c.min, c.name)}</td>
+                <td className="os-font-mono whitespace-nowrap">{formatStat(c.max, c.name)}</td>
+                <td className="os-num">{formatStat(c.mean, c.name)}</td>
                 <td>{warnings.length > 0 && <Badge tone="warning">{warnings.join(', ')}</Badge>}</td>
               </tr>
             );

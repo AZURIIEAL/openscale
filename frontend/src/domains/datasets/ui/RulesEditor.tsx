@@ -13,14 +13,21 @@ import { useCanWrite } from '@/shared/project/useCurrentProject';
 
 const code = 'os-field os-font-mono w-full';
 
+interface RulesEditorProps {
+  dataset: Dataset;
+  /** The rules as edited so far. */
+  draft: QualityRule[];
+  /** Null puts the saved rules back. */
+  onDraft: (rules: QualityRule[] | null) => void;
+}
+
 /**
  * The dataset's quality rules as an editable list. Order is priority: a row
  * removed by one rule is not removed again by a later one. Save checks every
  * condition against the data on the server; Test counts what a validate run
  * would keep, remove and flag, per rule, without writing anything.
  */
-export function RulesEditor({ dataset }: { dataset: Dataset }) {
-  const [draft, setDraftState] = useState<QualityRule[]>(dataset.rules);
+export function RulesEditor({ dataset, draft, onDraft }: RulesEditorProps) {
   const [tested, setTested] = useState<{ rules: QualityRule[]; result: RulesTestResult } | null>(null);
   const save = useSaveRules();
   const canWrite = useCanWrite();
@@ -35,13 +42,13 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
   const stats = new Map<string, RuleStat>((current?.rules ?? []).map((s) => [s.id, s]));
 
   // An edit makes the last save's outcome (error or "Saved") out of date.
-  const setDraft = (next: QualityRule[] | ((rules: QualityRule[]) => QualityRule[])) => {
+  const setDraft = (next: QualityRule[] | null) => {
     if (!save.isIdle) save.reset();
-    setDraftState(next);
+    onDraft(next);
   };
-  const update = (i: number, patch: Partial<QualityRule>) => setDraft((rules) => rules.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const update = (i: number, patch: Partial<QualityRule>) => setDraft(draft.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
-  const addRule = () => setDraft((rules) => [...rules, { id: nextRuleId(rules), tier: 'reject', when: '' }]);
+  const addRule = () => setDraft([...draft, { id: nextRuleId(draft), tier: 'reject', when: '' }]);
 
   function onTest() {
     const rules = normalizeRules(draft);
@@ -49,7 +56,7 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
   }
 
   function onSave() {
-    save.mutate({ name: dataset.name, rules: normalizeRules(draft) }, { onSuccess: (saved) => setDraftState(saved.rules) });
+    save.mutate({ name: dataset.name, rules: normalizeRules(draft) }, { onSuccess: (saved) => onDraft(saved.rules) });
   }
 
   return (
@@ -88,8 +95,8 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
               error={errors[i]}
               stat={stats.get(rule.id.trim())}
               onChange={(patch) => update(i, patch)}
-              onMove={(by) => setDraft((rules) => moveRule(rules, i, by))}
-              onRemove={() => setDraft((rules) => rules.filter((_, j) => j !== i))}
+              onMove={(by) => setDraft(moveRule(draft, i, by))}
+              onRemove={() => setDraft(draft.filter((_, j) => j !== i))}
             />
           ))}
         </ol>
@@ -110,7 +117,7 @@ export function RulesEditor({ dataset }: { dataset: Dataset }) {
           >
             {test.isPending ? 'Testing…' : 'Test'}
           </Button>
-          {dirty && <Button onClick={() => setDraft(dataset.rules)}>Discard changes</Button>}
+          {dirty && <Button onClick={() => setDraft(null)}>Discard changes</Button>}
           {draft.length > 0 && (
             <Button className="sm:ml-auto" onClick={addRule}>
               <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add rule

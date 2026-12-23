@@ -217,7 +217,13 @@ All classes live in `primitives.css`, and the React components sit beside it in 
 - **`CopyBlock`**: text to take elsewhere (a link, a token), with a button that says when it has copied.
 
 ### Charts
-- One series, in the person's accent. Round axis steps, hairline grid, only the labels that fit, text in text colors. A readout follows the pointer and the arrow keys, dragging zooms, and every chart can be shown as a table. Failures are red and other runs use `--history`.
+- One series, in the person's accent. Round axis steps, hairline grid, only the labels that fit, text in text colors. A readout follows the pointer and the arrow keys, dragging zooms, and every chart can be shown as a table. Two axis values never read the same: labels take as many decimals as the step needs. A chart that leaves rows out (over the row limit, or without a number) says so under it. Failures are red and other runs use `--history`.
+
+### Unsaved work
+- Switching tabs, or looking at another screen and coming back, never loses a query. **`useUnsavedGuard`** asks before a longer edit (a pipeline, a dataset's rules or column types) is thrown away, and "Keep editing" is the main button. Something that will overwrite existing work says so before the click.
+
+### Logs
+- A log someone opened stays until they open another. It follows a pipeline from step to step, but never jumps to a different one. A run that failed shows its reason even when its log is empty, and a lost connection says so.
 
 ### Choices
 - **`SegmentedToggle`** for a few exclusive options, **`Toggle`** for on and off. An on toggle is filled with the accent.

@@ -73,6 +73,10 @@ describe('formatters', () => {
     expect(formatStat(null)).toBe('—');
     expect(formatStat(3)).toBe('3');
     expect(formatStat('x'.repeat(50)).endsWith('…')).toBe(true);
+    expect(formatStat(0.0000004)).toBe('4e-7');
+    expect(formatStat(2023, 'year')).toBe('2023');
+    expect(formatStat(2011.25, 'year')).toBe('2011.25');
+    expect(formatStat(10048.123456)).toBe('10,048.1235');
   });
   it('labels the source', () => {
     expect(sourceLabel(ds())).toBe('upload · orders.csv');

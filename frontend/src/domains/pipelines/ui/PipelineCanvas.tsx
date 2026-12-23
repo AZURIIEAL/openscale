@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Background, Controls, Handle, Position, ReactFlow, type Connection, type Edge, type Node, type NodeProps, type ReactFlowInstance } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './pipelines.css';
@@ -77,6 +77,9 @@ interface PipelineCanvasProps {
  * and in the side panel.
  */
 export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onRemoveEdge, states, readOnly = false, height }: PipelineCanvasProps) {
+  // The arrow picked for deletion. The graph is drawn from props, so React Flow
+  // can't keep this itself.
+  const [arrow, setArrow] = useState<string | null>(null);
   const { nodes, edges, shape } = useMemo(() => {
     const pos = layoutSteps(steps);
     const job = (t: string) => jobs.find((j) => j.type === t);
@@ -95,13 +98,14 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
         source: d,
         target: s.id,
         deletable: !readOnly,
+        selected: !readOnly && `${d}->${s.id}` === arrow,
         animated: states?.[s.id] === 'running' || states?.[s.id] === 'queued',
       })),
     );
     // Re-fit the view when the graph's shape changes, not on every edit.
     const shape = steps.map((s) => `${s.id}<${s.dependsOn.join(',')}`).join(';');
     return { nodes, edges, shape };
-  }, [steps, jobs, selected, states, readOnly]);
+  }, [steps, jobs, selected, states, readOnly, arrow]);
 
   // Fit again when the canvas itself changes size (the step panel opening).
   const box = useRef<HTMLDivElement>(null);
@@ -132,6 +136,19 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
         panOnScroll={false}
         zoomOnScroll={!readOnly}
         preventScrolling={!readOnly}
+        nodesFocusable={!readOnly}
+        edgesFocusable={!readOnly}
+        onEdgesChange={(changes) => {
+          for (const c of changes) {
+            if (c.type === 'select' && c.selected) setArrow(c.id);
+            else if (c.type === 'select') setArrow((id) => (id === c.id ? null : id));
+          }
+        }}
+        // Enter or Space on a focused step picks it, like a click.
+        onNodesChange={(changes) => {
+          const picked = changes.find((c) => c.type === 'select' && c.selected);
+          if (picked?.type === 'select') onSelect?.(picked.id);
+        }}
         onNodeClick={(_, node) => onSelect?.(node.id)}
         onPaneClick={() => onSelect?.(null)}
         onConnect={(c: Connection) => c.source && c.target && onConnect?.(c.source, c.target)}
