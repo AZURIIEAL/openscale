@@ -1,5 +1,5 @@
 # Downloaded raw parquet -- regenerable via the ingest job, too large for
-# git. Mirrors etl-exposure/.gitignore's same data/raw/ exclusion.
+# git.
 data/
 
 # Runtime output from the Silver/Train jobs, and cached Maven/Ivy jars for

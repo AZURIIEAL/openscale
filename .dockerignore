@@ -5,7 +5,6 @@
 control-plane
 frontend
 jupyter
-etl-exposure
 notebooks
 samples
 worker/data

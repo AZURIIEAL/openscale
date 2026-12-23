@@ -68,7 +68,6 @@ Colours come only from `tokens.css`; `RunButton` once per area, `Button` for the
 - Installs that used the legacy `nyc-taxi` project keep it as an ordinary project (migration 0011);
   fresh installs start with no projects.
 - Each Streaming tab opens its own Kafka reader (see the shortcut in `streaming/tail.go`).
-- `etl-exposure/` is the original taxi pipeline, kept as reference only; nothing imports it.
 - ML Workbench and Notebooks are native OpenScale screens; MLflow and Jupyter are only backends. ML:
   `internal/mlflow` reads `openscale/<slug>` runs, `/api/projects/{p}/ml/runs`; the browser never calls MLflow.
   Notebooks: our own editor (`domains/notebooks`: pure model + reducer in `domain/notebook.ts`, CodeMirror cells)

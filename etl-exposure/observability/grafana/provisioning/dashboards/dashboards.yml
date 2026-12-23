@@ -1,8 +1,0 @@
-apiVersion: 1
-
-providers:
-  - name: OpenScale
-    type: file
-    folder: OpenScale
-    options:
-      path: /etc/grafana/provisioning/dashboards

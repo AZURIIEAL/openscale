@@ -327,7 +327,6 @@ observability/   Prometheus scrape config + Grafana datasource/dashboards
 scripts/         Install, back up, restore, build images, and the tests of those
 licensing/       License plans, as data
 minio/           Creates the lake bucket and each service's own MinIO user
-etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
 docs/            Guides and README pictures; `python docs/make_diagrams.py` redraws the diagrams
 gateway/         Caddy config + image for deployments: the built console, every UI under one origin, forward auth for the tools
 docker-compose.yml          The whole stack as one "openscale" compose project
@@ -408,9 +407,6 @@ queries yet. See [First run](#first-run-load-some-data).
 **A Grafana dashboard says "No data" everywhere.** Check that its targets
 are up at http://localhost:9090/prometheus/targets. A tab opened before a dashboard
 was renamed or removed keeps showing the old layout; reload it.
-
-**Don't run `etl-exposure/docker-compose.yml` at the same time.** It uses
-the same container names.
 
 ## Deploying
 
@@ -675,9 +671,3 @@ log (Members screen).
   `internal/metrics` the Prometheus client.
 - **No fake data in real screens, and no fake controls on real data.** A
   screen either has a real backend behind it, or it says it doesn't.
-- **`etl-exposure/` is read-only history.** Copy logic out of it when a
-  platform feature needs it; never import from it.
-
-## Further reading
-
-- [`etl-exposure/README.md`](etl-exposure/README.md): the standalone pipeline OpenScale grew out of

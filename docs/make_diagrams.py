@@ -819,31 +819,7 @@ def sso():
     d.save()
 
 
-def etl():
-    """The original taxi pipeline (etl-exposure/)."""
-    d = Diagram("etl", 960, 470, 12, "The original taxi pipeline OpenScale grew out of")
-    row = lambda y, items, t: [d.node(x, y, 156, 78, title, lines, color, lit=[(t + 1.1 * i, t + 1.1 * i + .8)], glow=color if color != EDGE else LAMP) for i, (x, title, lines, color) in enumerate(items)]
-    row(88, [(108, "TLC files", ["40 months,", "2023 to 2026"], EDGE), (312, "Bronze", ["raw, schema", "checked"], LAMP), (516, "Silver", ["10 quality rules,", "pandas"], INFO), (720, "Gold", ["4 summaries,", "Spark"], GOOD)], .1)
-    for i, x in enumerate((186, 390, 594)):
-        d.edge([(x, 88), (x + 45, 88)], [(.8 + 1.1 * i, 1.4 + 1.1 * i)])
-    d.node(312, 236, 156, 78, "Kafka", ["a day of trips,", "replayed"], lit=[(4, 4.8)])
-    d.node(108, 236, 156, 78, "Spark Streaming", ["hourly totals,", "printed"], lit=[(5, 5.8)])
-    d.edge([(496, 127), (496, 236), (393, 236)], [(3.2, 4.1)])
-    d.edge([(234, 236), (189, 236)], [(4.7, 5.1)])
-    d.node(620, 236, 176, 78, "Feature store", ["Postgres and Redis,", "zone by hour"], lit=[(4.2, 5)])
-    d.edge([(536, 127), (536, 166), (620, 166), (620, 194)], [(3.4, 4.3)])
-    d.node(620, 384, 176, 78, "Fare model", ["scikit-learn, kept", "in MLflow"], lit=[(5.6, 6.6)])
-    d.edge([(620, 275), (620, 342)], [(4.9, 5.7)])
-    d.node(850, 310, 156, 90, "FastAPI", ["features, fares,", "Gold figures"], LAMP, lit=[(7.2, 8.4)])
-    d.edge([(708, 236), (740, 236), (740, 296), (769, 296)], [(6.4, 7.3)])
-    d.edge([(708, 384), (740, 384), (740, 324), (769, 324)], [(6.5, 7.3)])
-    d.edge([(798, 88), (850, 88), (850, 262)], [(6.2, 7.3)], GOOD)
-    d.node(312, 384, 176, 78, "Prometheus, Grafana", ["watch the API"], lit=[(9, 10.4)])
-    d.edge([(850, 355), (850, 448), (312, 448), (312, 426)], [(8.2, 9.1)])
-    d.save()
-
-
 if __name__ == "__main__":
     for draw in (architecture, one_job, sandbox, assistant, hero, dataset, rules, pipeline, workers, training, notebook, stream,
-                 access, layers, demo, library, gateway, license, sso, etl):
+                 access, layers, demo, library, gateway, license, sso):
         draw()
