@@ -1,68 +1,74 @@
 import { useEffect, useReducer } from 'react';
-import { wsUrl } from '@/shared/api/httpClient';
+import { openLiveSocket } from '@/shared/api/liveSocket';
 import { projectApiPath } from '@/shared/project/rules';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
-import type { JobState } from '../domain/entities';
+import type { JobRun, JobState } from '../domain/entities';
+import { mapApiJobRun, type ApiJobRun } from '../infrastructure/apiMapping';
 
 interface JobRunEventsState {
   state: JobState | null;
   logLines: string[];
+  /** The run as it stood when the socket opened. */
+  run?: JobRun;
+  /** The socket is down: what is shown may be out of date. */
+  lost: boolean;
 }
 
-type Action =
-  | { type: 'reset' }
-  | { type: 'backfill'; state: JobState; logOutput?: string }
-  | { type: 'status'; state: JobState }
-  | { type: 'log'; line: string };
+type LiveEvent = { type: 'status'; status: JobState } | { type: 'log'; line: string };
+
+type Action = { type: 'reset' } | { type: 'lost'; lost: boolean } | { type: 'backfill'; run: ApiJobRun } | { type: 'event'; event: LiveEvent };
+
+const NOTHING: JobRunEventsState = { state: null, logLines: [], lost: false };
+
+const isOver = (state: JobState) => state !== 'queued' && state !== 'running';
 
 function reducer(current: JobRunEventsState, action: Action): JobRunEventsState {
   switch (action.type) {
     case 'reset':
-      return { state: null, logLines: [] };
+      return NOTHING;
+    case 'lost':
+      return { ...current, lost: action.lost };
     case 'backfill':
-      return { state: action.state, logLines: action.logOutput ? action.logOutput.split('\n') : [] };
-    case 'status':
-      return { ...current, state: action.state };
-    case 'log':
-      return { ...current, logLines: [...current.logLines, action.line] };
+      // A run's log is stored when it ends. Reconnecting before that brings
+      // none, so the lines already here stay.
+      return {
+        ...current,
+        run: mapApiJobRun(action.run),
+        state: action.run.status,
+        logLines: action.run.logOutput ? action.run.logOutput.split('\n') : current.logLines,
+      };
+    case 'event':
+      return action.event.type === 'status'
+        ? { ...current, state: action.event.status }
+        : { ...current, logLines: [...current.logLines, action.event.line] };
   }
 }
 
 /**
- * Live status/log stream for one in-flight job run, over the
- * control-plane's per-job WebSocket endpoint. Used only for the
- * currently-active run in PipelinesScreen -- history stays on
- * useJobRuns' polling, no need to multiplex N sockets for a list that
- * 10s polling already covers well.
- *
- * The socket carries two message shapes distinguished by a `type` field:
- * the connect-time backfill frame is a plain job Run (no `type`), every
- * frame after that is a `{type: 'status'|'log', ...}` event.
+ * Live status and log of one job run, over the control-plane's per-job
+ * WebSocket. The first frame is the whole run (no `type`); every one after it
+ * is a `{type: 'status'|'log', ...}` event, until the run ends. A socket that
+ * drops before that reconnects, and `lost` says so meanwhile.
  */
 export function useJobRunEvents(jobId: string | null) {
-  const [state, dispatch] = useReducer(reducer, { state: null, logLines: [] });
+  const [state, dispatch] = useReducer(reducer, NOTHING);
   const { slug } = useCurrentProject();
 
   useEffect(() => {
     dispatch({ type: 'reset' });
     if (!jobId || !slug) return;
-
-    const socket = new WebSocket(wsUrl(projectApiPath(slug, `ws/jobs/${jobId}`)));
-
-    socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if ('type' in data) {
-        if (data.type === 'status') {
-          dispatch({ type: 'status', state: data.status });
-        } else if (data.type === 'log') {
-          dispatch({ type: 'log', line: data.line });
-        }
-      } else {
-        dispatch({ type: 'backfill', state: data.status, logOutput: data.logOutput ?? undefined });
-      }
-    };
-
-    return () => socket.close();
+    let over = false;
+    return openLiveSocket<ApiJobRun | LiveEvent>(
+      projectApiPath(slug, `ws/jobs/${jobId}`),
+      (data) => {
+        const isEvent = 'type' in data;
+        if (isEvent) dispatch({ type: 'event', event: data });
+        else dispatch({ type: 'backfill', run: data });
+        if ((!isEvent || data.type === 'status') && isOver(data.status)) over = true;
+      },
+      (status) => status !== 'connecting' && dispatch({ type: 'lost', lost: status === 'disconnected' }),
+      () => over,
+    );
   }, [jobId, slug]);
 
   return state;

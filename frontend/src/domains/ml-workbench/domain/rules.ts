@@ -1,5 +1,8 @@
 import type { MlRun } from './entities';
 
+/** Not finished yet, by MLflow's own status. */
+export const inProgress = (run: MlRun) => run.status === 'RUNNING' || run.status === 'SCHEDULED';
+
 /** Metrics people look for first, in that order; the rest follow by name. */
 const FAMILIAR = ['r2', 'accuracy', 'f1_macro', 'rmse', 'mae'];
 

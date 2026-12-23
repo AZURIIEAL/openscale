@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MlRun } from './entities';
-import { bestRun, defaultMetric, featureList, formatMetric, higherIsBetter, metricKeys, metricLabel, runDuration, runTitle } from './rules';
+import { bestRun, defaultMetric, featureList, formatMetric, higherIsBetter, inProgress, metricKeys, metricLabel, runDuration, runTitle } from './rules';
 
 const run = (id: string, metrics: Record<string, number>, params: Record<string, string> = {}, extra: Partial<MlRun> = {}): MlRun => ({
   id,
@@ -9,6 +9,12 @@ const run = (id: string, metrics: Record<string, number>, params: Record<string,
   metrics,
   params,
   ...extra,
+});
+
+describe('inProgress', () => {
+  it('is a run MLflow still has open', () => {
+    expect(['RUNNING', 'SCHEDULED', 'FINISHED', 'FAILED'].map((status) => inProgress(run('a', {}, {}, { status })))).toEqual([true, true, false, false]);
+  });
 });
 
 describe('metricKeys', () => {

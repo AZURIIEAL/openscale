@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Clock, Play, Plus } from 'lucide-react';
 import { PipelineCanvas } from './PipelineCanvas';
 import { RunParametersForm } from './RunParametersForm';
@@ -22,8 +22,8 @@ import { nextRunLabel } from '../domain/schedule';
 interface PipelinesPanelProps {
   /** The job types this project may run (the editor's step choices). */
   jobs: JobDefinition[];
-  /** Shows a run's log without moving the page: it follows the current step. */
-  onSelectRun: (runId: string) => void;
+  /** A pipeline run was started here; its log should show. */
+  onStarted: (pipelineRunId: string) => void;
   /** Shows a run's log and brings it into view. */
   onOpenRun: (runId: string) => void;
 }
@@ -31,19 +31,13 @@ interface PipelinesPanelProps {
 /**
  * The project's saved pipelines. Run hands the pipeline to the
  * control-plane, whose orchestrator queues each step after the previous one
- * succeeds; this panel only shows how far it got. While a run goes on, the
- * log panel follows its current step.
+ * succeeds; this panel only shows how far it got.
  */
-export function PipelinesPanel({ jobs, onSelectRun, onOpenRun }: PipelinesPanelProps) {
+export function PipelinesPanel({ jobs, onStarted, onOpenRun }: PipelinesPanelProps) {
   const pipelines = usePipelines();
   const runs = usePipelineRuns();
   const [editing, setEditing] = useState<Pipeline | 'new' | null>(null);
   const canWrite = useCanWrite();
-
-  const following = runs.data?.find((r) => r.status === 'running')?.jobs.at(-1)?.runId;
-  useEffect(() => {
-    if (following) onSelectRun(following);
-  }, [following, onSelectRun]);
 
   const list = pipelines.data ?? [];
   const newButton = (
@@ -87,7 +81,8 @@ export function PipelinesPanel({ jobs, onSelectRun, onOpenRun }: PipelinesPanelP
             jobs={jobs}
             latest={runs.data?.find((r) => r.pipelineName === p.name)}
             openAtFirst={list.length <= OPEN_UP_TO && window.innerWidth >= 700}
-            onEdit={() => setEditing(p)}
+            onEdit={editing === null ? () => setEditing(p) : undefined}
+            onStarted={onStarted}
             onSelectRun={onOpenRun}
           />
         ),
@@ -105,11 +100,13 @@ interface PipelineCardProps {
   latest?: PipelineRun;
   /** Show the steps to begin with; a running or failed pipeline always does. */
   openAtFirst: boolean;
-  onEdit: () => void;
+  /** Absent while another pipeline is being edited. */
+  onEdit?: () => void;
+  onStarted: (pipelineRunId: string) => void;
   onSelectRun: (runId: string) => void;
 }
 
-function PipelineCard({ pipeline, jobs, latest, openAtFirst, onEdit, onSelectRun }: PipelineCardProps) {
+function PipelineCard({ pipeline, jobs, latest, openAtFirst, onEdit, onStarted, onSelectRun }: PipelineCardProps) {
   const run = useRunPipeline();
   const cancel = useCancelPipelineRun();
   const remove = useDeletePipeline();
@@ -125,7 +122,12 @@ function PipelineCard({ pipeline, jobs, latest, openAtFirst, onEdit, onSelectRun
 
   const canWrite = useCanWrite();
   const demo = useIsDemo();
-  const start = (params?: Record<string, string>) => run.mutate({ name: pipeline.name, params }, { onSuccess: () => setPrompt(false) });
+  const start = (params?: Record<string, string>) => run.mutate({ name: pipeline.name, params }, {
+      onSuccess: (started) => {
+        setPrompt(false);
+        onStarted(started.id);
+      },
+    });
 
   return (
     <Panel className="flex flex-col gap-4">
@@ -179,7 +181,9 @@ function PipelineCard({ pipeline, jobs, latest, openAtFirst, onEdit, onSelectRun
                     Delete
                   </Button>
                 )}
-                <Button onClick={onEdit}>Edit</Button>
+                <Button onClick={onEdit} disabled={!onEdit} title={onEdit ? undefined : 'Save or cancel the pipeline you are editing first'}>
+                  Edit
+                </Button>
                 <Button
                   disabled={run.isPending || prompt}
                   onClick={() => ((pipeline.parameters ?? []).length > 0 ? setPrompt(true) : start())}

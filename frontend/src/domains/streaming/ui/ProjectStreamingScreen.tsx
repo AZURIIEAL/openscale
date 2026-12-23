@@ -6,14 +6,16 @@ import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { StatusPill, type PillTone } from '@/shared/design-system/StatusPill';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { Button } from '@/shared/design-system/Button';
+import { formatCount } from '@/domains/dashboards/domain/rules';
 import { TrendChart } from '@/domains/dashboards/ui/charts/TrendChart';
 import { useJobCatalog } from '@/domains/pipelines/application/useJobCatalog';
 import { useJobRunEvents } from '@/domains/pipelines/application/useJobRunEvents';
 import { useTriggerJob } from '@/domains/pipelines/application/useTriggerJob';
 import { RunJobForm } from '@/domains/pipelines/ui/RunJobForm';
 import { useJobControl } from '../application/useJobControl';
+import { useCurrentStream } from '../application/useCurrentStream';
 import { useProjectTopics, useTopicTail } from '../application/useProjectStream';
-import type { ConnectionStatus } from '../domain/entities';
+import type { ConnectionStatus } from '@/shared/api/liveSocket';
 import { datasetTopic, feedColumns, formatWindowTickLabel } from '../domain/rules';
 
 const TAIL: Record<ConnectionStatus, { tone: PillTone; label: string }> = {
@@ -35,13 +37,13 @@ export function ProjectStreamingScreen() {
   const trigger = useTriggerJob();
   const control = useJobControl();
   const [picked, setPicked] = useState<string>();
-  const [activeJob, setActiveJob] = useState<string | null>(null);
-  const [paused, setPaused] = useState(false);
-  const { state } = useJobRunEvents(activeJob);
-  const running = activeJob !== null && (state === 'queued' || state === 'running');
+  const { stream, paused, setPaused, start } = useCurrentStream();
+  const { state } = useJobRunEvents(stream?.id ?? null);
+  // Until the live connection answers, the run list's word is taken for it.
+  const running = stream !== undefined && (state === null || state === 'queued' || state === 'running');
 
   const topicList = topics.data?.topics ?? [];
-  const topic = picked ?? topicList[0]?.name;
+  const topic = picked ?? (running ? datasetTopic(slug, String(stream.params.dataset)) : topicList[0]?.name);
   const tail = useTopicTail(topic);
   const schema = catalog.data?.find((j) => j.type === 'stream_dataset')?.paramsSchema;
   const columns = feedColumns(tail.messages.map((m) => m.value));
@@ -64,11 +66,11 @@ export function ProjectStreamingScreen() {
               <StatusPill status={paused ? 'idle' : 'live'}>{paused ? 'Paused' : 'Streaming'}</StatusPill>
               <Button
                 disabled={control.isPending}
-                onClick={() => control.mutate({ jobId: activeJob, action: paused ? 'resume' : 'pause' }, { onSuccess: () => setPaused(!paused) })}
+                onClick={() => control.mutate({ jobId: stream.id, action: paused ? 'resume' : 'pause' }, { onSuccess: () => setPaused(!paused) })}
               >
                 {paused ? 'Resume' : 'Pause'}
               </Button>
-              <Button danger disabled={control.isPending} onClick={() => control.mutate({ jobId: activeJob, action: 'cancel' })}>
+              <Button danger disabled={control.isPending} onClick={() => control.mutate({ jobId: stream.id, action: 'cancel' })}>
                 Stop
               </Button>
             </>
@@ -84,8 +86,7 @@ export function ProjectStreamingScreen() {
                 { jobType: 'stream_dataset', params },
                 {
                   onSuccess: (run) => {
-                    setActiveJob(run.id);
-                    setPaused(false);
+                    start(run);
                     setPicked(datasetTopic(slug, String(params.dataset)));
                   },
                 },
@@ -136,7 +137,7 @@ export function ProjectStreamingScreen() {
               points={tail.windows.map((w) => ({ label: formatWindowTickLabel(w.at), value: w.messagesPerSecond }))}
               name="Messages per second"
               height={150}
-              format={(v) => `${v.toFixed(1)}/s`}
+              format={(v, step) => `${formatCount(v, step)}/s`}
             />
           ) : (
             <p className="m-0" style={{ color: 'var(--text-muted)' }}>

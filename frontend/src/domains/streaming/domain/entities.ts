@@ -6,11 +6,6 @@ export interface KafkaTopic {
   messageCount: number;
 }
 
-/** Unlike every other screen in this app, Streaming is inherently
- * WebSocket-lifecycle-dependent -- this is shown as a connection-status
- * indicator on the screen itself. */
-export type ConnectionStatus = 'connecting' | 'live' | 'disconnected';
-
 /** One frame of a project topic's live tail -- mirrors
  * control-plane/internal/streaming.TailFrame. A message's value is whatever
  * JSON the producer sent (a row object for stream_dataset). */

@@ -9,6 +9,9 @@ import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import { hasFeature, useCurrentProject } from '@/shared/project';
 import { listedJobs, stepJobs } from '../domain/rules';
+import { firstLog, nextLog } from '../domain/log';
+import type { PipelineRun } from '../domain/entities';
+import { usePipelineRuns } from '../application/usePipelines';
 import { useCancelAllRuns, useClearRuns, useJobRunsPage } from '../application/useJobRuns';
 import { useJobCatalog } from '../application/useJobCatalog';
 import { useTriggerJob } from '../application/useTriggerJob';
@@ -24,16 +27,16 @@ import { useIsDemo } from '@/shared/auth/useAuth';
  * status over WebSocket). A job with a params schema opens its generated
  * RunJobForm first; one without runs immediately on click.
  */
-/** Search results (see shared/search) can land here with a specific job's
- * form already open or a specific run already selected -- react-router
- * navigation state, read once on mount. */
+/** Links from Home, notifications and search land here with a job's form open
+ * or a run's log showing, also when this screen is already up. */
 interface PipelinesNavState {
   openJobType?: string;
   selectedRunId?: string;
 }
 
 export function PipelinesScreen() {
-  const navState = useLocation().state as PipelinesNavState | null;
+  const { state, key: visit } = useLocation();
+  const navState = state as PipelinesNavState | null;
   const { project, can } = useCurrentProject();
   const canWrite = can('write');
   const demo = useIsDemo();
@@ -59,7 +62,16 @@ export function PipelinesScreen() {
   // Counts requests to look at a log, so asking twice scrolls twice.
   const [jump, setJump] = useState(navState?.selectedRunId ? 1 : 0);
 
-  const selectRun = useCallback((id: string) => setSelectedRunId(id), []);
+  // Another link followed while already here.
+  useEffect(() => {
+    if (navState?.openJobType) setOpenJobType(navState.openJobType);
+    if (navState?.selectedRunId) {
+      setSelectedRunId(navState.selectedRunId);
+      setJump((n) => n + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visit]);
+
   const openRun = useCallback((id: string) => {
     setSelectedRunId(id);
     setJump((n) => n + 1);
@@ -71,22 +83,31 @@ export function PipelinesScreen() {
   }, [jump, settled]);
   const hasActiveRuns = runs?.some((run) => run.state === 'queued' || run.state === 'running') ?? false;
 
-  // selectedRunId is component state, so a page refresh loses it -- if a
-  // run is still queued/running when the run list loads, re-select it so
-  // the log panel (and its WebSocket) comes back instead of vanishing.
+  // Which log shows (domain/log.ts): the one someone opened stays; with none
+  // opened, whatever is running. A pipeline started here takes over as soon
+  // as its first step is queued.
+  const pipelineRuns = usePipelineRuns().data;
+  const seen = useRef<PipelineRun[]>([]);
+  const [started, setStarted] = useState<string | null>(null);
   useEffect(() => {
-    if (selectedRunId || !runs) return;
-    const inFlight = runs.find((run) => run.state === 'queued' || run.state === 'running');
-    if (inFlight) setSelectedRunId(inFlight.id);
-  }, [runs, selectedRunId]);
+    const now = pipelineRuns ?? [];
+    const step = started ? now.find((r) => r.id === started)?.jobs.at(-1)?.runId : undefined;
+    if (step) {
+      setSelectedRunId(step);
+      setStarted(null);
+    } else setSelectedRunId((shown) => (shown ? nextLog(shown, seen.current, now) : firstLog(now, runs ?? [])));
+    return () => {
+      seen.current = now;
+    };
+  }, [pipelineRuns, runs, started, selectedRunId]);
 
   return (
     <div className="flex flex-col gap-5">
-      <PipelinesPanel jobs={pipelineJobs} onSelectRun={selectRun} onOpenRun={openRun} />
+      <PipelinesPanel jobs={pipelineJobs} onStarted={setStarted} onOpenRun={openRun} />
 
       {selectedRunId && (
         <div ref={logRef} className="scroll-mt-4">
-          <JobRunLogPanel key={selectedRunId} jobId={selectedRunId} run={[...(historyQuery.data?.runs ?? []), ...(runs ?? [])].find((r) => r.id === selectedRunId)} />
+          <JobRunLogPanel key={selectedRunId} jobId={selectedRunId} listed={[...(historyQuery.data?.runs ?? []), ...(runs ?? [])].find((r) => r.id === selectedRunId)} />
         </div>
       )}
 
@@ -106,7 +127,7 @@ export function PipelinesScreen() {
           page={historyPage}
           hasMore={historyQuery.data.hasMore}
           onPageChange={setHistoryPage}
-          onClear={canWrite && !demo ? () => clearRuns.mutate(undefined, { onSuccess: () => setHistoryPage(0) }) : undefined}
+          onClear={canWrite && !demo ? () => clearRuns.mutate(undefined, { onSuccess: () => (setHistoryPage(0), setSelectedRunId(null)) }) : undefined}
           clearing={clearRuns.isPending}
         />
       )}

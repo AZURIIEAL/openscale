@@ -1,3 +1,5 @@
+import type { JobRun } from '@/domains/pipelines/domain/entities';
+
 /** Short clock-time label for a window tick's x-axis -- e.g. "3:41:08 PM".
  * Falls back to the raw string if it doesn't parse (shouldn't happen --
  * the control-plane always sends a real RFC3339 timestamp). */
@@ -10,6 +12,11 @@ export function formatWindowTickLabel(iso: string): string {
  * stream_dataset.topic_name and the control-plane's ProjectTopicPrefix. */
 export function datasetTopic(projectSlug: string, dataset: string): string {
   return `${projectSlug}.${dataset}`;
+}
+
+/** The stream still going, if any: the newest, since `runs` starts with it. */
+export function currentStream<T extends Pick<JobRun, 'jobType' | 'state'>>(runs: T[]): T | undefined {
+  return runs.find((r) => r.jobType === 'stream_dataset' && (r.state === 'queued' || r.state === 'running'));
 }
 
 /** Column names for the live feed table: the keys of the newest object
