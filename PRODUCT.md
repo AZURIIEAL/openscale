@@ -73,7 +73,7 @@ No other visual element has been confirmed as a commitment. The existing look is
 
 **Can be shown:**
 
-- The working product, and `docs/screenshot-home.png` (check that it is current before using it).
+- The working product, and the pictures in `docs/screens/` and `docs/diagrams/` (check that they are current before using them).
 - Four samples on public data: World CO2 emissions, Gapminder, Palmer penguins and one month of NYC Taxi trips.
 - A demo mode with two fictional organizations and one person per role.
 

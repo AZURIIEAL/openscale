@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>A query can open its own project&#x27;s files and nothing else</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}2.778%{opacity:1}7.778%{opacity:1}10.556%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 9s linear infinite}
+@keyframes a1{0.000%{opacity:0}13.333%{opacity:0}16.111%{opacity:1}21.111%{opacity:1}23.889%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 9s linear infinite}
+@keyframes a2{0.000%{opacity:0}27.778%{opacity:0}30.556%{opacity:1}37.778%{opacity:1}40.556%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 9s linear infinite}
+@keyframes a3{0.000%{opacity:0}51.111%{opacity:0}53.889%{opacity:1}55.556%{opacity:1}58.333%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 9s linear infinite}
+@keyframes a4{0.000%{opacity:0}66.667%{opacity:0}69.444%{opacity:1}71.111%{opacity:1}73.889%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 9s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:37.4px}6.667%{stroke-dashoffset:37.4px}14.444%{stroke-dashoffset:-63.0px}100.000%{stroke-dashoffset:-63.0px}}.a5{animation:a5 9s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:37.4px}20.000%{stroke-dashoffset:37.4px}28.889%{stroke-dashoffset:-63.0px}100.000%{stroke-dashoffset:-63.0px}}.a6{animation:a6 9s linear infinite}
+@keyframes a7{0.000%{opacity:0}44.444%{opacity:0}47.222%{opacity:1}92.222%{opacity:1}95.000%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 9s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:50.0px}36.667%{stroke-dashoffset:50.0px}45.556%{stroke-dashoffset:-222.4px}100.000%{stroke-dashoffset:-222.4px}}.a8{animation:a8 9s linear infinite}
+@keyframes a9{0.000%{opacity:0}61.111%{opacity:0}63.889%{opacity:1}92.222%{opacity:1}95.000%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 9s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:50.0px}53.333%{stroke-dashoffset:50.0px}62.222%{stroke-dashoffset:-97.0px}100.000%{stroke-dashoffset:-97.0px}}.a10{animation:a10 9s linear infinite}
+@keyframes a11{0.000%{opacity:0}76.667%{opacity:0}79.444%{opacity:1}92.222%{opacity:1}95.000%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 9s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:50.0px}68.889%{stroke-dashoffset:50.0px}77.778%{stroke-dashoffset:-222.4px}100.000%{stroke-dashoffset:-222.4px}}.a12{animation:a12 9s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="400" rx="16" fill="#1b2534"/>
+<path d="M186 200L243 200" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(243 200) rotate(0)"/>
+<path class="a5" d="M186 200L243 200" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 314.0" stroke-dashoffset="37.4"/>
+<path d="M414 200L471 200" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(471 200) rotate(0)"/>
+<path class="a6" d="M414 200L471 200" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="31.4 314.0" stroke-dashoffset="37.4"/>
+<path d="M646 200L676 200Q690 200 690 186L690 78Q690 64 704 64L737 64" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(737 64) rotate(0)"/>
+<path class="a8" d="M646 200L676 200Q690 200 690 186L690 78Q690 64 704 64L737 64" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 632.7" stroke-dashoffset="50.0"/>
+<path d="M646 200L737 200" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(737 200) rotate(0)"/>
+<path class="a10" d="M646 200L737 200" fill="none" stroke="#ff9a89" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 382.0" stroke-dashoffset="50.0"/>
+<path d="M646 200L676 200Q690 200 690 214L690 322Q690 336 704 336L737 336" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(737 336) rotate(0)"/>
+<path class="a12" d="M646 200L676 200Q690 200 690 214L690 322Q690 336 704 336L737 336" fill="none" stroke="#ff9a89" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 632.7" stroke-dashoffset="50.0"/>
+<rect x="30" y="158" width="156" height="84" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="30" y="158" width="156" height="84" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="187" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Someone&#x27;s SQL</text>
+<text x="108" y="206" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">even a viewer&#x27;s,</text>
+<text x="108" y="224" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">even an AI&#x27;s</text>
+<rect x="246" y="158" width="168" height="84" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="246" y="158" width="168" height="84" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="330" y="187" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="330" y="206" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">are they in this</text>
+<text x="330" y="224" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">project?</text>
+<rect x="474" y="158" width="172" height="84" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="474" y="158" width="172" height="84" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="474" y="158" width="172" height="84" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="474" y="158" width="172" height="84" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="560" y="187" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">query-engine</text>
+<text x="560" y="206" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">locked before the</text>
+<text x="560" y="224" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">SQL runs</text>
+<rect x="740" y="31" width="192" height="66" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="740" y="31" width="192" height="66" rx="10" class="a7" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="836" y="60" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">This project&#x27;s files</text>
+<text x="836" y="79" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle"></text>
+<text x="836" y="79" font-size="13" fill="#7cc5a4" font-weight="600" text-anchor="middle">opened</text>
+<rect x="740" y="167" width="192" height="66" rx="10" fill="#2a3950" stroke="#ff9a89" stroke-width="1.5"/>
+<rect x="740" y="167" width="192" height="66" rx="10" class="a9" opacity="0" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/>
+<text x="836" y="196" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Another project&#x27;s files</text>
+<text x="836" y="215" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle"></text>
+<text x="836" y="215" font-size="13" fill="#ff9a89" font-weight="600" text-anchor="middle">refused</text>
+<rect x="740" y="303" width="192" height="66" rx="10" fill="#2a3950" stroke="#ff9a89" stroke-width="1.5"/>
+<rect x="740" y="303" width="192" height="66" rx="10" class="a11" opacity="0" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/>
+<text x="836" y="332" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">The network, the disk</text>
+<text x="836" y="351" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle"></text>
+<text x="836" y="351" font-size="13" fill="#ff9a89" font-weight="600" text-anchor="middle">refused</text>
+</svg>

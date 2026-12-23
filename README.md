@@ -1,24 +1,46 @@
 # OpenScale
 
-![OpenScale Home screen](docs/screenshot-home.png)
+A data platform that runs on your own machine: pipelines, SQL, notebooks,
+dashboards, machine learning and streaming in one place, started with one
+`docker compose up`. It does the job people reach for Databricks for, and your
+data never leaves your install.
 
-A self-hosted data-platform console, the thing you'd reach for instead of
-Databricks. One UI covers pipelines, a SQL editor, a data catalog,
-streaming, dashboards, an ML workbench, notebooks, and the infrastructure
-underneath them. All of it runs from one `docker compose up`.
+**[Open the live demo](https://azuriieal.github.io/openscale/)** · [Run it yourself](#quickstart) · [How it works](#architecture)
 
-Bring your own data: upload a file or point at a URL, write quality rules
-as SQL, chain jobs into pipelines, query everything with SQL, chart saved
-queries on a dashboard, stream a dataset through Kafka and train a model.
-Everything is per project, and a project can be exported to a file and
-imported elsewhere. [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json)
-is a complete example: an NYC Yellow Taxi lakehouse built only from the
-generic jobs.
+![A real pipeline run: six months of New York taxi trips are cleaned side by side, then summarised into six tables, and the trips-by-hour chart fills in as its table finishes.](docs/diagrams/hero.svg)
+
+That is a real run, replayed: 24 million raw taxi trips, cleaned and summarised
+on one PC. The diagram is drawn from the run's own times and row counts.
+
+## What it looks like
+
+| | |
+|---|---|
+| ![Home: a one-line verdict on the last 24 hours and a card for each job](docs/screens/home.png) | ![SQL Editor: a query above its results, with saved queries beside them](docs/screens/sql.png) |
+| **Home** says whether your work succeeded, and why not | **SQL Editor** queries every dataset with DuckDB |
+| ![Pipelines: a graph of steps, each with its status](docs/screens/pipelines.png) | ![Dashboards: charts of daily fares, busiest zones and payment types](docs/screens/dashboards.png) |
+| **Pipelines** run jobs as a graph, by hand or on a schedule | **Dashboards** chart your saved queries |
+| ![A notebook that lists the largest datasets, then queries the busiest hours](docs/screens/notebooks.png) | ![ML Workbench: training runs compared by score](docs/screens/ml.png) |
+| **Notebooks** load any dataset with one line of Python | **ML Workbench** compares the models you train |
+
+Bring your own data: upload a file or point at a URL, write quality rules as
+SQL, chain jobs into pipelines, chart the results and train a model. There are
+people, roles and separate projects, and a project can be exported to a file and
+imported elsewhere.
+
+### The live demo
+
+[The demo](https://azuriieal.github.io/openscale/) is the real frontend playing
+back a recording of a real install, all on public data. Look around, press
+**Run** on a pipeline and watch the recorded run play again, or sign out and come
+back as a viewer to see what a role changes. It has no server behind it, so it
+can't run new SQL or keep changes. How it's made: [`frontend/src/demo`](frontend/README.md#the-live-demo).
 
 ---
 
 ## Contents
 
+- [What it looks like](#what-it-looks-like)
 - [Quickstart](#quickstart)
 - [First run: load some data](#first-run-load-some-data)
 - [Services, ports and logins](#services-ports-and-logins)
@@ -160,15 +182,7 @@ embedded real service, not mock data. The caveats are the real limits.
 
 ## Architecture
 
-```
-┌──────────────┐  HTTP + WebSocket  ┌────────────────────┐  Docker Engine API  ┌──────────────────┐
-│   frontend   │ ─────────────────▶ │   control-plane    │ ──────────────────▶ │  Docker daemon   │
-│ React · Vite │ ◀───────────────── │   Go · chi · :8080 │                     │ (sibling         │
-│    :5173     │                    │                    │                     │  containers)     │
-└──────────────┘                    └─────────┬──────────┘                     └──────────────────┘
-                                              │ Postgres · Redis · Kafka · MinIO
-                                              ▼
-```
+![The browser talks to the control-plane, which hands work to the query engine and the worker. They read and write the data lake. Postgres, Kafka, Jupyter, MLflow, Prometheus and Grafana run beside them, all inside your machine. An AI provider is outside, and used only if you add a key.](docs/diagrams/architecture.svg)
 
 **The browser only talks to the control-plane.** The frontend never
 reaches Postgres, Redis, Kafka, MinIO or Docker directly. Every data source
@@ -178,22 +192,15 @@ control-plane, each backend has its own package (`internal/db`,
 and no other package imports that backend's SDK.
 
 **Long-running work goes through a queue.** The control-plane never runs
-a job itself. It records the run and enqueues it:
+a job itself. It records the run in Postgres and queues it in Redis; a worker
+takes it, reads and writes Parquet in the lake, and sends each log line back as
+it happens:
 
-```
-POST /api/projects/{p}/jobs/{type}/run
-  └─▶ control-plane: INSERT job_runs (queued, project_id) ─▶ XADD openscale:jobs:requests
-                                                        │
-                          worker (Python/DuckDB) ◀──────┘ XREADGROUP
-                            ├─ writes dataset Parquet ───────────▶ MinIO projects/{id}/datasets/{id}/
-                            ├─ stream_dataset sends rows ────────▶ Kafka {project}.{dataset}
-                            ├─ final status + full log ──────────▶ Postgres job_runs (system of record)
-                            └─ live status/log events ───────────▶ Redis pub/sub openscale:jobs:events
-                                                                        │
-            browser ◀── WebSocket /api/projects/{p}/ws/jobs/{id} ◀── hub ◀┘
+![Run goes from the browser to the control-plane, to the Redis queue, to the worker. The worker reads Parquet from the lake, sends log lines back through Redis and the control-plane to the browser, writes a new dataset, and reports success.](docs/diagrams/job.svg)
 
-Kafka {project}.{dataset} ─▶ control-plane tail ─▶ WebSocket /api/projects/{p}/streaming/ws
-```
+A run's final status and full log are kept in Postgres. Streams work the same
+way in the other direction: `stream_dataset` sends rows to the Kafka topic
+`{project}.{dataset}`, and the control-plane relays that topic to the browser.
 
 The details live in the component READMEs:
 [control-plane](control-plane/README.md) · [worker](worker/README.md) ·
@@ -245,7 +252,7 @@ observability/   Prometheus scrape config + Grafana datasource/dashboards
 scripts/         Helper scripts (build-images.sh)
 ideas/           Vision, roadmap, and tech-stack decision records
 etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
-docs/            README assets
+docs/            README pictures; `python docs/make_diagrams.py` redraws the animated diagrams
 gateway/         Caddy config + image for deployments: the built console, every UI under one origin, forward auth for the tools
 docker-compose.yml          The whole stack as one "openscale" compose project
 docker-compose.deploy.yml   Layered on top to deploy: adds the gateway, keeps every other port on 127.0.0.1
@@ -480,6 +487,8 @@ token cuts the assistant off.
 
 ### The in-app assistant
 
+![You ask, and the assistant reads your data with tools that see only what your role can see. What it wants to change becomes a suggestion, which a person applies or dismisses. The AI provider sees the question and the data read for it.](docs/diagrams/assistant.svg)
+
 Each project also has an **Assistant** screen: a chat that answers with the
 project's data. It uses the same tools as above, as the signed-in person with
 their role, so a viewer's assistant can read and propose but never apply. A
@@ -514,6 +523,8 @@ If Claude declines a request, the API retries it on another Claude model
 (server-side fallbacks). The conversation is kept in the browser tab only.
 
 ## Security
+
+![A query passes the control-plane's membership check, then runs in a query engine that is locked first. It can open this project's files. Another project's files, the network and the disk are refused.](docs/diagrams/sandbox.svg)
 
 **Accounts.** Everyone signs in with their own account. An install holds
 organizations; each person is a member of one or more with a role that

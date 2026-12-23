@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>The assistant reads as you, and only proposes changes</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}2.273%{opacity:1}7.273%{opacity:1}9.545%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 11s linear infinite}
+@keyframes a1{0.000%{opacity:0}10.909%{opacity:0}13.182%{opacity:1}18.182%{opacity:1}20.455%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 11s linear infinite}
+@keyframes a2{0.000%{opacity:0}36.364%{opacity:0}38.636%{opacity:1}45.455%{opacity:1}47.727%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 11s linear infinite}
+@keyframes a3{0.000%{stroke-dashoffset:50.0px}5.455%{stroke-dashoffset:50.0px}12.727%{stroke-dashoffset:-91.0px}100.000%{stroke-dashoffset:-91.0px}}.a3{animation:a3 11s linear infinite}
+@keyframes a4{0.000%{opacity:0}21.818%{opacity:0}24.091%{opacity:1}30.000%{opacity:1}32.273%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 11s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:50.0px}17.273%{stroke-dashoffset:50.0px}23.636%{stroke-dashoffset:-95.0px}100.000%{stroke-dashoffset:-95.0px}}.a5{animation:a5 11s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:50.0px}29.091%{stroke-dashoffset:50.0px}37.273%{stroke-dashoffset:-95.0px}100.000%{stroke-dashoffset:-95.0px}}.a6{animation:a6 11s linear infinite}
+@keyframes a7{0.000%{opacity:0}25.455%{opacity:0}27.727%{opacity:1}30.909%{opacity:1}33.182%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 11s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:45.1px}24.545%{stroke-dashoffset:45.1px}28.182%{stroke-dashoffset:-77.0px}100.000%{stroke-dashoffset:-77.0px}}.a8{animation:a8 11s linear infinite}
+@keyframes a9{0.000%{opacity:0}49.091%{opacity:0}51.364%{opacity:1}61.818%{opacity:1}64.091%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 11s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:50.0px}43.636%{stroke-dashoffset:50.0px}50.909%{stroke-dashoffset:-119.0px}100.000%{stroke-dashoffset:-119.0px}}.a10{animation:a10 11s linear infinite}
+@keyframes a11{0.000%{opacity:0}65.455%{opacity:0}67.727%{opacity:1}74.545%{opacity:1}76.818%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 11s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:50.0px}60.000%{stroke-dashoffset:50.0px}67.273%{stroke-dashoffset:-95.0px}100.000%{stroke-dashoffset:-95.0px}}.a12{animation:a12 11s linear infinite}
+@keyframes a13{0.000%{opacity:0}79.091%{opacity:0}81.364%{opacity:1}92.727%{opacity:1}95.000%{opacity:0}100.000%{opacity:0}}.a13{animation:a13 11s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:45.1px}72.727%{stroke-dashoffset:45.1px}80.909%{stroke-dashoffset:-77.0px}100.000%{stroke-dashoffset:-77.0px}}.a14{animation:a14 11s linear infinite}
+@keyframes a15{0.000%{opacity:0}15.455%{opacity:0}17.727%{opacity:1}20.000%{opacity:1}22.273%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 11s linear infinite}
+@keyframes a16{0.000%{opacity:0}38.182%{opacity:0}40.455%{opacity:1}42.727%{opacity:1}45.000%{opacity:0}100.000%{opacity:0}}.a16{animation:a16 11s linear infinite}
+@keyframes a17{0.000%{stroke-dashoffset:50.0px}12.727%{stroke-dashoffset:50.0px}19.091%{stroke-dashoffset:-320.4px}100.000%{stroke-dashoffset:-320.4px}}.a17{animation:a17 11s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="420" rx="16" fill="#1b2534"/>
+<path d="M186 120L271 120" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(271 120) rotate(0)"/>
+<path class="a3" d="M186 120L271 120" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 370.0" stroke-dashoffset="50.0"/>
+<path d="M446 106L535 106" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(535 106) rotate(0)"/>
+<path class="a5" d="M446 106L535 106" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 378.0" stroke-dashoffset="50.0"/>
+<path d="M538 134L449 134" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(449 134) rotate(180)"/>
+<path class="a6" d="M538 134L449 134" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 378.0" stroke-dashoffset="50.0"/>
+<path d="M722 120L793 120" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(793 120) rotate(0)"/>
+<path class="a8" d="M722 120L793 120" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="39.1 342.0" stroke-dashoffset="45.1"/>
+<path d="M360 162L360 275" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(360 275) rotate(90)"/>
+<path class="a10" d="M360 162L360 275" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 426.0" stroke-dashoffset="50.0"/>
+<path d="M446 320L535 320" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(535 320) rotate(0)"/>
+<path class="a12" d="M446 320L535 320" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 378.0" stroke-dashoffset="50.0"/>
+<path d="M722 320L793 320" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(793 320) rotate(0)"/>
+<path class="a14" d="M722 320L793 320" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="39.1 342.0" stroke-dashoffset="45.1"/>
+<path d="M320 162L320 208Q320 222 306 222L122 222Q108 222 108 236L108 275" fill="none" stroke="#5b7192" stroke-width="1.75" stroke-dasharray="5 5"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(108 275) rotate(90)"/>
+<path class="a17" d="M320 162L320 208Q320 222 306 222L122 222Q108 222 108 236L108 275" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 828.7" stroke-dashoffset="50.0"/>
+<rect x="30" y="78" width="156" height="84" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="30" y="78" width="156" height="84" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="107" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">You ask</text>
+<text x="108" y="126" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">“chart the average</text>
+<text x="108" y="144" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">fare per month”</text>
+<rect x="274" y="78" width="172" height="84" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="274" y="78" width="172" height="84" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="274" y="78" width="172" height="84" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="360" y="107" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Assistant</text>
+<text x="360" y="126" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">works inside your</text>
+<text x="360" y="144" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">control-plane</text>
+<rect x="538" y="78" width="184" height="84" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="538" y="78" width="184" height="84" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="630" y="107" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Read-only tools</text>
+<text x="630" y="126" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">see what your own</text>
+<text x="630" y="144" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">role can see</text>
+<rect x="796" y="84" width="132" height="72" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="796" y="84" width="132" height="72" rx="10" class="a7" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="862" y="116" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Your data</text>
+<text x="862" y="135" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">in the lake</text>
+<rect x="274" y="278" width="172" height="84" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="274" y="278" width="172" height="84" rx="10" class="a9" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="360" y="307" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Suggestion</text>
+<text x="360" y="326" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">a card, nothing</text>
+<text x="360" y="344" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">changed yet</text>
+<rect x="538" y="278" width="184" height="84" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="538" y="278" width="184" height="84" rx="10" class="a11" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="630" y="316" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">A person clicks Apply</text>
+<text x="630" y="335" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">or Dismiss</text>
+<rect x="796" y="284" width="132" height="72" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="796" y="284" width="132" height="72" rx="10" class="a13" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="862" y="316" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">It happens</text>
+<text x="862" y="335" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">as that person</text>
+<rect x="30" y="278" width="156" height="84" rx="10" fill="#2a3950" stroke="#afbccf" stroke-width="1.5"/>
+<rect x="30" y="278" width="156" height="84" rx="10" class="a15" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="30" y="278" width="156" height="84" rx="10" class="a16" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="307" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Claude or Groq</text>
+<text x="108" y="326" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">sees the question and</text>
+<text x="108" y="344" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">what was read for it</text>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>How OpenScale fits together</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}2.500%{opacity:1}7.000%{opacity:1}9.500%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 10s linear infinite}
+@keyframes a1{0.000%{opacity:0}42.000%{opacity:0}44.500%{opacity:1}50.000%{opacity:1}52.500%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 10s linear infinite}
+@keyframes a2{0.000%{opacity:0}10.000%{opacity:0}12.500%{opacity:1}20.000%{opacity:1}22.500%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 10s linear infinite}
+@keyframes a3{0.000%{opacity:0}36.000%{opacity:0}38.500%{opacity:1}42.000%{opacity:1}44.500%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 10s linear infinite}
+@keyframes a4{0.000%{opacity:0}56.000%{opacity:0}58.500%{opacity:1}62.000%{opacity:1}64.500%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 10s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:50.0px}4.000%{stroke-dashoffset:50.0px}11.000%{stroke-dashoffset:-89.0px}100.000%{stroke-dashoffset:-89.0px}}.a5{animation:a5 10s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:50.0px}38.000%{stroke-dashoffset:50.0px}45.000%{stroke-dashoffset:-89.0px}100.000%{stroke-dashoffset:-89.0px}}.a6{animation:a6 10s linear infinite}
+@keyframes a7{0.000%{opacity:0}22.000%{opacity:0}24.500%{opacity:1}31.000%{opacity:1}33.500%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 10s linear infinite}
+@keyframes a8{0.000%{opacity:0}69.000%{opacity:0}71.500%{opacity:1}86.000%{opacity:1}88.500%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 10s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:50.0px}17.000%{stroke-dashoffset:50.0px}24.000%{stroke-dashoffset:-180.4px}100.000%{stroke-dashoffset:-180.4px}}.a9{animation:a9 10s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:50.0px}61.000%{stroke-dashoffset:50.0px}70.000%{stroke-dashoffset:-93.0px}100.000%{stroke-dashoffset:-93.0px}}.a10{animation:a10 10s linear infinite}
+@keyframes a11{0.000%{opacity:0}27.000%{opacity:0}29.500%{opacity:1}33.000%{opacity:1}35.500%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 10s linear infinite}
+@keyframes a12{0.000%{opacity:0}76.000%{opacity:0}78.500%{opacity:1}88.000%{opacity:1}90.500%{opacity:0}100.000%{opacity:0}}.a12{animation:a12 10s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:50.0px}24.000%{stroke-dashoffset:50.0px}29.000%{stroke-dashoffset:-92.6px}100.000%{stroke-dashoffset:-92.6px}}.a13{animation:a13 10s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:50.0px}72.000%{stroke-dashoffset:50.0px}78.000%{stroke-dashoffset:-90.6px}100.000%{stroke-dashoffset:-90.6px}}.a14{animation:a14 10s linear infinite}
+@keyframes a15{0.000%{opacity:0}59.000%{opacity:0}61.500%{opacity:1}66.000%{opacity:1}68.500%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 10s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:47.2px}57.000%{stroke-dashoffset:47.2px}62.000%{stroke-dashoffset:-81.0px}100.000%{stroke-dashoffset:-81.0px}}.a16{animation:a16 10s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="560" rx="16" fill="#1b2534"/>
+<rect x="196" y="24" width="740" height="512" rx="16" fill="#223044" fill-opacity=".45" stroke="#ffc27a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M164 220L247 220" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(247 220) rotate(0)"/>
+<path class="a5" d="M164 220L247 220" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 366.0" stroke-dashoffset="50.0"/>
+<path d="M250 246L167 246" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(167 246) rotate(180)"/>
+<path class="a6" d="M250 246L167 246" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 366.0" stroke-dashoffset="50.0"/>
+<path d="M430 214L460 214Q474 214 474 200L474 130Q474 116 488 116L517 116" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(517 116) rotate(0)"/>
+<path class="a9" d="M430 214L460 214Q474 214 474 200L474 130Q474 116 488 116L517 116" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 548.7" stroke-dashoffset="50.0"/>
+<path d="M430 232L517 232" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(517 232) rotate(0)"/>
+<path class="a10" d="M430 232L517 232" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 374.0" stroke-dashoffset="50.0"/>
+<path d="M430 250L460 250Q474 250 474 264L474 334Q474 348 488 348L517 348" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(517 348) rotate(0)"/>
+<path d="M700 116L714 116Q728 116 728 130L728 144.5Q728 158 741.5 158L755 158" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(755 158) rotate(0)"/>
+<path class="a13" d="M700 116L714 116Q728 116 728 130L728 144.5Q728 158 741.5 158L755 158" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 373.1" stroke-dashoffset="50.0"/>
+<path d="M700 232L714 232Q728 232 728 218L728 205.5Q728 192 741.5 192L755 192" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(755 192) rotate(0)"/>
+<path class="a14" d="M700 232L714 232Q728 232 728 218L728 205.5Q728 192 741.5 192L755 192" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 369.1" stroke-dashoffset="50.0"/>
+<path d="M700 246L728 246Q742 246 742 260L742 341.5Q742 348 748.5 348L755 348" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(755 348) rotate(0)"/>
+<path d="M340 278L340 353" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(340 353) rotate(90)"/>
+<path class="a16" d="M340 278L340 353" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="41.2 350.0" stroke-dashoffset="47.2"/>
+<path d="M250 264L236 264Q222 264 222 278L222 426Q222 440 208 440L167 440" fill="none" stroke="#5b7192" stroke-width="1.75" stroke-dasharray="5 5"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(167 440) rotate(180)"/>
+<text x="214" y="51" font-size="13" fill="#afbccf" font-weight="600" text-anchor="start">Your machine</text>
+<rect x="28" y="194" width="136" height="76" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="28" y="194" width="136" height="76" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="28" y="194" width="136" height="76" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="96" y="228" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Browser</text>
+<text x="96" y="247" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">the console</text>
+<rect x="250" y="186" width="180" height="92" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="250" y="186" width="180" height="92" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="250" y="186" width="180" height="92" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="250" y="186" width="180" height="92" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="340" y="219" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="340" y="238" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Go API: sign-in, roles,</text>
+<text x="340" y="256" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">every request</text>
+<rect x="520" y="80" width="180" height="72" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="520" y="80" width="180" height="72" rx="10" class="a7" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="610" y="112" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">query-engine</text>
+<text x="610" y="131" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">DuckDB in a sandbox</text>
+<rect x="520" y="196" width="180" height="72" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="520" y="196" width="180" height="72" rx="10" class="a8" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="610" y="228" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">worker</text>
+<text x="610" y="247" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">runs jobs, trains models</text>
+<rect x="520" y="312" width="180" height="72" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="610" y="344" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Jupyter and MLflow</text>
+<text x="610" y="363" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">notebooks, model runs</text>
+<text x="504" y="224" font-size="12" fill="#afbccf" font-weight="400" text-anchor="end">Redis</text>
+<rect x="758" y="128" width="156" height="92" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="758" y="128" width="156" height="92" rx="10" class="a11" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<rect x="758" y="128" width="156" height="92" rx="10" class="a12" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="836" y="161" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Data lake</text>
+<text x="836" y="180" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Parquet files in MinIO,</text>
+<text x="836" y="198" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">one folder a project</text>
+<rect x="758" y="312" width="156" height="72" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<text x="836" y="344" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Kafka</text>
+<text x="836" y="363" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">live streams</text>
+<rect x="250" y="356" width="180" height="72" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="250" y="356" width="180" height="72" rx="10" class="a15" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="340" y="388" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Postgres</text>
+<text x="340" y="407" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">projects, runs, people</text>
+<rect x="520" y="450" width="180" height="60" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="610" y="476" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Prometheus, Grafana</text>
+<text x="610" y="495" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">watch all of it</text>
+<rect x="28" y="394" width="136" height="92" rx="10" fill="#2a3950" stroke="#afbccf" stroke-width="1.5"/>
+<text x="96" y="427" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">AI provider</text>
+<text x="96" y="446" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">only if you add</text>
+<text x="96" y="464" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">a key</text>
+</svg>
