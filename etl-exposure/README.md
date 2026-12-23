@@ -6,7 +6,8 @@
 > import anything from here. To run OpenScale, follow the
 > [root README](../README.md), and don't run this folder's
 > `docker-compose.yml` at the same time, since both use the same
-> container names. This README is kept as written, for history.
+> container names. Apart from the diagram, this README is kept as written,
+> for history.
 
 A miniature urban-mobility data platform built on the [NYC TLC Yellow Taxi Trip Record dataset](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). OpenScale isn't a taxi analytics dashboard — it's a working, end-to-end demonstration of the systems a real data platform team builds: a Medallion lakehouse, streaming replay, a feature store, an ML model with experiment tracking, an API serving both, and metrics/dashboards watching all of it.
 
@@ -14,29 +15,7 @@ See [`docs/plan.md`](docs/plan.md) for the full motivation and vision. **For exa
 
 ## Architecture
 
-```
-data/raw/ (downloaded from TLC, 2023-02 → 2026-05, 40 months)
-        │
-        ▼
-  ingestion/  ──schema-validate──▶  Bronze (MinIO)
-        │
-        ▼
-  spark/silver/  ──10 quality rules (pandas)──▶  Silver (MinIO) + quality reports (docs/)
-        │                     │
-        ▼                     ▼
-  spark/gold/ (Spark)   streaming/replay-service ──▶ Kafka ──▶ streaming/spark-streaming
-  4 aggregates                 │                                (Spark Structured Streaming,
-        │                      │                                 windowed hourly aggregates)
-        ▼                      │
-  feature-store/feature-jobs ──┴──▶ Postgres (offline) + Redis (online)
-  (Spark aggregate → pandas)
-        │
-        ▼
-  ml/training (Spark load/sample → pandas/sklearn, MLflow) ──▶ ml/inference ──▶ api/fastapi ──▶ Prometheus ──▶ Grafana
-                                                                     │
-                                                        (also serves Gold analytics
-                                                         straight from MinIO)
-```
+![Taxi files pass through Bronze, Silver and Gold. Silver also feeds a Kafka replay and a feature store, which feeds a fare model. An API serves features, fares and Gold figures, watched by Prometheus and Grafana.](../docs/diagrams/etl.svg)
 
 Everything runs as plain Python (or PySpark) scripts against Dockerized infrastructure (MinIO, Kafka, Postgres, Redis, Prometheus, Grafana) — there's no orchestrator (Airflow etc.) yet; each stage is invoked manually or chained by hand.
 

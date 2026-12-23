@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>How a pipeline decides what runs next</title>
+<style>
+@keyframes a0{0.000%{stroke-dashoffset:30.8px}7.692%{stroke-dashoffset:30.8px}10.513%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a0{animation:a0 19.5s linear infinite}
+@keyframes a1{0.000%{stroke-dashoffset:30.8px}55.385%{stroke-dashoffset:30.8px}58.205%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a1{animation:a1 19.5s linear infinite}
+@keyframes a2{0.000%{stroke-dashoffset:50.0px}15.897%{stroke-dashoffset:50.0px}18.718%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a2{animation:a2 19.5s linear infinite}
+@keyframes a3{0.000%{stroke-dashoffset:50.0px}62.564%{stroke-dashoffset:50.0px}65.385%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a3{animation:a3 19.5s linear infinite}
+@keyframes a4{0.000%{stroke-dashoffset:50.0px}15.897%{stroke-dashoffset:50.0px}18.718%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a4{animation:a4 19.5s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:50.0px}62.564%{stroke-dashoffset:50.0px}65.385%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a5{animation:a5 19.5s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:50.0px}23.077%{stroke-dashoffset:50.0px}25.897%{stroke-dashoffset:-88.1px}100.000%{stroke-dashoffset:-88.1px}}.a6{animation:a6 19.5s linear infinite}
+@keyframes a7{0.000%{stroke-dashoffset:50.0px}23.077%{stroke-dashoffset:50.0px}29.487%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a7{animation:a7 19.5s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:50.0px}26.667%{stroke-dashoffset:50.0px}29.487%{stroke-dashoffset:-114.1px}100.000%{stroke-dashoffset:-114.1px}}.a8{animation:a8 19.5s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:30.8px}32.308%{stroke-dashoffset:30.8px}36.154%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a9{animation:a9 19.5s linear infinite}
+@keyframes a10{0.000%{opacity:0}2.051%{opacity:0}3.333%{opacity:1}8.205%{opacity:1}9.487%{opacity:0}100.000%{opacity:0}}.a10{animation:a10 19.5s linear infinite}
+@keyframes a11{0.000%{opacity:0}8.205%{opacity:0}9.487%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 19.5s linear infinite}
+@keyframes a12{0.000%{opacity:0}50.769%{opacity:0}52.051%{opacity:1}55.897%{opacity:1}57.179%{opacity:0}100.000%{opacity:0}}.a12{animation:a12 19.5s linear infinite}
+@keyframes a13{0.000%{opacity:0}55.897%{opacity:0}57.179%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a13{animation:a13 19.5s linear infinite}
+@keyframes a14{0.000%{opacity:0}9.744%{opacity:0}11.026%{opacity:1}16.410%{opacity:1}17.692%{opacity:0}100.000%{opacity:0}}.a14{animation:a14 19.5s linear infinite}
+@keyframes a15{0.000%{opacity:0}16.410%{opacity:0}17.692%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 19.5s linear infinite}
+@keyframes a16{0.000%{opacity:0}57.436%{opacity:0}58.718%{opacity:1}63.077%{opacity:1}64.359%{opacity:0}100.000%{opacity:0}}.a16{animation:a16 19.5s linear infinite}
+@keyframes a17{0.000%{opacity:0}63.077%{opacity:0}64.359%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a17{animation:a17 19.5s linear infinite}
+@keyframes a18{0.000%{opacity:0}17.949%{opacity:0}19.231%{opacity:1}23.590%{opacity:1}24.872%{opacity:0}100.000%{opacity:0}}.a18{animation:a18 19.5s linear infinite}
+@keyframes a19{0.000%{opacity:0}23.590%{opacity:0}24.872%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a19{animation:a19 19.5s linear infinite}
+@keyframes a20{0.000%{opacity:0}64.615%{opacity:0}65.897%{opacity:1}75.385%{opacity:1}76.667%{opacity:0}100.000%{opacity:0}}.a20{animation:a20 19.5s linear infinite}
+@keyframes a21{0.000%{opacity:0}75.385%{opacity:0}76.667%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a21{animation:a21 19.5s linear infinite}
+@keyframes a22{0.000%{opacity:0}17.949%{opacity:0}19.231%{opacity:1}27.179%{opacity:1}28.462%{opacity:0}100.000%{opacity:0}}.a22{animation:a22 19.5s linear infinite}
+@keyframes a23{0.000%{opacity:0}27.179%{opacity:0}28.462%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a23{animation:a23 19.5s linear infinite}
+@keyframes a24{0.000%{opacity:0}64.615%{opacity:0}65.897%{opacity:1}70.256%{opacity:1}71.538%{opacity:0}100.000%{opacity:0}}.a24{animation:a24 19.5s linear infinite}
+@keyframes a25{0.000%{opacity:0}70.256%{opacity:0}71.538%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a25{animation:a25 19.5s linear infinite}
+@keyframes a26{0.000%{opacity:0}25.128%{opacity:0}26.410%{opacity:1}34.872%{opacity:1}36.154%{opacity:0}100.000%{opacity:0}}.a26{animation:a26 19.5s linear infinite}
+@keyframes a27{0.000%{opacity:0}34.872%{opacity:0}36.154%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a27{animation:a27 19.5s linear infinite}
+@keyframes a28{0.000%{opacity:0}76.410%{opacity:0}77.692%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a28{animation:a28 19.5s linear infinite}
+@keyframes a29{0.000%{opacity:0}28.718%{opacity:0}30.000%{opacity:1}32.821%{opacity:1}34.103%{opacity:0}100.000%{opacity:0}}.a29{animation:a29 19.5s linear infinite}
+@keyframes a30{0.000%{opacity:0}32.821%{opacity:0}34.103%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a30{animation:a30 19.5s linear infinite}
+@keyframes a31{0.000%{opacity:0}76.410%{opacity:0}77.692%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a31{animation:a31 19.5s linear infinite}
+@keyframes a32{0.000%{opacity:0}35.385%{opacity:0}36.667%{opacity:1}40.513%{opacity:1}41.795%{opacity:0}100.000%{opacity:0}}.a32{animation:a32 19.5s linear infinite}
+@keyframes a33{0.000%{opacity:0}40.513%{opacity:0}41.795%{opacity:1}46.154%{opacity:1}47.436%{opacity:0}100.000%{opacity:0}}.a33{animation:a33 19.5s linear infinite}
+@keyframes a34{0.000%{opacity:0}76.410%{opacity:0}77.692%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a34{animation:a34 19.5s linear infinite}
+@keyframes a35{0.000%{opacity:0}0.513%{opacity:0}1.795%{opacity:1}16.410%{opacity:1}17.692%{opacity:0}100.000%{opacity:0}}.a35{animation:a35 19.5s linear infinite}
+@keyframes a36{0.000%{opacity:0}17.949%{opacity:0}19.231%{opacity:1}45.641%{opacity:1}46.923%{opacity:0}100.000%{opacity:0}}.a36{animation:a36 19.5s linear infinite}
+@keyframes a37{0.000%{opacity:0}48.718%{opacity:0}50.000%{opacity:1}69.231%{opacity:1}70.513%{opacity:0}100.000%{opacity:0}}.a37{animation:a37 19.5s linear infinite}
+@keyframes a38{0.000%{opacity:0}70.769%{opacity:0}72.051%{opacity:1}97.949%{opacity:1}99.231%{opacity:0}100.000%{opacity:0}}.a38{animation:a38 19.5s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="400" rx="16" fill="#1b2534"/>
+<path d="M182 190L227 190" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(227 190) rotate(0)"/>
+<path class="a0" d="M182 190L227 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a1" d="M182 190L227 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M370 190L382.5 190Q395 190 395 177.5L395 131Q395 120 406 120L417 120" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(417 120) rotate(0)"/>
+<path class="a2" d="M370 190L382.5 190Q395 190 395 177.5L395 131Q395 120 406 120L417 120" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path class="a3" d="M370 190L382.5 190Q395 190 395 177.5L395 131Q395 120 406 120L417 120" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path d="M370 190L382.5 190Q395 190 395 202.5L395 249Q395 260 406 260L417 260" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(417 260) rotate(0)"/>
+<path class="a4" d="M370 190L382.5 190Q395 190 395 202.5L395 249Q395 260 406 260L417 260" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path class="a5" d="M370 190L382.5 190Q395 190 395 202.5L395 249Q395 260 406 260L417 260" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path d="M560 120L572.5 120Q585 120 585 107.5L585 87Q585 76 596 76L607 76" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(607 76) rotate(0)"/>
+<path class="a6" d="M560 120L572.5 120Q585 120 585 107.5L585 87Q585 76 596 76L607 76" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 364.1" stroke-dashoffset="50.0"/>
+<path d="M560 120L572.5 120Q585 120 585 132.5L585 179Q585 190 596 190L607 190" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(607 190) rotate(0)"/>
+<path class="a7" d="M560 120L572.5 120Q585 120 585 132.5L585 179Q585 190 596 190L607 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path d="M560 260L572.5 260Q585 260 585 247.5L585 201Q585 190 596 190L607 190" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(607 190) rotate(0)"/>
+<path class="a8" d="M560 260L572.5 260Q585 260 585 247.5L585 201Q585 190 596 190L607 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 416.1" stroke-dashoffset="50.0"/>
+<path d="M750 190L795 190" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(795 190) rotate(0)"/>
+<path class="a9" d="M750 190L795 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<rect x="42" y="159" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="112" y="186" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">refresh</text>
+<g class="a10" opacity="0"><rect x="42" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="112" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a11" opacity="0"><rect x="42" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="112" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a12" opacity="0"><rect x="42" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="112" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a13"><rect x="42" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="112" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<rect x="230" y="159" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="300" y="186" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">clean</text>
+<g class="a14" opacity="0"><rect x="230" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="300" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a15" opacity="0"><rect x="230" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="300" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a16" opacity="0"><rect x="230" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="300" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a17"><rect x="230" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="300" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<rect x="420" y="89" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="490" y="116" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">daily</text>
+<g class="a18" opacity="0"><rect x="420" y="89" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="490" y="137" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a19" opacity="0"><rect x="420" y="89" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="490" y="137" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a20" opacity="0"><rect x="420" y="89" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="490" y="137" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a21"><rect x="420" y="89" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="490" y="137" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<rect x="420" y="229" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="490" y="256" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">zones</text>
+<g class="a22" opacity="0"><rect x="420" y="229" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="490" y="277" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a23" opacity="0"><rect x="420" y="229" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="490" y="277" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a24" opacity="0"><rect x="420" y="229" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="490" y="277" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a25"><rect x="420" y="229" width="140" height="62" rx="10" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/><text x="490" y="277" font-size="12.5" fill="#ff9a89" font-weight="600" text-anchor="middle">failed</text></g>
+<rect x="610" y="45" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="680" y="72" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">model</text>
+<g class="a26" opacity="0"><rect x="610" y="45" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="680" y="93" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a27" opacity="0"><rect x="610" y="45" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="680" y="93" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a28"><rect x="610" y="45" width="140" height="62" rx="10" fill="#afbccf" fill-opacity=".13" stroke="#afbccf" stroke-width="2.5"/><text x="680" y="93" font-size="12.5" fill="#afbccf" font-weight="600" text-anchor="middle">never started</text></g>
+<rect x="610" y="159" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="680" y="186" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">check</text>
+<g class="a29" opacity="0"><rect x="610" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="680" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a30" opacity="0"><rect x="610" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="680" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a31"><rect x="610" y="159" width="140" height="62" rx="10" fill="#afbccf" fill-opacity=".13" stroke="#afbccf" stroke-width="2.5"/><text x="680" y="207" font-size="12.5" fill="#afbccf" font-weight="600" text-anchor="middle">never started</text></g>
+<rect x="798" y="159" width="140" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<text x="868" y="186" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">report</text>
+<g class="a32" opacity="0"><rect x="798" y="159" width="140" height="62" rx="10" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/><text x="868" y="207" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a33" opacity="0"><rect x="798" y="159" width="140" height="62" rx="10" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/><text x="868" y="207" font-size="12.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+<g class="a34"><rect x="798" y="159" width="140" height="62" rx="10" fill="#afbccf" fill-opacity=".13" stroke="#afbccf" stroke-width="2.5"/><text x="868" y="207" font-size="12.5" fill="#afbccf" font-weight="600" text-anchor="middle">never started</text></g>
+<g class="a35" opacity="0"><text x="480" y="366" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">A step starts once every step it waits for has succeeded.</text></g>
+<g class="a36" opacity="0"><text x="480" y="366" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">Steps that don’t wait for each other run side by side.</text></g>
+<g class="a37" opacity="0"><text x="480" y="366" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">Another run…</text></g>
+<g class="a38"><text x="480" y="366" font-size="15" fill="#ff9a89" font-weight="600" text-anchor="middle">zones failed. daily was already running, so it finishes. Nothing new starts.</text></g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>How the live demo is made, and what happens when you use it</title>
+<style>
+@keyframes a0{0.000%{opacity:0}1.429%{opacity:0}3.214%{opacity:1}8.571%{opacity:1}10.357%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 14s linear infinite}
+@keyframes a1{0.000%{opacity:0}11.429%{opacity:0}13.214%{opacity:1}17.857%{opacity:1}19.643%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 14s linear infinite}
+@keyframes a2{0.000%{opacity:0}20.714%{opacity:0}22.500%{opacity:1}27.143%{opacity:1}28.929%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 14s linear infinite}
+@keyframes a3{0.000%{opacity:0}30.000%{opacity:0}31.786%{opacity:1}95.714%{opacity:1}97.500%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 14s linear infinite}
+@keyframes a4{0.000%{stroke-dashoffset:40.7px}7.143%{stroke-dashoffset:40.7px}12.857%{stroke-dashoffset:-69.0px}100.000%{stroke-dashoffset:-69.0px}}.a4{animation:a4 14s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:41.8px}16.429%{stroke-dashoffset:41.8px}22.143%{stroke-dashoffset:-71.0px}100.000%{stroke-dashoffset:-71.0px}}.a5{animation:a5 14s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:41.8px}25.714%{stroke-dashoffset:41.8px}31.429%{stroke-dashoffset:-71.0px}100.000%{stroke-dashoffset:-71.0px}}.a6{animation:a6 14s linear infinite}
+@keyframes a7{0.000%{stroke-dashoffset:50.0px}32.857%{stroke-dashoffset:50.0px}41.429%{stroke-dashoffset:-806.4px}100.000%{stroke-dashoffset:-806.4px}}.a7{animation:a7 14s linear infinite}
+@keyframes a8{0.000%{opacity:0}41.429%{opacity:0}43.214%{opacity:1}47.857%{opacity:1}49.643%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 14s linear infinite}
+@keyframes a9{0.000%{opacity:0}68.571%{opacity:0}70.357%{opacity:1}95.000%{opacity:1}96.786%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 14s linear infinite}
+@keyframes a10{0.000%{opacity:0}50.714%{opacity:0}52.500%{opacity:1}55.714%{opacity:1}57.500%{opacity:0}100.000%{opacity:0}}.a10{animation:a10 14s linear infinite}
+@keyframes a11{0.000%{opacity:0}58.571%{opacity:0}60.357%{opacity:1}64.286%{opacity:1}66.071%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 14s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:50.0px}46.429%{stroke-dashoffset:50.0px}52.143%{stroke-dashoffset:-117.0px}100.000%{stroke-dashoffset:-117.0px}}.a12{animation:a12 14s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:50.0px}54.286%{stroke-dashoffset:50.0px}60.000%{stroke-dashoffset:-115.0px}100.000%{stroke-dashoffset:-115.0px}}.a13{animation:a13 14s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:50.0px}63.571%{stroke-dashoffset:50.0px}70.714%{stroke-dashoffset:-668.4px}100.000%{stroke-dashoffset:-668.4px}}.a14{animation:a14 14s linear infinite}
+@keyframes a15{0.000%{opacity:0}68.571%{opacity:0}70.357%{opacity:1}74.286%{opacity:1}76.071%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 14s linear infinite}
+@keyframes a16{0.000%{opacity:0}74.286%{opacity:0}76.071%{opacity:1}80.000%{opacity:1}81.786%{opacity:0}100.000%{opacity:0}}.a16{animation:a16 14s linear infinite}
+@keyframes a17{0.000%{opacity:0}80.000%{opacity:0}81.786%{opacity:1}85.714%{opacity:1}87.500%{opacity:0}100.000%{opacity:0}}.a17{animation:a17 14s linear infinite}
+@keyframes a18{0.000%{opacity:0}85.714%{opacity:0}87.500%{opacity:1}97.143%{opacity:1}98.929%{opacity:0}100.000%{opacity:0}}.a18{animation:a18 14s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="400" rx="16" fill="#1b2534"/>
+<path d="M208 108L271 108" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(271 108) rotate(0)"/>
+<path class="a4" d="M208 108L271 108" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="34.7 326.0" stroke-dashoffset="40.7"/>
+<path d="M438 108L503 108" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(503 108) rotate(0)"/>
+<path class="a5" d="M438 108L503 108" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="35.8 330.0" stroke-dashoffset="41.8"/>
+<path d="M670 108L735 108" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(735 108) rotate(0)"/>
+<path class="a6" d="M670 108L735 108" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="35.8 330.0" stroke-dashoffset="41.8"/>
+<path d="M32 178H928" stroke="#3f516d" stroke-width="1.5"/>
+<path d="M836 146L836 182Q836 196 822 196L134 196Q120 196 120 210L120 241" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(120 241) rotate(90)"/>
+<path class="a7" d="M836 146L836 182Q836 196 822 196L134 196Q120 196 120 210L120 241" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1800.7" stroke-dashoffset="50.0"/>
+<path d="M208 270L319 270" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(319 270) rotate(0)"/>
+<path class="a12" d="M208 270L319 270" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 422.0" stroke-dashoffset="50.0"/>
+<path d="M498 284L607 284" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(607 284) rotate(0)"/>
+<path class="a13" d="M498 284L607 284" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 418.0" stroke-dashoffset="50.0"/>
+<path d="M716 324L716 350Q716 364 702 364L134 364Q120 364 120 350L120 327" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(120 327) rotate(-90)"/>
+<path class="a14" d="M716 324L716 350Q716 364 702 364L134 364Q120 364 120 350L120 327" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1524.7" stroke-dashoffset="50.0"/>
+<text x="32" y="44" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start">Once, on a PC</text>
+<rect x="32" y="70" width="176" height="76" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="32" y="70" width="176" height="76" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="120" y="95" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">A throwaway install</text>
+<text x="120" y="114" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">public data, no accounts</text>
+<text x="120" y="132" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">of ours</text>
+<rect x="274" y="70" width="164" height="76" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="274" y="70" width="164" height="76" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="356" y="95" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">record.mjs</text>
+<text x="356" y="114" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">asks every question</text>
+<text x="356" y="132" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">a screen can ask</text>
+<rect x="506" y="70" width="164" height="76" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="506" y="70" width="164" height="76" rx="10" class="a2" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="588" y="95" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">data/*.json</text>
+<text x="588" y="114" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">the answers, about</text>
+<text x="588" y="132" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">1.5 MB</text>
+<rect x="738" y="70" width="196" height="76" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="738" y="70" width="196" height="76" rx="10" class="a3" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="836" y="95" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">GitHub Pages</text>
+<text x="836" y="114" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">the real app and the</text>
+<text x="836" y="132" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">answers. No server.</text>
+<text x="140" y="222" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start">Every visit, in the browser</text>
+<rect x="32" y="244" width="176" height="80" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="32" y="244" width="176" height="80" rx="10" class="a8" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="32" y="244" width="176" height="80" rx="10" class="a9" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="120" y="280" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">The real screens</text>
+<text x="120" y="299" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">you press Run</text>
+<rect x="322" y="244" width="176" height="80" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="322" y="244" width="176" height="80" rx="10" class="a10" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="410" y="271" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">install.ts</text>
+<text x="410" y="290" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">catches the request</text>
+<text x="410" y="308" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">before it leaves</text>
+<rect x="610" y="244" width="212" height="80" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="610" y="244" width="212" height="80" rx="10" class="a11" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="716" y="271" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">server.ts</text>
+<text x="716" y="290" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">finds the recorded run and</text>
+<text x="716" y="308" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">plays it from the start</text>
+<g class="a15" opacity="0"><text x="418" y="352" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="middle">queued</text></g>
+<g class="a16" opacity="0"><text x="418" y="352" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="middle">running</text></g>
+<g class="a17" opacity="0"><text x="418" y="352" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="middle">log lines</text></g>
+<g class="a18"><text x="418" y="352" font-size="13.5" fill="#7cc5a4" font-weight="600" text-anchor="middle">succeeded</text></g>
+</svg>

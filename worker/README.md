@@ -11,6 +11,8 @@ OpenJDK 21) · pandas ·
 pyarrow/s3fs · redis-py · psycopg2 · kafka-python · MLflow ·
 scikit-learn.
 
+![Two rows of bars fill from left to right as 13 real jobs run two at a time over 35 seconds, while a counter shows how many are waiting.](../docs/diagrams/workers.svg)
+
 ## Jobs
 
 **Generic jobs**, available in every project:
@@ -18,8 +20,10 @@ scikit-learn.
 | Type | Module | Reads → writes | Params |
 |---|---|---|---|
 | `validate` | `jobs/validate.py` → `libs/openscale/openscale/rules.py` | A dataset + its `rules` → a new dataset of the kept rows (with flag columns), one quarantine file per rule that removed rows, and a per-rule report in the run's metrics | `dataset`, `output` |
+| `quality_gate` | `jobs/quality_gate.py` | A dataset → nothing. Fails, stopping the pipeline, unless a SQL condition over the whole dataset holds, e.g. `count(*) >= 1000` | `dataset`, `condition`, `message` |
 | `sql_transform` | `jobs/sql_transform.py` | One SELECT over the project's ready datasets (each a view named after it) → a new dataset. DuckDB, or Spark for large inputs | `output`, `sql`, `layer`, `engine` |
-| `train` | `jobs/train.py` | A dataset → a gradient-boosting model in the MLflow experiment `openscale/<project slug>`; metrics in the run | `dataset`, `target`, `features` (default: every other numeric/boolean column), `task` (`regression`/`classification`) |
+| `train` | `jobs/train.py` | A dataset → a gradient-boosting model in the MLflow experiment `openscale/<project slug>`; metrics in the run | `dataset`, `target`, `features` (numbers, booleans or text; default: every other number or boolean column), `task` (`regression`/`classification`) |
+| `dataset_refresh` | `jobs/dataset_refresh.py` | Downloads a URL dataset again and re-ingests it. A failed download leaves the data as it was | `dataset` |
 | `dataset_fetch`, `dataset_ingest` | `jobs/dataset_*.py` | See [Dataset jobs](#dataset-jobs); queued by the datasets API | |
 
 `validate` and `sql_transform` write a **derived** dataset: its `source` is
@@ -29,8 +33,26 @@ overwrites an uploaded or fetched dataset. Both run their SQL in a DuckDB
 session that can open nothing but the project's own lake prefix (no local
 files, no HTTP, no other project).
 
-`stream_dataset` (unlisted, queued by the Streaming screen) sends a
-dataset's rows to the Kafka topic `{project}.{dataset}` at a set rate.
+`stream_dataset` sends a dataset's rows to the Kafka topic
+`{project}.{dataset}` at a set rate. The Streaming screen starts it:
+
+![The worker sends rows to a Kafka topic one at a time. A tab that was open shows them all, and a tab opened later shows only what arrives from then on.](../docs/diagrams/stream.svg)
+
+### What `validate` does
+
+![Taxi trips fall past seven rules. Of 3,475,226 trips, 144,078 with a negative fare and 24,464 without passengers are set aside, 2,051 that end before they start are dropped, and 3,304,150 are kept.](../docs/diagrams/rules.svg)
+
+A condition that comes out as NULL counts as not matching. The rules live in
+[`libs/openscale/openscale/rules.py`](../libs/openscale/openscale/rules.py), so
+the editor's **Test** button and the job always agree.
+
+### What `train` does
+
+![Three models of Californian house prices. Income alone scores 0.42, adding the location 0.79, and adding facts about the house 0.82.](../docs/diagrams/training.svg)
+
+It fits scikit-learn's histogram gradient boosting, which copes with missing
+values and text by itself. At most 300,000 rows are used, sampled with a fixed
+seed, and 20% of them are held back for the score.
 
 Final statuses are `succeeded`, `partial` (a job that called
 `ctx.set_partial`), `failed` and `cancelled`.
@@ -163,7 +185,7 @@ def row_count(ctx: JobContext) -> None:
   ISO strings. `gte="start"` requires a field to be on or after an earlier
   one. A bad schema raises at import, so the worker won't start with it.
 - **`listed=False`** keeps a job off the Pipelines run list when another
-  screen or API queues it (as with `stream_dataset` and the dataset jobs).
+  screen or API queues it (as with `dataset_fetch` and `dataset_ingest`).
 - **`requires_feature="beta_ml"`** limits a job to projects with that
   feature flag; the control-plane refuses it elsewhere and the Pipelines
   screen doesn't list it.
@@ -180,12 +202,16 @@ def row_count(ctx: JobContext) -> None:
 
 ## Dataset jobs
 
+![A penguins file is loaded. One NA makes the bill length column text. After choosing number for that column, the file is read again and the NA becomes an empty value.](../docs/diagrams/dataset.svg)
+
 `dataset_fetch` and `dataset_ingest` are queued by the control-plane's
 datasets API, not from the Pipelines form. Fetch streams a URL into the
 dataset's `raw/` folder (refusing private addresses, see
 `libs/openscale/openscale/url_check.py`) and then runs ingest; ingest reads
 every raw file with DuckDB (`UNION ALL BY NAME` across files), writes one
 Parquet part under `data/`, and stores the schema, row count, size and
-column profile on the `control_plane.datasets` row. The pure parts live in
+column profile on the `control_plane.datasets` row. Types chosen on the Columns
+tab (`datasets.column_types`) win over the inferred ones; values that don't fit
+become NULL and are counted in the profile. The pure parts live in
 `datasets/` and `libs/openscale`; `jobs/dataset_*.py` are the status
 wrappers.

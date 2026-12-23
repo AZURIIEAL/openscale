@@ -2,13 +2,15 @@
 
 The Go service behind the OpenScale console. It's the only thing the
 browser talks to. It fronts Postgres, Redis, Kafka, MinIO and the Docker
-daemon over a JSON/WebSocket API on `:8080`. It never runs Spark itself:
+daemon over a JSON/WebSocket API on `:8080`. It never runs a job itself:
 it queues work for the Python [worker](../worker/README.md) and relays
 the worker's live events back to the browser.
 
 Stack: Go 1.26 · [chi](https://github.com/go-chi/chi) · pgx/v5 · go-redis/v9 ·
 kafka-go · minio-go/v7 · Docker Engine SDK · nhooyr.io/websocket ·
 Prometheus client_golang · zerolog · caarlos0/env.
+
+![A job goes from the browser to the control-plane, to the Redis queue, to the worker, and its log lines come back the same way.](../docs/diagrams/job.svg)
 
 ## Run it
 
@@ -53,6 +55,15 @@ internal/
   projects/          Project domain: type, slug rules, create/update validation (pure, tested)
   queryengine/       HTTP client for the DuckDB query service (query-engine/)
   sqlcheck/          Single-SELECT check for the SQL editor (pure, tested)
+  pipelines/         Pipelines: the step graph, parameters, and PlanRun, which decides what runs next (pure, tested)
+  schedule/          Cron expressions into run times, in UTC (pure, tested)
+  coderun/           Python and notebook pipeline steps, run on the notebook server's kernels (pure, tested)
+  suggestions/       What an assistant may propose, and the request that applies it (pure, tested)
+  mcp/               The Model Context Protocol, tools only (pure, tested)
+  mlflow/            Read-only client for MLflow's runs
+  sso/               The GitHub and Google sign-in flow (pure, tested)
+  license/           Reads, checks and signs license keys (pure, tested)
+  samples/, demo/    The sample projects, and what a demo install contains
   ws/                WebSocket hub relaying job events to /api/projects/{p}/ws/jobs/{id} subscribers
 ```
 
@@ -64,6 +75,8 @@ its SDK. Handlers and domain packages work with plain structs from
 
 Every route is registered in
 [`internal/api/router.go`](internal/api/router.go).
+
+![Four requests meet three checks: signed in, a member of the project's organization, a role that allows it. They end in 401, 404, 403 and 202.](../docs/diagrams/access.svg)
 
 **Who may call what.** Everything under `/api` except `/api/auth/*` needs a
 session cookie (`openscale_session`, from sign-in) or an API token
@@ -87,7 +100,8 @@ and `OPENSCALE_INFRA_CONTROLS=true`.
 | GET/POST/DELETE | `/api/auth/tokens[/{id}]` | The caller's API tokens; the token itself is returned once |
 | GET · POST | `/api/auth/invitations/{token}[/accept]` | See an invitation; accept it (signed in as the invited address, or `{name, password}` to create the account) |
 | POST | `/api/auth/password-resets/{token}` | `{password}` from a reset link; signs the user out everywhere |
-| GET | `/api/auth/check?resource=jupyter\|mlflow\|grafana\|prometheus` | The gateway's forward-auth probe: `200`, `401` (sign in) or `403` (Jupyter is instance-admin only) |
+| POST | `/api/auth/notebook-token` | Instance admins: a 12-hour token for notebook kernels, replacing the last one |
+| GET | `/api/auth/check?resource=jupyter\|mlflow\|grafana\|prometheus` | The gateway's forward-auth probe: `200`, `401` (sign in) or `403` (Jupyter and MLflow are instance-admin only) |
 | GET/POST | `/api/orgs` | The caller's organizations; create one (instance admins, or anyone with `OPENSCALE_ALLOW_ORG_CREATION`) |
 | GET | `/api/orgs/{o}/members` | Members and roles |
 | PATCH/DELETE | `/api/orgs/{o}/members/{userId}` | Change a role / remove (admins; never an owner unless you are one; the last owner stays). Anyone may remove themselves |
@@ -106,6 +120,8 @@ Project and other routes:
 | GET | `/api/container-stats` | Per-container CPU/memory plus host totals |
 | GET / POST | `/api/projects` | The caller's projects across their organizations, each with `orgId`, `orgName` and `role` · create one (`{"orgId", "name", "slug"?, "description"?}`; editors and up; `orgId` may be left out by members of one organization) |
 | POST | `/api/projects/import?orgId=` | Create a project in that organization from a project file (`internal/bundle`, format `openscale/project@1`): its URL datasets (with rules, each fetch queued) and pipelines, in one transaction. `400` names the bad part, `409` if the slug is taken |
+| GET | `/api/samples` | The sample projects that ship with the install |
+| POST | `/api/projects/from-sample` | Create a project from one of them |
 | GET | `/api/projects/{p}/export` | The project as a project file (attachment `{slug}.json`) |
 | GET / PATCH / DELETE | `/api/projects/{p}` | One project · rename/describe/`aiSettings` · archive (runs are kept). `{p}` is the id **or the slug** everywhere below |
 | GET | `/api/jobs/catalog` | Every job type the worker publishes: label, description, stage, `listed`, `requiresFeature`, `paramsSchema` |
@@ -127,11 +143,13 @@ Project and other routes:
 | PUT | `/api/projects/{p}/datasets/{name}/rules` | Replace the quality rules, `{"rules": [{id, tier, when, note?, column?}]}`. Shape checked in `internal/datasets/rules.go`; for a ready dataset the query engine also checks each `when` binds. `400` names the bad rule |
 | PUT | `/api/projects/{p}/datasets/{name}/column-types` | Replace the chosen column types, `{"types": {"code": "VARCHAR"}}` (`VARCHAR`, `BIGINT`, `DOUBLE`, `BOOLEAN`, `DATE`, `TIMESTAMP`); a column left out keeps its inferred type. `202 {dataset, run}`: the raw files are ingested again. `409` for a derived dataset or one still loading |
 | POST | `/api/projects/{p}/datasets/{name}/rules/test` | Same body, saved or not: per-rule `hits` / `assigned` (removed) / `flagged` and the kept/rejected/quarantined totals over the whole dataset. Nothing is written; a bad rule is `200 {error}` |
-| GET / POST | `/api/projects/{p}/pipelines` | List / create a pipeline: `{name, description, schedule?, steps: [{jobType, params}]}`. Every step is checked against the job catalog and the project's features; 400 names the first bad step. `schedule` is a 5-field cron expression in UTC (`@daily`, `@hourly` etc. too; at most every 5 minutes, `""` = manual only). Responses add `scheduleText` and `nextRunAt`. The orchestrator starts due pipelines, skipping one whose last run is still going |
+| GET | `/api/projects/{p}/datasets/{name}/files[/{part}]` | The dataset's Parquet parts · download one (what `openscale.dataset()` reads in a notebook) |
+| GET | `/api/projects/{p}/ml/runs[/{runId}]` | The project's training runs, read from MLflow |
+| GET / POST | `/api/projects/{p}/pipelines` | List / create a pipeline: `{name, description, schedule?, parameters?, steps: [{id, jobType, params, dependsOn}]}`. Every step is checked against the job catalog and the project's features; 400 names the first bad step. `schedule` is a 5-field cron expression in UTC (`@daily`, `@hourly` etc. too; at most every 5 minutes, `""` = manual only). Responses add `scheduleText` and `nextRunAt`. The orchestrator starts due pipelines, skipping one whose last run is still going |
 | PUT / DELETE | `/api/projects/{p}/pipelines/{name}` | Replace description, schedule and steps / delete (its runs stay) |
-| POST | `/api/projects/{p}/pipelines/{name}/run` | Start a run, 202. Optional `{"params": {...}}` replaces the first step's params for this run. The orchestrator (`internal/api/orchestrator.go`) queues each step after the previous one succeeds (`partial` counts), stops on a failed or cancelled step, and reads all its state from Postgres |
+| POST | `/api/projects/{p}/pipelines/{name}/run` | Start a run, 202. Optional `{"params": {...}}` sets the pipeline's declared parameters for this run. See [How a pipeline runs](#how-a-pipeline-runs) |
 | GET | `/api/projects/{p}/pipeline-runs[/{id}]` | Latest 20 runs (`?limit=` up to 100) / one run, each with its step jobs `[{stepIndex, runId, status}]` |
-| POST | `/api/projects/{p}/pipeline-runs/{id}/cancel` | Stop the run and cancel its current job. `jobs/cancel-all` stops running pipelines too |
+| POST | `/api/projects/{p}/pipeline-runs/{id}/cancel` | Stop the run and cancel its current jobs. `jobs/cancel-all` stops running pipelines too |
 | POST | `/api/projects/{p}/query` | Read-only SQL over the project's datasets (DuckDB query engine; each dataset is a view named after it). Always `200`: `{columns, rows, rowCount, durationMs, truncated}` or `{error}`; capped at 500 rows |
 | GET | `/api/projects/{p}/query/catalog` | The project's ready datasets as `{schema:"main", table, columns}` |
 | GET | `/api/projects/{p}/streaming/topics` | The project's Kafka topics (`{slug}.*`, written by `stream_dataset`), `{topics, brokerReachable}` |
@@ -139,8 +157,10 @@ Project and other routes:
 | GET / POST | `/api/projects/{p}/suggestions` | Proposed changes (`?status=pending\|applied\|dismissed`) · propose one (any role): `{kind: saved_query\|dataset_rules\|pipeline, target, title, rationale?, change}`, where `change` is the body of the request that applies it. 429 past 50 open per project |
 | POST | `/api/projects/{p}/suggestions/{id}/apply` | Editors and up: sends the change as the caller (`PUT saved-queries/{target}`, `PUT datasets/{target}/rules`, `PUT` or `POST pipelines`). `422` with the reason if the project refuses it (it stays pending, `lastError` set); `409` once decided. Audited |
 | POST | `/api/projects/{p}/suggestions/{id}/dismiss` | Editors and up, or whoever proposed it |
-| GET | `/api/assistant` | `{enabled, model}`: whether the in-app assistant is on (`OPENSCALE_ASSISTANT_API_KEY` set) |
-| POST | `/api/projects/{p}/assistant` | Any role: `{messages: [{role: user\|assistant, text}]}` (alternating, starting and ending with the user, 40 max) → `{reply, steps: [{tool, input, error}]}`. Runs the MCP tools below as the caller in a loop with the Claude API (12 rounds max). 404 when off, 403 when the project's AI access is off |
+| GET | `/api/assistant` | Whether the in-app assistant is on, and with which providers |
+| GET / PUT | `/api/assistant/settings` | Instance admins in a browser: the provider and its key. A key is tried with the provider before it's saved |
+| GET / DELETE | `/api/assistant/keys/{provider}` | Instance admins in a browser: show a saved key (audited) · remove it |
+| POST | `/api/projects/{p}/assistant` | Any role: `{messages: [{role: user\|assistant, text}]}` (alternating, starting and ending with the user, 40 max) → `{reply, steps: [{tool, input, error}]}`. Runs the MCP tools below as the caller in a loop with the Claude API or Groq (12 rounds max). 404 when off, 403 when the project's AI access is off |
 | POST | `/api/mcp` | MCP server (streamable HTTP, JSON answers, no sessions) for AI assistants, as the caller: read-only tools `list_projects`, `project_overview`, `list_datasets`, `describe_dataset`, `run_query` (200 rows max), `list_saved_queries`, `list_pipelines`, `recent_runs`, plus `propose_change` and `list_suggestions`. Each tool is a request to this API with the caller's credentials. Projects whose `aiSettings.access` is `"none"` are hidden |
 | GET / PUT | `/api/appearance-settings` | The caller's own theme and UI settings (`themeOverride`, `accentId`, `chartStyle`, `uiScale`); the install's default until they choose. Any role; 400 for values out of range |
 
@@ -190,6 +210,25 @@ straight away. The worker's runner watches the flag and stops that run's
 process (see the worker README). `stream_dataset` also reads `paused` and `speed`
 from the same hash.
 
+## How a pipeline runs
+
+![A pipeline runs step by step, with independent steps at the same time. In a second run one step fails: the step already running finishes, and nothing new starts.](../docs/diagrams/pipeline.svg)
+
+`pipelines.PlanRun` is a pure function: given the steps and the status of each
+one's job, it says which steps to queue now, or how the run ended. The
+orchestrator (`internal/api/orchestrator.go`) asks it every 2 seconds for every
+running pipeline and does what it says. All state is in Postgres.
+
+- A step is queued once every step in its `dependsOn` has succeeded (`partial`
+  counts). Steps queued together run side by side, as far as the worker has room.
+- After a failure or a cancel nothing new is queued, and the run ends when the
+  jobs already queued or running have ended.
+- `{{params.x}}` and `{{run.date}}` in a step's params are filled in when the
+  run starts. SQL and rules can also read parameters with `getvariable('x')`.
+- Python and notebook steps run on the notebook server, never in the worker,
+  as the person who saved the pipeline.
+- The orchestrator assumes one control-plane process.
+
 ## Configuration
 
 | Var | Default (host run) | In compose |
@@ -203,7 +242,14 @@ from the same hash.
 | `MINIO_ENDPOINT` | `http://localhost:9000` | `http://minio:9000` |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `minioadmin` / `minioadmin` | Compose gives it its own user, `openscale-control-plane` (lake read/write, `minio/init.sh`) |
 | `QUERY_ENGINE_URL` | `http://localhost:8090` | `http://query-engine:8090` (no host port, so a host-run control-plane can't reach it) |
+| `MLFLOW_URL` | `http://localhost:5000` | `http://mlflow:5000` |
+| `JUPYTER_URL` / `JUPYTER_TOKEN` | empty: Python and notebook steps are off | the `jupyter` service |
 | `MAX_UPLOAD_BYTES` | `2147483648` (2 GiB) | |
+
+The `OPENSCALE_*` settings (sign-up, single sign-on, demo mode, license, AI
+providers, cookies) are listed with comments in
+[`internal/config/config.go`](internal/config/config.go) and
+[`.env.example`](../.env.example).
 
 ## Metrics
 
@@ -212,7 +258,7 @@ from the same hash.
 
 | Metric | Labels | Notes |
 |---|---|---|
-| `openscale_http_requests_total` | `method`, `route`, `status` | `route` is the chi pattern (`/api/jobs/{id}/control`), so label count stays bounded |
+| `openscale_http_requests_total` | `method`, `route`, `status` | `route` is the chi pattern (`/api/projects/{projectId}/jobs/{id}/control`), so label count stays bounded |
 | `openscale_http_request_duration_seconds` | `method`, `route` | Histogram; WebSocket upgrades excluded |
 | `openscale_job_runs` | `job_type`, `status` | Gauge, read from Postgres on each scrape |
 | `go_*`, `process_*` | | Go runtime and process stats |
@@ -243,8 +289,8 @@ hand-written against pgx (see the note at the top of `internal/db/db.go`).
 go test ./...
 ```
 
-The dependency-free packages (`internal/datasets`, `internal/health`,
-`internal/jobs`, `internal/projects`, `internal/sqlcheck`) carry table-driven unit tests and
-run in CI on every push (`.github/workflows/ci.yml`). Handlers and `internal/db`
-are exercised against the running stack; a Postgres-backed test harness is
-on the list for Phase 2 of the implementation plan.
+The packages marked pure above have table-driven tests that need nothing else.
+Handlers and `internal/db` are tested against a real Postgres, each test in its
+own throwaway database. Those tests are skipped unless `OPENSCALE_TEST_DSN` is
+set; the [root README](../README.md#development) has the command. CI
+(`.github/workflows/ci.yml`) runs everything on every push.

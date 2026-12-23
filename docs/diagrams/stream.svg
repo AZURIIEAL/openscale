@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="436" viewBox="0 0 960 436" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>Streaming a dataset through Kafka</title>
+<style>
+@keyframes a0{0.000%{opacity:0}3.404%{opacity:0}5.532%{opacity:1}6.809%{opacity:1}8.936%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 11.75s linear infinite}
+@keyframes a1{0.000%{opacity:0}14.043%{opacity:0}16.170%{opacity:1}17.447%{opacity:1}19.574%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 11.75s linear infinite}
+@keyframes a2{0.000%{opacity:0}24.681%{opacity:0}26.809%{opacity:1}28.085%{opacity:1}30.213%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 11.75s linear infinite}
+@keyframes a3{0.000%{opacity:0}35.319%{opacity:0}37.447%{opacity:1}38.723%{opacity:1}40.851%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 11.75s linear infinite}
+@keyframes a4{0.000%{opacity:0}45.957%{opacity:0}48.085%{opacity:1}49.362%{opacity:1}51.489%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 11.75s linear infinite}
+@keyframes a5{0.000%{opacity:0}56.596%{opacity:0}58.723%{opacity:1}60.000%{opacity:1}62.128%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 11.75s linear infinite}
+@keyframes a6{0.000%{opacity:0}67.234%{opacity:0}69.362%{opacity:1}70.638%{opacity:1}72.766%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 11.75s linear infinite}
+@keyframes a7{0.000%{opacity:0}9.787%{opacity:0}11.915%{opacity:1}12.340%{opacity:1}14.468%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 11.75s linear infinite}
+@keyframes a8{0.000%{opacity:0}20.426%{opacity:0}22.553%{opacity:1}22.979%{opacity:1}25.106%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 11.75s linear infinite}
+@keyframes a9{0.000%{opacity:0}31.064%{opacity:0}33.191%{opacity:1}33.617%{opacity:1}35.745%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 11.75s linear infinite}
+@keyframes a10{0.000%{opacity:0}41.702%{opacity:0}43.830%{opacity:1}44.255%{opacity:1}46.383%{opacity:0}100.000%{opacity:0}}.a10{animation:a10 11.75s linear infinite}
+@keyframes a11{0.000%{opacity:0}52.340%{opacity:0}54.468%{opacity:1}54.894%{opacity:1}57.021%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 11.75s linear infinite}
+@keyframes a12{0.000%{opacity:0}62.979%{opacity:0}65.106%{opacity:1}65.532%{opacity:1}67.660%{opacity:0}100.000%{opacity:0}}.a12{animation:a12 11.75s linear infinite}
+@keyframes a13{0.000%{opacity:0}73.617%{opacity:0}75.745%{opacity:1}76.170%{opacity:1}78.298%{opacity:0}100.000%{opacity:0}}.a13{animation:a13 11.75s linear infinite}
+@keyframes a14{0.000%{opacity:0}0.851%{opacity:0}2.979%{opacity:1}35.319%{opacity:1}37.447%{opacity:0}100.000%{opacity:0}}.a14{animation:a14 11.75s linear infinite}
+@keyframes a15{0.000%{stroke-dashoffset:50.0px}10.638%{stroke-dashoffset:50.0px}14.043%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a15{animation:a15 11.75s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:50.0px}21.277%{stroke-dashoffset:50.0px}24.681%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a16{animation:a16 11.75s linear infinite}
+@keyframes a17{0.000%{stroke-dashoffset:50.0px}31.915%{stroke-dashoffset:50.0px}35.319%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a17{animation:a17 11.75s linear infinite}
+@keyframes a18{0.000%{stroke-dashoffset:50.0px}42.553%{stroke-dashoffset:50.0px}45.957%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a18{animation:a18 11.75s linear infinite}
+@keyframes a19{0.000%{stroke-dashoffset:50.0px}53.191%{stroke-dashoffset:50.0px}56.596%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a19{animation:a19 11.75s linear infinite}
+@keyframes a20{0.000%{stroke-dashoffset:50.0px}63.830%{stroke-dashoffset:50.0px}67.234%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a20{animation:a20 11.75s linear infinite}
+@keyframes a21{0.000%{stroke-dashoffset:50.0px}74.468%{stroke-dashoffset:50.0px}77.872%{stroke-dashoffset:-127.1px}100.000%{stroke-dashoffset:-127.1px}}.a21{animation:a21 11.75s linear infinite}
+@keyframes a22{0.000%{stroke-dashoffset:50.0px}42.553%{stroke-dashoffset:50.0px}45.957%{stroke-dashoffset:-153.1px}100.000%{stroke-dashoffset:-153.1px}}.a22{animation:a22 11.75s linear infinite}
+@keyframes a23{0.000%{stroke-dashoffset:50.0px}53.191%{stroke-dashoffset:50.0px}56.596%{stroke-dashoffset:-153.1px}100.000%{stroke-dashoffset:-153.1px}}.a23{animation:a23 11.75s linear infinite}
+@keyframes a24{0.000%{stroke-dashoffset:50.0px}63.830%{stroke-dashoffset:50.0px}67.234%{stroke-dashoffset:-153.1px}100.000%{stroke-dashoffset:-153.1px}}.a24{animation:a24 11.75s linear infinite}
+@keyframes a25{0.000%{stroke-dashoffset:50.0px}74.468%{stroke-dashoffset:50.0px}77.872%{stroke-dashoffset:-153.1px}100.000%{stroke-dashoffset:-153.1px}}.a25{animation:a25 11.75s linear infinite}
+@keyframes a26{0.000%{stroke-dashoffset:20.3px}8.085%{stroke-dashoffset:20.3px}11.064%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a26{animation:a26 11.75s linear infinite}
+@keyframes a27{0.000%{stroke-dashoffset:20.3px}18.723%{stroke-dashoffset:20.3px}21.702%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a27{animation:a27 11.75s linear infinite}
+@keyframes a28{0.000%{stroke-dashoffset:20.3px}29.362%{stroke-dashoffset:20.3px}32.340%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a28{animation:a28 11.75s linear infinite}
+@keyframes a29{0.000%{stroke-dashoffset:20.3px}40.000%{stroke-dashoffset:20.3px}42.979%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a29{animation:a29 11.75s linear infinite}
+@keyframes a30{0.000%{stroke-dashoffset:20.3px}50.638%{stroke-dashoffset:20.3px}53.617%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a30{animation:a30 11.75s linear infinite}
+@keyframes a31{0.000%{stroke-dashoffset:20.3px}61.277%{stroke-dashoffset:20.3px}64.255%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a31{animation:a31 11.75s linear infinite}
+@keyframes a32{0.000%{stroke-dashoffset:20.3px}71.915%{stroke-dashoffset:20.3px}74.894%{stroke-dashoffset:-32.0px}100.000%{stroke-dashoffset:-32.0px}}.a32{animation:a32 11.75s linear infinite}
+@keyframes a33{0.000%{stroke-dashoffset:30.8px}3.404%{stroke-dashoffset:30.8px}7.660%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a33{animation:a33 11.75s linear infinite}
+@keyframes a34{0.000%{stroke-dashoffset:30.8px}14.043%{stroke-dashoffset:30.8px}18.298%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a34{animation:a34 11.75s linear infinite}
+@keyframes a35{0.000%{stroke-dashoffset:30.8px}24.681%{stroke-dashoffset:30.8px}28.936%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a35{animation:a35 11.75s linear infinite}
+@keyframes a36{0.000%{stroke-dashoffset:30.8px}35.319%{stroke-dashoffset:30.8px}39.574%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a36{animation:a36 11.75s linear infinite}
+@keyframes a37{0.000%{stroke-dashoffset:30.8px}45.957%{stroke-dashoffset:30.8px}50.213%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a37{animation:a37 11.75s linear infinite}
+@keyframes a38{0.000%{stroke-dashoffset:30.8px}56.596%{stroke-dashoffset:30.8px}60.851%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a38{animation:a38 11.75s linear infinite}
+@keyframes a39{0.000%{stroke-dashoffset:30.8px}67.234%{stroke-dashoffset:30.8px}71.489%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a39{animation:a39 11.75s linear infinite}
+@keyframes a40{0.000%{opacity:0}6.809%{opacity:0}8.936%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a40{animation:a40 11.75s linear infinite}
+@keyframes a41{0.000%{opacity:0;transform:translateY(-14px)}12.766%{opacity:0;transform:translateY(-14px)}14.468%{opacity:1;transform:translateY(0px)}23.404%{opacity:1;transform:translateY(0px)}25.106%{opacity:1;transform:translateY(26px)}34.043%{opacity:1;transform:translateY(26px)}35.745%{opacity:1;transform:translateY(52px)}44.681%{opacity:1;transform:translateY(52px)}46.383%{opacity:1;transform:translateY(78px)}55.319%{opacity:1;transform:translateY(78px)}57.021%{opacity:0;transform:translateY(104px)}95.745%{opacity:0;transform:translateY(104px)}100.000%{opacity:0;transform:translateY(104px)}}.a41{animation:a41 11.75s linear infinite}
+@keyframes a42{0.000%{opacity:0}17.447%{opacity:0}19.574%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a42{animation:a42 11.75s linear infinite}
+@keyframes a43{0.000%{opacity:0;transform:translateY(-14px)}23.404%{opacity:0;transform:translateY(-14px)}25.106%{opacity:1;transform:translateY(0px)}34.043%{opacity:1;transform:translateY(0px)}35.745%{opacity:1;transform:translateY(26px)}44.681%{opacity:1;transform:translateY(26px)}46.383%{opacity:1;transform:translateY(52px)}55.319%{opacity:1;transform:translateY(52px)}57.021%{opacity:1;transform:translateY(78px)}65.957%{opacity:1;transform:translateY(78px)}67.660%{opacity:0;transform:translateY(104px)}95.745%{opacity:0;transform:translateY(104px)}100.000%{opacity:0;transform:translateY(104px)}}.a43{animation:a43 11.75s linear infinite}
+@keyframes a44{0.000%{opacity:0}28.085%{opacity:0}30.213%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a44{animation:a44 11.75s linear infinite}
+@keyframes a45{0.000%{opacity:0;transform:translateY(-14px)}34.043%{opacity:0;transform:translateY(-14px)}35.745%{opacity:1;transform:translateY(0px)}44.681%{opacity:1;transform:translateY(0px)}46.383%{opacity:1;transform:translateY(26px)}55.319%{opacity:1;transform:translateY(26px)}57.021%{opacity:1;transform:translateY(52px)}65.957%{opacity:1;transform:translateY(52px)}67.660%{opacity:1;transform:translateY(78px)}76.596%{opacity:1;transform:translateY(78px)}78.298%{opacity:0;transform:translateY(104px)}95.745%{opacity:0;transform:translateY(104px)}100.000%{opacity:0;transform:translateY(104px)}}.a45{animation:a45 11.75s linear infinite}
+@keyframes a46{0.000%{opacity:0}38.723%{opacity:0}40.851%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a46{animation:a46 11.75s linear infinite}
+@keyframes a47{0.000%{opacity:0;transform:translateY(-14px)}44.681%{opacity:0;transform:translateY(-14px)}46.383%{opacity:1;transform:translateY(0px)}55.319%{opacity:1;transform:translateY(0px)}57.021%{opacity:1;transform:translateY(26px)}65.957%{opacity:1;transform:translateY(26px)}67.660%{opacity:1;transform:translateY(52px)}76.596%{opacity:1;transform:translateY(52px)}78.298%{opacity:1;transform:translateY(78px)}95.745%{opacity:1;transform:translateY(78px)}100.000%{opacity:0;transform:translateY(78px)}}.a47{animation:a47 11.75s linear infinite}
+@keyframes a48{0.000%{opacity:0;transform:translateY(-14px)}44.681%{opacity:0;transform:translateY(-14px)}46.383%{opacity:1;transform:translateY(0px)}55.319%{opacity:1;transform:translateY(0px)}57.021%{opacity:1;transform:translateY(26px)}65.957%{opacity:1;transform:translateY(26px)}67.660%{opacity:1;transform:translateY(52px)}76.596%{opacity:1;transform:translateY(52px)}78.298%{opacity:1;transform:translateY(78px)}95.745%{opacity:1;transform:translateY(78px)}100.000%{opacity:0;transform:translateY(78px)}}.a48{animation:a48 11.75s linear infinite}
+@keyframes a49{0.000%{opacity:0}49.362%{opacity:0}51.489%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a49{animation:a49 11.75s linear infinite}
+@keyframes a50{0.000%{opacity:0;transform:translateY(-14px)}55.319%{opacity:0;transform:translateY(-14px)}57.021%{opacity:1;transform:translateY(0px)}65.957%{opacity:1;transform:translateY(0px)}67.660%{opacity:1;transform:translateY(26px)}76.596%{opacity:1;transform:translateY(26px)}78.298%{opacity:1;transform:translateY(52px)}95.745%{opacity:1;transform:translateY(52px)}100.000%{opacity:0;transform:translateY(52px)}}.a50{animation:a50 11.75s linear infinite}
+@keyframes a51{0.000%{opacity:0;transform:translateY(-14px)}55.319%{opacity:0;transform:translateY(-14px)}57.021%{opacity:1;transform:translateY(0px)}65.957%{opacity:1;transform:translateY(0px)}67.660%{opacity:1;transform:translateY(26px)}76.596%{opacity:1;transform:translateY(26px)}78.298%{opacity:1;transform:translateY(52px)}95.745%{opacity:1;transform:translateY(52px)}100.000%{opacity:0;transform:translateY(52px)}}.a51{animation:a51 11.75s linear infinite}
+@keyframes a52{0.000%{opacity:0}60.000%{opacity:0}62.128%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a52{animation:a52 11.75s linear infinite}
+@keyframes a53{0.000%{opacity:0;transform:translateY(-14px)}65.957%{opacity:0;transform:translateY(-14px)}67.660%{opacity:1;transform:translateY(0px)}76.596%{opacity:1;transform:translateY(0px)}78.298%{opacity:1;transform:translateY(26px)}95.745%{opacity:1;transform:translateY(26px)}100.000%{opacity:0;transform:translateY(26px)}}.a53{animation:a53 11.75s linear infinite}
+@keyframes a54{0.000%{opacity:0;transform:translateY(-14px)}65.957%{opacity:0;transform:translateY(-14px)}67.660%{opacity:1;transform:translateY(0px)}76.596%{opacity:1;transform:translateY(0px)}78.298%{opacity:1;transform:translateY(26px)}95.745%{opacity:1;transform:translateY(26px)}100.000%{opacity:0;transform:translateY(26px)}}.a54{animation:a54 11.75s linear infinite}
+@keyframes a55{0.000%{opacity:0}70.638%{opacity:0}72.766%{opacity:1}96.596%{opacity:1}98.723%{opacity:0}100.000%{opacity:0}}.a55{animation:a55 11.75s linear infinite}
+@keyframes a56{0.000%{opacity:0;transform:translateY(-14px)}76.596%{opacity:0;transform:translateY(-14px)}78.298%{opacity:1;transform:translateY(0px)}95.745%{opacity:1;transform:translateY(0px)}100.000%{opacity:0;transform:translateY(0px)}}.a56{animation:a56 11.75s linear infinite}
+@keyframes a57{0.000%{opacity:0;transform:translateY(-14px)}76.596%{opacity:0;transform:translateY(-14px)}78.298%{opacity:1;transform:translateY(0px)}95.745%{opacity:1;transform:translateY(0px)}100.000%{opacity:0;transform:translateY(0px)}}.a57{animation:a57 11.75s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="436" rx="16" fill="#1b2534"/>
+<rect x="222" y="84" width="260" height="252" rx="12" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="700" y="64" width="236" height="134" rx="12" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="700" y="248" width="236" height="134" rx="12" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<path d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(697 131) rotate(0)"/>
+<path class="a15" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a16" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a17" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a18" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a19" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a20" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path class="a21" d="M645 210L658.5 210Q672 210 672 196.5L672 143.5Q672 131 684.5 131L697 131" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 442.2" stroke-dashoffset="50.0"/>
+<path d="M645 210L658.5 210Q672 210 672 223.5L672 302.5Q672 315 684.5 315L697 315" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(697 315) rotate(0)"/>
+<path class="a22" d="M645 210L658.5 210Q672 210 672 223.5L672 302.5Q672 315 684.5 315L697 315" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 494.2" stroke-dashoffset="50.0"/>
+<path class="a23" d="M645 210L658.5 210Q672 210 672 223.5L672 302.5Q672 315 684.5 315L697 315" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 494.2" stroke-dashoffset="50.0"/>
+<path class="a24" d="M645 210L658.5 210Q672 210 672 223.5L672 302.5Q672 315 684.5 315L697 315" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 494.2" stroke-dashoffset="50.0"/>
+<path class="a25" d="M645 210L658.5 210Q672 210 672 223.5L672 302.5Q672 315 684.5 315L697 315" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 494.2" stroke-dashoffset="50.0"/>
+<path d="M482 210L508 210" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(508 210) rotate(0)"/>
+<path class="a26" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a27" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a28" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a29" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a30" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a31" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path class="a32" d="M482 210L508 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="14.3 252.0" stroke-dashoffset="20.3"/>
+<path d="M174 180L219 180" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(219 180) rotate(0)"/>
+<path class="a33" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a34" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a35" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a36" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a37" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a38" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path class="a39" d="M174 180L219 180" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<rect x="264" y="94" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="127" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="160" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="193" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="226" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="259" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="264" y="292" width="204" height="26" rx="6" fill="#2a3950" fill-opacity=".5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a5" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="134" width="148" height="92" rx="10" class="a6" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="100" y="167" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">worker</text>
+<text x="100" y="186" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">sends a row at a</text>
+<text x="100" y="204" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">time, at your speed</text>
+<text x="238" y="70" font-size="14" fill="#f3f6fa" font-weight="600" text-anchor="start">Kafka topic</text>
+<text x="482" y="70" font-size="12" fill="#afbccf" font-weight="400" text-anchor="end" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">taxi.zone_totals</text>
+<rect x="511" y="168" width="134" height="84" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a7" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a8" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a9" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a10" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a11" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a12" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="511" y="168" width="134" height="84" rx="10" class="a13" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="578" y="206" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="578" y="225" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">passes them on</text>
+<text x="716" y="54" font-size="14" fill="#f3f6fa" font-weight="600" text-anchor="start">A tab that was open</text>
+<text x="716" y="238" font-size="14" fill="#f3f6fa" font-weight="600" text-anchor="start">A tab opened later</text>
+<g class="a14" opacity="0"><text x="818" y="318" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">not open yet</text></g>
+<text x="248" y="112" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">0</text>
+<g class="a40"><rect x="264" y="94" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="112" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Upper East Side South</text></g>
+<g class="a41" opacity="0"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">0</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Upper East Side South</text></g>
+<text x="248" y="145" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">1</text>
+<g class="a42"><rect x="264" y="127" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="145" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Midtown Center</text></g>
+<g class="a43" opacity="0"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">1</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Midtown Center</text></g>
+<text x="248" y="178" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">2</text>
+<g class="a44"><rect x="264" y="160" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="178" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Upper East Side North</text></g>
+<g class="a45" opacity="0"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">2</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Upper East Side North</text></g>
+<text x="248" y="211" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">3</text>
+<g class="a46"><rect x="264" y="193" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="211" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">JFK Airport</text></g>
+<g class="a47" transform="translate(0 78)"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">3</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">JFK Airport</text></g>
+<g class="a48" transform="translate(0 78)"><text x="716" y="274" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">3</text><text x="738" y="274" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">JFK Airport</text></g>
+<text x="248" y="244" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">4</text>
+<g class="a49"><rect x="264" y="226" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="244" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Times Sq/Theatre District</text></g>
+<g class="a50" transform="translate(0 52)"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">4</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Times Sq/Theatre District</text></g>
+<g class="a51" transform="translate(0 52)"><text x="716" y="274" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">4</text><text x="738" y="274" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Times Sq/Theatre District</text></g>
+<text x="248" y="277" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">5</text>
+<g class="a52"><rect x="264" y="259" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="277" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Penn Station/Madison Sq West</text></g>
+<g class="a53" transform="translate(0 26)"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">5</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Penn Station/Madison Sq West</text></g>
+<g class="a54" transform="translate(0 26)"><text x="716" y="274" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">5</text><text x="738" y="274" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Penn Station/Madison Sq West</text></g>
+<text x="248" y="310" font-size="12" fill="#afbccf" font-weight="400" text-anchor="middle" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">6</text>
+<g class="a55"><rect x="264" y="292" width="204" height="26" rx="6" fill="#ffc27a" fill-opacity=".16"/><text x="274" y="310" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start">Midtown East</text></g>
+<g class="a56" transform="translate(0 0)"><text x="716" y="90" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">6</text><text x="738" y="90" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Midtown East</text></g>
+<g class="a57" transform="translate(0 0)"><text x="716" y="274" font-size="12" fill="#afbccf" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">6</text><text x="738" y="274" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="start">Midtown East</text></g>
+<text x="480" y="414" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="middle">The topic keeps the messages. A tab shows what arrives while it’s open.</text>
+</svg>

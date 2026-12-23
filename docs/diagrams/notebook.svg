@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>How a notebook reads and writes project data</title>
+<style>
+@keyframes a0{0.000%{opacity:0}2.308%{opacity:0}4.231%{opacity:1}38.462%{opacity:1}40.385%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 13s linear infinite}
+@keyframes a1{0.000%{opacity:0}2.308%{opacity:0}4.231%{opacity:1}38.462%{opacity:1}40.385%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 13s linear infinite}
+@keyframes a2{0.000%{opacity:0}41.538%{opacity:0}43.462%{opacity:1}52.308%{opacity:1}54.231%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 13s linear infinite}
+@keyframes a3{0.000%{opacity:0}41.538%{opacity:0}43.462%{opacity:1}52.308%{opacity:1}54.231%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 13s linear infinite}
+@keyframes a4{0.000%{opacity:0}53.846%{opacity:0}55.769%{opacity:1}89.231%{opacity:1}91.154%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 13s linear infinite}
+@keyframes a5{0.000%{opacity:0}4.615%{opacity:0}6.538%{opacity:1}9.231%{opacity:1}11.154%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 13s linear infinite}
+@keyframes a6{0.000%{opacity:0}35.385%{opacity:0}37.308%{opacity:1}50.769%{opacity:1}52.692%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 13s linear infinite}
+@keyframes a7{0.000%{opacity:0}56.154%{opacity:0}58.077%{opacity:1}60.769%{opacity:1}62.692%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 13s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:28.0px}2.308%{stroke-dashoffset:28.0px}6.154%{stroke-dashoffset:-46.0px}100.000%{stroke-dashoffset:-46.0px}}.a8{animation:a8 13s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:28.0px}42.308%{stroke-dashoffset:28.0px}45.385%{stroke-dashoffset:-46.0px}100.000%{stroke-dashoffset:-46.0px}}.a9{animation:a9 13s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:28.0px}53.846%{stroke-dashoffset:28.0px}57.692%{stroke-dashoffset:-46.0px}100.000%{stroke-dashoffset:-46.0px}}.a10{animation:a10 13s linear infinite}
+@keyframes a11{0.000%{opacity:0}13.077%{opacity:0}15.000%{opacity:1}18.462%{opacity:1}20.385%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 13s linear infinite}
+@keyframes a12{0.000%{opacity:0}64.615%{opacity:0}66.538%{opacity:1}69.231%{opacity:1}71.154%{opacity:0}100.000%{opacity:0}}.a12{animation:a12 13s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:40.7px}8.462%{stroke-dashoffset:40.7px}13.846%{stroke-dashoffset:-69.0px}100.000%{stroke-dashoffset:-69.0px}}.a13{animation:a13 13s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:40.7px}60.000%{stroke-dashoffset:40.7px}65.385%{stroke-dashoffset:-69.0px}100.000%{stroke-dashoffset:-69.0px}}.a14{animation:a14 13s linear infinite}
+@keyframes a15{0.000%{stroke-dashoffset:40.7px}30.000%{stroke-dashoffset:40.7px}36.154%{stroke-dashoffset:-69.0px}100.000%{stroke-dashoffset:-69.0px}}.a15{animation:a15 13s linear infinite}
+@keyframes a16{0.000%{opacity:0}21.538%{opacity:0}23.462%{opacity:1}26.154%{opacity:1}28.077%{opacity:0}100.000%{opacity:0}}.a16{animation:a16 13s linear infinite}
+@keyframes a17{0.000%{opacity:0}80.000%{opacity:0}81.923%{opacity:1}87.692%{opacity:1}89.615%{opacity:0}100.000%{opacity:0}}.a17{animation:a17 13s linear infinite}
+@keyframes a18{0.000%{stroke-dashoffset:38.5px}16.923%{stroke-dashoffset:38.5px}22.308%{stroke-dashoffset:-65.0px}100.000%{stroke-dashoffset:-65.0px}}.a18{animation:a18 13s linear infinite}
+@keyframes a19{0.000%{stroke-dashoffset:38.5px}24.615%{stroke-dashoffset:38.5px}30.769%{stroke-dashoffset:-65.0px}100.000%{stroke-dashoffset:-65.0px}}.a19{animation:a19 13s linear infinite}
+@keyframes a20{0.000%{opacity:0}72.308%{opacity:0}74.231%{opacity:1}78.462%{opacity:1}80.385%{opacity:0}100.000%{opacity:0}}.a20{animation:a20 13s linear infinite}
+@keyframes a21{0.000%{stroke-dashoffset:34.6px}68.462%{stroke-dashoffset:34.6px}73.077%{stroke-dashoffset:-58.0px}100.000%{stroke-dashoffset:-58.0px}}.a21{animation:a21 13s linear infinite}
+@keyframes a22{0.000%{stroke-dashoffset:50.0px}76.923%{stroke-dashoffset:50.0px}81.538%{stroke-dashoffset:-219.7px}100.000%{stroke-dashoffset:-219.7px}}.a22{animation:a22 13s linear infinite}
+@keyframes a23{0.000%{opacity:0}1.538%{opacity:0}3.462%{opacity:1}37.692%{opacity:1}39.615%{opacity:0}100.000%{opacity:0}}.a23{animation:a23 13s linear infinite}
+@keyframes a24{0.000%{opacity:0}41.538%{opacity:0}43.462%{opacity:1}51.538%{opacity:1}53.462%{opacity:0}100.000%{opacity:0}}.a24{animation:a24 13s linear infinite}
+@keyframes a25{0.000%{opacity:0}53.846%{opacity:0}55.769%{opacity:1}96.923%{opacity:1}98.846%{opacity:0}100.000%{opacity:0}}.a25{animation:a25 13s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="380" rx="16" fill="#1b2534"/>
+<rect x="24" y="88" width="268" height="204" rx="12" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<path d="M292 190L332 190" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(332 190) rotate(0)"/>
+<path class="a8" d="M292 190L332 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="22.0 280.0" stroke-dashoffset="28.0"/>
+<path class="a9" d="M292 190L332 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="22.0 280.0" stroke-dashoffset="28.0"/>
+<path class="a10" d="M292 190L332 190" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="22.0 280.0" stroke-dashoffset="28.0"/>
+<path d="M486 174L549 174" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(549 174) rotate(0)"/>
+<path class="a13" d="M486 174L549 174" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="34.7 326.0" stroke-dashoffset="40.7"/>
+<path class="a14" d="M486 174L549 174" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="34.7 326.0" stroke-dashoffset="40.7"/>
+<path d="M552 206L489 206" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(489 206) rotate(180)"/>
+<path class="a15" d="M552 206L489 206" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="34.7 326.0" stroke-dashoffset="40.7"/>
+<path d="M724 174L783 174" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(783 174) rotate(0)"/>
+<path class="a18" d="M724 174L783 174" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="32.5 318.0" stroke-dashoffset="38.5"/>
+<path d="M786 206L727 206" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(727 206) rotate(180)"/>
+<path class="a19" d="M786 206L727 206" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="32.5 318.0" stroke-dashoffset="38.5"/>
+<path d="M638 236L638 288" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(638 288) rotate(90)"/>
+<path class="a21" d="M638 236L638 288" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="28.6 304.0" stroke-dashoffset="34.6"/>
+<path d="M724 322L846 322Q860 322 860 308L860 239" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(860 239) rotate(-90)"/>
+<path class="a22" d="M724 322L846 322Q860 322 860 308L860 239" fill="none" stroke="#94c0f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 627.4" stroke-dashoffset="50.0"/>
+<text x="44" y="72" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start">Your notebook</text>
+<text x="40" y="118" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">rides = openscale.dataset(</text>
+<rect class="a0" opacity="0" x="28" y="104" width="4" height="20" rx="2" fill="#ffc27a"/>
+<text x="40" y="138" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">    &quot;rides_2025_01&quot;)</text>
+<rect class="a1" opacity="0" x="28" y="124" width="4" height="20" rx="2" fill="#ffc27a"/>
+<text x="40" y="178" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">hours = rides.groupby(&quot;pickup_hour&quot;,</text>
+<rect class="a2" opacity="0" x="28" y="164" width="4" height="20" rx="2" fill="#ffc27a"/>
+<text x="40" y="198" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">    as_index=False).size()</text>
+<rect class="a3" opacity="0" x="28" y="184" width="4" height="20" rx="2" fill="#ffc27a"/>
+<text x="40" y="238" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">openscale.save(hours, &quot;by_hour&quot;)</text>
+<rect class="a4" opacity="0" x="28" y="224" width="4" height="20" rx="2" fill="#ffc27a"/>
+<rect x="335" y="144" width="150" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="335" y="144" width="150" height="92" rx="10" class="a5" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="335" y="144" width="150" height="92" rx="10" class="a6" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="335" y="144" width="150" height="92" rx="10" class="a7" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="410" y="177" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Python kernel</text>
+<text x="410" y="196" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">on Jupyter, with no</text>
+<text x="410" y="214" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">keys to the lake</text>
+<rect x="552" y="144" width="172" height="92" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="552" y="144" width="172" height="92" rx="10" class="a11" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="552" y="144" width="172" height="92" rx="10" class="a12" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="638" y="177" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="638" y="196" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">it’s you, so your</text>
+<text x="638" y="214" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">role decides</text>
+<rect x="786" y="144" width="148" height="92" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="786" y="144" width="148" height="92" rx="10" class="a16" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<rect x="786" y="144" width="148" height="92" rx="10" class="a17" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="860" y="186" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Data lake</text>
+<text x="860" y="205" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Parquet files</text>
+<rect x="552" y="291" width="172" height="62" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="552" y="291" width="172" height="62" rx="10" class="a20" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="638" y="318" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">worker</text>
+<text x="638" y="337" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">ingests it like an upload</text>
+<g class="a23" opacity="0"><text x="480" y="46" font-size="16" fill="#7cc5a4" font-weight="600" text-anchor="middle">Reading: a whole dataset as a DataFrame</text></g>
+<g class="a24" opacity="0"><text x="480" y="46" font-size="16" fill="#c9d3e1" font-weight="600" text-anchor="middle">Then it’s ordinary pandas</text></g>
+<g class="a25"><text x="480" y="46" font-size="16" fill="#ffc27a" font-weight="600" text-anchor="middle">Saving: a DataFrame becomes a dataset</text></g>
+</svg>

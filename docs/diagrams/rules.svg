@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="542" viewBox="0 0 960 542" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>Quality rules at work on 3,475,226 taxi trips</title>
+<style>
+@keyframes a0{0.000%{opacity:0}16.237%{opacity:0}18.320%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 12s linear infinite}
+@keyframes a1{0.000%{opacity:0}22.957%{opacity:0}25.040%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 12s linear infinite}
+@keyframes a2{0.000%{opacity:0}29.677%{opacity:0}31.761%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 12s linear infinite}
+@keyframes a3{0.000%{opacity:0}36.398%{opacity:0}38.481%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 12s linear infinite}
+@keyframes a4{0.000%{opacity:0}43.118%{opacity:0}45.202%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 12s linear infinite}
+@keyframes a5{0.000%{opacity:0}49.839%{opacity:0}51.922%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 12s linear infinite}
+@keyframes a6{0.000%{opacity:0}56.559%{opacity:0}58.642%{opacity:1}96.667%{opacity:1}98.750%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 12s linear infinite}
+@keyframes a7{0.000%{opacity:0;transform:translate(0px,0px)}0.833%{opacity:0;transform:translate(0px,0px)}1.667%{opacity:1;transform:translate(0px,6px)}55.134%{opacity:1;transform:translate(0px,404px)}57.634%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a7{animation:a7 12s linear infinite}
+@keyframes a8{0.000%{opacity:0;transform:translate(0px,0px)}2.884%{opacity:0;transform:translate(0px,0px)}3.718%{opacity:1;transform:translate(0px,6px)}11.621%{opacity:1;transform:translate(0px,65px)}12.871%{opacity:.45;transform:translate(69px,65px)}17.454%{opacity:.45;transform:translate(469px,65px)}19.121%{opacity:0;transform:translate(489px,65px)}100.000%{opacity:0;transform:translate(489px,65px)}}.a8{animation:a8 12s linear infinite}
+@keyframes a9{0.000%{opacity:0;transform:translate(0px,0px)}4.935%{opacity:0;transform:translate(0px,0px)}5.769%{opacity:1;transform:translate(0px,6px)}59.236%{opacity:1;transform:translate(0px,404px)}61.736%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a9{animation:a9 12s linear infinite}
+@keyframes a10{0.000%{opacity:0;transform:translate(0px,0px)}6.986%{opacity:0;transform:translate(0px,0px)}7.819%{opacity:1;transform:translate(0px,6px)}35.884%{opacity:1;transform:translate(0px,215px)}37.134%{opacity:.45;transform:translate(73px,215px)}41.717%{opacity:.45;transform:translate(473px,215px)}43.384%{opacity:0;transform:translate(493px,215px)}100.000%{opacity:0;transform:translate(493px,215px)}}.a10{animation:a10 12s linear infinite}
+@keyframes a11{0.000%{opacity:0;transform:translate(0px,0px)}9.037%{opacity:0;transform:translate(0px,0px)}9.870%{opacity:1;transform:translate(0px,6px)}63.338%{opacity:1;transform:translate(0px,404px)}65.838%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a11{animation:a11 12s linear infinite}
+@keyframes a12{0.000%{opacity:0;transform:translate(0px,0px)}11.088%{opacity:0;transform:translate(0px,0px)}11.921%{opacity:1;transform:translate(0px,6px)}33.265%{opacity:1;transform:translate(0px,165px)}34.515%{opacity:.45;transform:translate(77px,165px)}39.099%{opacity:.45;transform:translate(477px,165px)}40.765%{opacity:0;transform:translate(497px,165px)}100.000%{opacity:0;transform:translate(497px,165px)}}.a12{animation:a12 12s linear infinite}
+@keyframes a13{0.000%{opacity:0;transform:translate(0px,0px)}13.139%{opacity:0;transform:translate(0px,0px)}13.972%{opacity:1;transform:translate(0px,6px)}67.440%{opacity:1;transform:translate(0px,404px)}69.940%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a13{animation:a13 12s linear infinite}
+@keyframes a14{0.000%{opacity:0;transform:translate(0px,0px)}15.190%{opacity:0;transform:translate(0px,0px)}16.023%{opacity:1;transform:translate(0px,6px)}44.088%{opacity:1;transform:translate(0px,215px)}45.338%{opacity:.45;transform:translate(81px,215px)}49.921%{opacity:.45;transform:translate(481px,215px)}51.588%{opacity:0;transform:translate(501px,215px)}100.000%{opacity:0;transform:translate(501px,215px)}}.a14{animation:a14 12s linear infinite}
+@keyframes a15{0.000%{opacity:0;transform:translate(0px,0px)}17.241%{opacity:0;transform:translate(0px,0px)}18.074%{opacity:1;transform:translate(0px,6px)}32.698%{opacity:1;transform:translate(0px,115px)}33.948%{opacity:.45;transform:translate(58px,115px)}38.531%{opacity:.45;transform:translate(458px,115px)}40.198%{opacity:0;transform:translate(478px,115px)}100.000%{opacity:0;transform:translate(478px,115px)}}.a15{animation:a15 12s linear infinite}
+@keyframes a16{0.000%{opacity:0;transform:translate(0px,0px)}19.292%{opacity:0;transform:translate(0px,0px)}20.125%{opacity:1;transform:translate(0px,6px)}73.593%{opacity:1;transform:translate(0px,404px)}76.093%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a16{animation:a16 12s linear infinite}
+@keyframes a17{0.000%{opacity:0;transform:translate(0px,0px)}21.343%{opacity:0;transform:translate(0px,0px)}22.176%{opacity:1;transform:translate(0px,6px)}50.240%{opacity:1;transform:translate(0px,215px)}51.490%{opacity:.45;transform:translate(62px,215px)}56.074%{opacity:.45;transform:translate(462px,215px)}57.740%{opacity:0;transform:translate(482px,215px)}100.000%{opacity:0;transform:translate(482px,215px)}}.a17{animation:a17 12s linear infinite}
+@keyframes a18{0.000%{opacity:0;transform:translate(0px,0px)}23.393%{opacity:0;transform:translate(0px,0px)}24.227%{opacity:1;transform:translate(0px,6px)}77.694%{opacity:1;transform:translate(0px,404px)}80.194%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a18{animation:a18 12s linear infinite}
+@keyframes a19{0.000%{opacity:0;transform:translate(0px,0px)}25.444%{opacity:0;transform:translate(0px,0px)}26.278%{opacity:1;transform:translate(0px,6px)}61.063%{opacity:1;transform:translate(0px,265px)}62.313%{opacity:.45;transform:translate(66px,265px)}66.896%{opacity:.45;transform:translate(466px,265px)}68.563%{opacity:0;transform:translate(486px,265px)}100.000%{opacity:0;transform:translate(486px,265px)}}.a19{animation:a19 12s linear infinite}
+@keyframes a20{0.000%{opacity:0;transform:translate(0px,0px)}27.495%{opacity:0;transform:translate(0px,0px)}28.329%{opacity:1;transform:translate(0px,6px)}81.796%{opacity:1;transform:translate(0px,404px)}84.296%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a20{animation:a20 12s linear infinite}
+@keyframes a21{0.000%{opacity:0;transform:translate(0px,0px)}29.546%{opacity:0;transform:translate(0px,0px)}30.380%{opacity:1;transform:translate(0px,6px)}83.847%{opacity:1;transform:translate(0px,404px)}86.347%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a21{animation:a21 12s linear infinite}
+@keyframes a22{0.000%{opacity:0;transform:translate(0px,0px)}31.597%{opacity:0;transform:translate(0px,0px)}32.430%{opacity:1;transform:translate(0px,6px)}53.775%{opacity:1;transform:translate(0px,165px)}55.025%{opacity:.45;transform:translate(47px,165px)}59.608%{opacity:.45;transform:translate(447px,165px)}61.275%{opacity:0;transform:translate(467px,165px)}100.000%{opacity:0;transform:translate(467px,165px)}}.a22{animation:a22 12s linear infinite}
+@keyframes a23{0.000%{opacity:0;transform:translate(0px,0px)}33.648%{opacity:0;transform:translate(0px,0px)}34.481%{opacity:1;transform:translate(0px,6px)}87.949%{opacity:1;transform:translate(0px,404px)}90.449%{opacity:0;transform:translate(0px,410px)}100.000%{opacity:0;transform:translate(0px,410px)}}.a23{animation:a23 12s linear infinite}
+@keyframes a24{0.000%{opacity:0;transform:translate(0px,0px)}35.699%{opacity:0;transform:translate(0px,0px)}36.532%{opacity:1;transform:translate(0px,6px)}64.597%{opacity:1;transform:translate(0px,215px)}65.847%{opacity:.45;transform:translate(51px,215px)}70.430%{opacity:.45;transform:translate(451px,215px)}72.097%{opacity:0;transform:translate(471px,215px)}100.000%{opacity:0;transform:translate(471px,215px)}}.a24{animation:a24 12s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="542" rx="16" fill="#1b2534"/>
+<rect x="32" y="66" width="80" height="404" rx="14" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="124" y="105.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 125.0H104" stroke="#ff9a89" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="155.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 175.0H104" stroke="#ffc27a" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="205.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 225.0H104" stroke="#ffc27a" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="255.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 275.0H104" stroke="#ffc27a" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="305.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 325.0H104" stroke="#ffc27a" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="355.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 375.0H104" stroke="#94c0f5" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<rect x="124" y="405.0" width="816" height="40" rx="10" fill="#2a3950" fill-opacity=".6"/>
+<path d="M40 425.0H104" stroke="#7f97b8" stroke-width="2" stroke-opacity=".55" stroke-dasharray="4 5"/>
+<circle class="a7" opacity="0" cx="48" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a8" opacity="0" cx="71" cy="60" r="5" fill="#ff9a89"/>
+<circle class="a9" opacity="0" cx="94" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a10" opacity="0" cx="67" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a11" opacity="0" cx="90" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a12" opacity="0" cx="63" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a13" opacity="0" cx="86" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a14" opacity="0" cx="59" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a15" opacity="0" cx="82" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a16" opacity="0" cx="55" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a17" opacity="0" cx="78" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a18" opacity="0" cx="51" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a19" opacity="0" cx="74" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a20" opacity="0" cx="97" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a21" opacity="0" cx="70" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a22" opacity="0" cx="93" cy="60" r="5" fill="#ffc27a"/>
+<circle class="a23" opacity="0" cx="66" cy="60" r="5" fill="#c9d3e1"/>
+<circle class="a24" opacity="0" cx="89" cy="60" r="5" fill="#ffc27a"/>
+<text x="32" y="46" font-size="18" fill="#f3f6fa" font-weight="600" text-anchor="start">3,475,226 trips come in</text>
+<text x="928" y="46" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">January 2025, as the city published it</text>
+<text x="136" y="82" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="start">Condition that marks a bad row</text>
+<text x="700" y="82" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="end">What happens</text>
+<text x="928" y="82" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="end">Trips</text>
+<text x="138" y="130" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">tpep_dropoff_datetime &lt;= tpep_pickup_datetime</text>
+<text x="700" y="130" font-size="13.5" fill="#ff9a89" font-weight="600" text-anchor="end">dropped</text>
+<text x="926" y="130" font-size="15" fill="#ff9a89" font-weight="600" text-anchor="end" class="a0">2,051</text>
+<text x="138" y="180" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">trip_distance &gt; 100</text>
+<text x="700" y="180" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="end">set aside in a file</text>
+<text x="926" y="180" font-size="15" fill="#ffc27a" font-weight="600" text-anchor="end" class="a1">162</text>
+<text x="138" y="230" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">passenger_count &lt;= 0</text>
+<text x="700" y="230" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="end">set aside in a file</text>
+<text x="926" y="230" font-size="15" fill="#ffc27a" font-weight="600" text-anchor="end" class="a2">24,464</text>
+<text x="138" y="280" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">fare_amount &lt; 0</text>
+<text x="700" y="280" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="end">set aside in a file</text>
+<text x="926" y="280" font-size="15" fill="#ffc27a" font-weight="600" text-anchor="end" class="a3">144,078</text>
+<text x="138" y="330" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">total_amount &lt; 0</text>
+<text x="700" y="330" font-size="13.5" fill="#ffc27a" font-weight="600" text-anchor="end">set aside in a file</text>
+<text x="926" y="330" font-size="15" fill="#ffc27a" font-weight="600" text-anchor="end" class="a4">321</text>
+<text x="138" y="380" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">year(tpep_pickup_datetime) &lt;&gt; 2025</text>
+<text x="700" y="380" font-size="13.5" fill="#94c0f5" font-weight="600" text-anchor="end">kept, and marked</text>
+<text x="926" y="380" font-size="15" fill="#94c0f5" font-weight="600" text-anchor="end" class="a5">21</text>
+<text x="138" y="430" font-size="13" fill="#f3f6fa" font-weight="400" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">passenger_count IS NULL</text>
+<text x="700" y="430" font-size="13.5" fill="#7f97b8" font-weight="600" text-anchor="end">kept, only counted</text>
+<text x="926" y="430" font-size="15" fill="#7f97b8" font-weight="600" text-anchor="end" class="a6">540,149</text>
+<text x="32" y="496" font-size="18" fill="#7cc5a4" font-weight="600" text-anchor="start">3,304,150 trips are kept</text>
+<text x="32" y="518" font-size="13" fill="#afbccf" font-weight="400" text-anchor="start">They become a new dataset, trips_clean. The original isn’t changed.</text>
+<text x="928" y="496" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">A trip is removed by the first rule it matches. Rules nothing matched aren’t shown.</text>
+</svg>

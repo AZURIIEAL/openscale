@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="374" viewBox="0 0 960 374" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>What happens in the frontend when a screen needs data</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}3.125%{opacity:1}8.750%{opacity:1}11.875%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 8s linear infinite}
+@keyframes a1{0.000%{opacity:0}83.750%{opacity:0}86.875%{opacity:1}95.000%{opacity:1}98.125%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 8s linear infinite}
+@keyframes a2{0.000%{opacity:0}13.750%{opacity:0}16.875%{opacity:1}21.250%{opacity:1}24.375%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 8s linear infinite}
+@keyframes a3{0.000%{opacity:0}73.750%{opacity:0}76.875%{opacity:1}82.500%{opacity:1}85.625%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 8s linear infinite}
+@keyframes a4{0.000%{opacity:0}26.250%{opacity:0}29.375%{opacity:1}33.750%{opacity:1}36.875%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 8s linear infinite}
+@keyframes a5{0.000%{opacity:0}63.750%{opacity:0}66.875%{opacity:1}72.500%{opacity:1}75.625%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 8s linear infinite}
+@keyframes a6{0.000%{opacity:0}38.750%{opacity:0}41.875%{opacity:1}45.000%{opacity:1}48.125%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 8s linear infinite}
+@keyframes a7{0.000%{opacity:0}55.000%{opacity:0}58.125%{opacity:1}62.500%{opacity:1}65.625%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 8s linear infinite}
+@keyframes a8{0.000%{opacity:0}50.000%{opacity:0}53.125%{opacity:1}56.250%{opacity:1}59.375%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 8s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:24.2px}7.500%{stroke-dashoffset:24.2px}15.000%{stroke-dashoffset:-39.0px}100.000%{stroke-dashoffset:-39.0px}}.a9{animation:a9 8s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:22.5px}82.500%{stroke-dashoffset:22.5px}87.500%{stroke-dashoffset:-36.0px}100.000%{stroke-dashoffset:-36.0px}}.a10{animation:a10 8s linear infinite}
+@keyframes a11{0.000%{stroke-dashoffset:27.5px}20.000%{stroke-dashoffset:27.5px}27.500%{stroke-dashoffset:-45.0px}100.000%{stroke-dashoffset:-45.0px}}.a11{animation:a11 8s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:25.8px}72.500%{stroke-dashoffset:25.8px}77.500%{stroke-dashoffset:-42.0px}100.000%{stroke-dashoffset:-42.0px}}.a12{animation:a12 8s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:21.4px}32.500%{stroke-dashoffset:21.4px}40.000%{stroke-dashoffset:-34.0px}100.000%{stroke-dashoffset:-34.0px}}.a13{animation:a13 8s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:19.8px}62.500%{stroke-dashoffset:19.8px}67.500%{stroke-dashoffset:-31.0px}100.000%{stroke-dashoffset:-31.0px}}.a14{animation:a14 8s linear infinite}
+@keyframes a15{0.000%{stroke-dashoffset:29.7px}45.000%{stroke-dashoffset:29.7px}52.500%{stroke-dashoffset:-49.0px}100.000%{stroke-dashoffset:-49.0px}}.a15{animation:a15 8s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:28.0px}52.500%{stroke-dashoffset:28.0px}57.500%{stroke-dashoffset:-46.0px}100.000%{stroke-dashoffset:-46.0px}}.a16{animation:a16 8s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="374" rx="16" fill="#1b2534"/>
+<rect x="24" y="32" width="578" height="324" rx="16" fill="#223044" fill-opacity=".45" stroke="#3f516d" stroke-width="1.5"/>
+<path d="M196 136L229 136" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(229 136) rotate(0)"/>
+<path class="a9" d="M196 136L229 136" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="18.2 266.0" stroke-dashoffset="24.2"/>
+<path d="M229 164L199 164" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(199 164) rotate(180)"/>
+<path class="a10" d="M229 164L199 164" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="16.5 260.0" stroke-dashoffset="22.5"/>
+<path d="M388 136L427 136" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(427 136) rotate(0)"/>
+<path class="a11" d="M388 136L427 136" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="21.5 278.0" stroke-dashoffset="27.5"/>
+<path d="M427 164L391 164" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(391 164) rotate(180)"/>
+<path class="a12" d="M427 164L391 164" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="19.8 272.0" stroke-dashoffset="25.8"/>
+<path d="M586 136L614 136" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(614 136) rotate(0)"/>
+<path class="a13" d="M586 136L614 136" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="15.4 256.0" stroke-dashoffset="21.4"/>
+<path d="M614 164L589 164" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(589 164) rotate(180)"/>
+<path class="a14" d="M614 164L589 164" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="13.8 250.0" stroke-dashoffset="19.8"/>
+<path d="M751 136L794 136" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(794 136) rotate(0)"/>
+<path class="a15" d="M751 136L794 136" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="23.7 286.0" stroke-dashoffset="29.7"/>
+<path d="M794 164L754 164" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(754 164) rotate(180)"/>
+<path class="a16" d="M794 164L754 164" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="22.0 280.0" stroke-dashoffset="28.0"/>
+<path d="M310 278L310 199" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(310 199) rotate(-90)"/>
+<text x="42" y="59" font-size="13" fill="#afbccf" font-weight="600" text-anchor="start">One screen’s folder, src/domains/pipelines</text>
+<rect x="40" y="104" width="156" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="40" y="104" width="156" height="92" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="40" y="104" width="156" height="92" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="118" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">ui</text>
+<text x="118" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">what you see:</text>
+<text x="118" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">PipelinesPanel</text>
+<rect x="232" y="104" width="156" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="232" y="104" width="156" height="92" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="232" y="104" width="156" height="92" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="310" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">application</text>
+<text x="310" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">a hook, and what it</text>
+<text x="310" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">needs: a gateway</text>
+<rect x="430" y="104" width="156" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="430" y="104" width="156" height="92" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="430" y="104" width="156" height="92" rx="10" class="a5" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="508" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">infrastructure</text>
+<text x="508" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">the gateway that</text>
+<text x="508" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">calls the API</text>
+<rect x="617" y="104" width="134" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="617" y="104" width="134" height="92" rx="10" class="a6" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="617" y="104" width="134" height="92" rx="10" class="a7" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="684" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">httpClient</text>
+<text x="684" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">shared: cookies,</text>
+<text x="684" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">errors</text>
+<rect x="797" y="104" width="138" height="92" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="797" y="104" width="138" height="92" rx="10" class="a8" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="866" y="146" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="866" y="165" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">/api/projects/…</text>
+<rect x="140" y="280" width="340" height="64" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<text x="310" y="308" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">domain</text>
+<text x="310" y="327" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">plain types and rules: no React, no fetch, all tested</text>
+<text x="628" y="296" font-size="13" fill="#afbccf" font-weight="400" text-anchor="start">Every request names the project,</text>
+<text x="628" y="315" font-size="13" fill="#afbccf" font-weight="400" text-anchor="start">so one project’s data never shows</text>
+<text x="628" y="334" font-size="13" fill="#afbccf" font-weight="400" text-anchor="start">in another.</text>
+</svg>

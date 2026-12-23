@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>Three models of the same house prices, each given more columns to learn from</title>
+<style>
+@keyframes a0{0.000%{opacity:0}2.055%{opacity:0}3.767%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 14.6s linear infinite}
+@keyframes a1{0.000%{opacity:0}29.452%{opacity:0}31.164%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 14.6s linear infinite}
+@keyframes a2{0.000%{opacity:0}29.452%{opacity:0}31.164%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 14.6s linear infinite}
+@keyframes a3{0.000%{opacity:0}29.452%{opacity:0}31.164%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 14.6s linear infinite}
+@keyframes a4{0.000%{opacity:0}56.849%{opacity:0}58.562%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 14.6s linear infinite}
+@keyframes a5{0.000%{opacity:0}56.849%{opacity:0}58.562%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 14.6s linear infinite}
+@keyframes a6{0.000%{opacity:0}56.849%{opacity:0}58.562%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 14.6s linear infinite}
+@keyframes a7{0.000%{opacity:0}56.849%{opacity:0}58.562%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 14.6s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:31.3px}4.110%{stroke-dashoffset:31.3px}8.219%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a8{animation:a8 14.6s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:31.3px}31.507%{stroke-dashoffset:31.3px}35.616%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a9{animation:a9 14.6s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:31.3px}58.904%{stroke-dashoffset:31.3px}63.014%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a10{animation:a10 14.6s linear infinite}
+@keyframes a11{0.000%{stroke-dashoffset:31.3px}10.959%{stroke-dashoffset:31.3px}15.068%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a11{animation:a11 14.6s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:31.3px}38.356%{stroke-dashoffset:31.3px}42.466%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a12{animation:a12 14.6s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:31.3px}65.753%{stroke-dashoffset:31.3px}69.863%{stroke-dashoffset:-52.0px}100.000%{stroke-dashoffset:-52.0px}}.a13{animation:a13 14.6s linear infinite}
+@keyframes a14{0.000%{opacity:0}2.055%{opacity:0}3.767%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a14{animation:a14 14.6s linear infinite}
+@keyframes a15{0.000%{transform:scaleX(0)}14.384%{transform:scaleX(0)}19.178%{transform:scaleX(1)}97.260%{transform:scaleX(1)}100.000%{transform:scaleX(0)}}.a15{animation:a15 14.6s ease-out infinite}
+@keyframes a16{0.000%{opacity:0}17.808%{opacity:0}19.521%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a16{animation:a16 14.6s linear infinite}
+@keyframes a17{0.000%{opacity:0}17.808%{opacity:0}19.521%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a17{animation:a17 14.6s linear infinite}
+@keyframes a18{0.000%{opacity:0}29.452%{opacity:0}31.164%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a18{animation:a18 14.6s linear infinite}
+@keyframes a19{0.000%{transform:scaleX(0)}41.781%{transform:scaleX(0)}46.575%{transform:scaleX(1)}97.260%{transform:scaleX(1)}100.000%{transform:scaleX(0)}}.a19{animation:a19 14.6s ease-out infinite}
+@keyframes a20{0.000%{opacity:0}45.205%{opacity:0}46.918%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a20{animation:a20 14.6s linear infinite}
+@keyframes a21{0.000%{opacity:0}45.205%{opacity:0}46.918%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a21{animation:a21 14.6s linear infinite}
+@keyframes a22{0.000%{opacity:0}56.849%{opacity:0}58.562%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a22{animation:a22 14.6s linear infinite}
+@keyframes a23{0.000%{transform:scaleX(0)}69.178%{transform:scaleX(0)}73.973%{transform:scaleX(1)}97.260%{transform:scaleX(1)}100.000%{transform:scaleX(0)}}.a23{animation:a23 14.6s ease-out infinite}
+@keyframes a24{0.000%{opacity:0}72.603%{opacity:0}74.315%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a24{animation:a24 14.6s linear infinite}
+@keyframes a25{0.000%{opacity:0}72.603%{opacity:0}74.315%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a25{animation:a25 14.6s linear infinite}
+@keyframes a26{0.000%{opacity:0}16.438%{opacity:0}18.151%{opacity:1}28.082%{opacity:1}29.795%{opacity:0}100.000%{opacity:0}}.a26{animation:a26 14.6s linear infinite}
+@keyframes a27{0.000%{opacity:0}43.836%{opacity:0}45.548%{opacity:1}55.479%{opacity:1}57.192%{opacity:0}100.000%{opacity:0}}.a27{animation:a27 14.6s linear infinite}
+@keyframes a28{0.000%{opacity:0}71.233%{opacity:0}72.945%{opacity:1}97.260%{opacity:1}98.973%{opacity:0}100.000%{opacity:0}}.a28{animation:a28 14.6s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="424" rx="16" fill="#1b2534"/>
+<rect x="32" y="120" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="148" y="120" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="32" y="164" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="148" y="164" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="32" y="208" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="148" y="208" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="32" y="252" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="148" y="252" width="108" height="34" rx="9" fill="#2a3950" stroke="#3f516d" stroke-width="1.5"/>
+<path d="M266 200L312 200" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(312 200) rotate(0)"/>
+<path class="a8" d="M266 200L312 200" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<path class="a9" d="M266 200L312 200" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<path class="a10" d="M266 200L312 200" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<rect x="318" y="120" width="236" height="166" rx="12" fill="#223044" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="338" y="162" width="154" height="30" rx="6" fill="#94c0f5" fill-opacity=".3"/><rect x="496" y="162" width="38" height="30" rx="6" fill="#7cc5a4" fill-opacity=".35"/>
+<path d="M554 200L600 200" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(600 200) rotate(0)"/>
+<path class="a11" d="M554 200L600 200" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<path class="a12" d="M554 200L600 200" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<path class="a13" d="M554 200L600 200" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="25.3 292.0" stroke-dashoffset="31.3"/>
+<rect x="620" y="142" width="220" height="20" rx="5" fill="#2a3950"/>
+<rect x="620" y="204" width="220" height="20" rx="5" fill="#2a3950"/>
+<rect x="620" y="266" width="220" height="20" rx="5" fill="#2a3950"/>
+<text x="32" y="42" font-size="18" fill="#f3f6fa" font-weight="600" text-anchor="start">Guess what a house costs</text>
+<text x="32" y="64" font-size="13" fill="#afbccf" font-weight="400" text-anchor="start">A dataset of 19,675 Californian blocks. You pick the column to predict and the columns to learn from.</text>
+<text x="32" y="106" font-size="13" fill="#c9d3e1" font-weight="600" text-anchor="start">Learns from</text>
+<text x="86" y="142" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">income</text>
+<g class="a0"><rect x="32" y="120" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="86" y="142" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">income</text></g>
+<text x="202" y="142" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">longitude</text>
+<g class="a1"><rect x="148" y="120" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="202" y="142" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">longitude</text></g>
+<text x="86" y="186" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">latitude</text>
+<g class="a2"><rect x="32" y="164" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="86" y="186" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">latitude</text></g>
+<text x="202" y="186" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">near the sea?</text>
+<g class="a3"><rect x="148" y="164" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="202" y="186" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">near the sea?</text></g>
+<text x="86" y="230" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">age</text>
+<g class="a4"><rect x="32" y="208" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="86" y="230" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">age</text></g>
+<text x="202" y="230" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">rooms</text>
+<g class="a5"><rect x="148" y="208" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="202" y="230" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">rooms</text></g>
+<text x="86" y="274" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">people</text>
+<g class="a6"><rect x="32" y="252" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="86" y="274" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">people</text></g>
+<text x="202" y="274" font-size="13" fill="#afbccf" font-weight="400" text-anchor="middle">bedrooms</text>
+<g class="a7"><rect x="148" y="252" width="108" height="34" rx="9" fill="#2a3950" stroke="#ffc27a" stroke-width="2"/><text x="202" y="274" font-size="13" fill="#f3f6fa" font-weight="600" text-anchor="middle">bedrooms</text></g>
+<text x="436" y="146" font-size="14" fill="#f3f6fa" font-weight="600" text-anchor="middle">Split the rows</text>
+<text x="415" y="182" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="middle">learn from 80%</text>
+<text x="515" y="182" font-size="12.5" fill="#f3f6fa" font-weight="400" text-anchor="middle">20%</text>
+<text x="436" y="222" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="middle">The score comes from the 20%</text>
+<text x="436" y="241" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="middle">it has never seen, so it can’t</text>
+<text x="436" y="260" font-size="13" fill="#c9d3e1" font-weight="400" text-anchor="middle">win by remembering.</text>
+<text x="620" y="106" font-size="13" fill="#c9d3e1" font-weight="600" text-anchor="start">R², where 1 is perfect</text>
+<text x="936" y="106" font-size="13" fill="#c9d3e1" font-weight="600" text-anchor="end">off by, on average</text>
+<text x="620" y="134" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="start" class="a14">1 column</text>
+<rect class="a15" style="transform-origin:620px 0" x="620" y="142" width="92.4" height="20" rx="5" fill="#7f97b8"/>
+<text x="850" y="157" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start" class="a16">0.42</text>
+<text x="936" y="157" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="end" class="a17">$57,910</text>
+<text x="620" y="196" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="start" class="a18">+ where it is</text>
+<rect class="a19" style="transform-origin:620px 0" x="620" y="204" width="174.8" height="20" rx="5" fill="#7f97b8"/>
+<text x="850" y="219" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start" class="a20">0.79</text>
+<text x="936" y="219" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="end" class="a21">$31,185</text>
+<text x="620" y="258" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="start" class="a22">+ the house itself</text>
+<rect class="a23" style="transform-origin:620px 0" x="620" y="266" width="179.5" height="20" rx="5" fill="#ffc27a"/>
+<text x="850" y="281" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="start" class="a24">0.82</text>
+<text x="936" y="281" font-size="14" fill="#ffc27a" font-weight="600" text-anchor="end" class="a25">$29,233</text>
+<g class="a26" opacity="0"><text x="480" y="376" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">Income alone explains less than half of it.</text></g>
+<g class="a27" opacity="0"><text x="480" y="376" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">Location nearly doubles the score.</text></g>
+<g class="a28"><text x="480" y="376" font-size="15" fill="#7cc5a4" font-weight="600" text-anchor="middle">The house itself adds a little. Every run is kept, so you can compare them.</text></g>
+</svg>

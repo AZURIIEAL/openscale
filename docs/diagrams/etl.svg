@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>The original taxi pipeline OpenScale grew out of</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.833%{opacity:0}2.917%{opacity:1}7.500%{opacity:1}9.583%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 12s linear infinite}
+@keyframes a1{0.000%{opacity:0}10.000%{opacity:0}12.083%{opacity:1}16.667%{opacity:1}18.750%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 12s linear infinite}
+@keyframes a2{0.000%{opacity:0}19.167%{opacity:0}21.250%{opacity:1}25.833%{opacity:1}27.917%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 12s linear infinite}
+@keyframes a3{0.000%{opacity:0}28.333%{opacity:0}30.417%{opacity:1}35.000%{opacity:1}37.083%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 12s linear infinite}
+@keyframes a4{0.000%{stroke-dashoffset:30.8px}6.667%{stroke-dashoffset:30.8px}11.667%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a4{animation:a4 12s linear infinite}
+@keyframes a5{0.000%{stroke-dashoffset:30.8px}15.833%{stroke-dashoffset:30.8px}20.833%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a5{animation:a5 12s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:30.8px}25.000%{stroke-dashoffset:30.8px}30.000%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a6{animation:a6 12s linear infinite}
+@keyframes a7{0.000%{opacity:0}33.333%{opacity:0}35.417%{opacity:1}40.000%{opacity:1}42.083%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 12s linear infinite}
+@keyframes a8{0.000%{opacity:0}41.667%{opacity:0}43.750%{opacity:1}48.333%{opacity:1}50.417%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 12s linear infinite}
+@keyframes a9{0.000%{stroke-dashoffset:50.0px}26.667%{stroke-dashoffset:50.0px}34.167%{stroke-dashoffset:-212.7px}100.000%{stroke-dashoffset:-212.7px}}.a9{animation:a9 12s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:30.8px}39.167%{stroke-dashoffset:30.8px}42.500%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a10{animation:a10 12s linear infinite}
+@keyframes a11{0.000%{opacity:0}35.000%{opacity:0}37.083%{opacity:1}41.667%{opacity:1}43.750%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 12s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:50.0px}28.333%{stroke-dashoffset:50.0px}35.833%{stroke-dashoffset:-146.4px}100.000%{stroke-dashoffset:-146.4px}}.a12{animation:a12 12s linear infinite}
+@keyframes a13{0.000%{opacity:0}46.667%{opacity:0}48.750%{opacity:1}55.000%{opacity:1}57.083%{opacity:0}100.000%{opacity:0}}.a13{animation:a13 12s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:42.9px}40.833%{stroke-dashoffset:42.9px}47.500%{stroke-dashoffset:-73.0px}100.000%{stroke-dashoffset:-73.0px}}.a14{animation:a14 12s linear infinite}
+@keyframes a15{0.000%{opacity:0}60.000%{opacity:0}62.083%{opacity:1}70.000%{opacity:1}72.083%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 12s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:50.0px}53.333%{stroke-dashoffset:50.0px}60.833%{stroke-dashoffset:-116.4px}100.000%{stroke-dashoffset:-116.4px}}.a16{animation:a16 12s linear infinite}
+@keyframes a17{0.000%{stroke-dashoffset:50.0px}54.167%{stroke-dashoffset:50.0px}60.833%{stroke-dashoffset:-116.4px}100.000%{stroke-dashoffset:-116.4px}}.a17{animation:a17 12s linear infinite}
+@keyframes a18{0.000%{stroke-dashoffset:50.0px}51.667%{stroke-dashoffset:50.0px}60.833%{stroke-dashoffset:-226.7px}100.000%{stroke-dashoffset:-226.7px}}.a18{animation:a18 12s linear infinite}
+@keyframes a19{0.000%{opacity:0}75.000%{opacity:0}77.083%{opacity:1}86.667%{opacity:1}88.750%{opacity:0}100.000%{opacity:0}}.a19{animation:a19 12s linear infinite}
+@keyframes a20{0.000%{stroke-dashoffset:50.0px}68.333%{stroke-dashoffset:50.0px}75.833%{stroke-dashoffset:-649.5px}100.000%{stroke-dashoffset:-649.5px}}.a20{animation:a20 12s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="470" rx="16" fill="#1b2534"/>
+<path d="M186 88L231 88" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(231 88) rotate(0)"/>
+<path class="a4" d="M186 88L231 88" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M390 88L435 88" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(435 88) rotate(0)"/>
+<path class="a5" d="M390 88L435 88" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M594 88L639 88" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(639 88) rotate(0)"/>
+<path class="a6" d="M594 88L639 88" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M496 127L496 222Q496 236 482 236L393 236" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(393 236) rotate(180)"/>
+<path class="a9" d="M496 127L496 222Q496 236 482 236L393 236" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 613.4" stroke-dashoffset="50.0"/>
+<path d="M234 236L189 236" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(189 236) rotate(180)"/>
+<path class="a10" d="M234 236L189 236" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M536 127L536 152Q536 166 550 166L606 166Q620 166 620 180L620 194" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(620 194) rotate(90)"/>
+<path class="a12" d="M536 127L536 152Q536 166 550 166L606 166Q620 166 620 180L620 194" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 480.7" stroke-dashoffset="50.0"/>
+<path d="M620 275L620 342" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(620 342) rotate(90)"/>
+<path class="a14" d="M620 275L620 342" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="36.9 334.0" stroke-dashoffset="42.9"/>
+<path d="M708 236L726 236Q740 236 740 250L740 282Q740 296 754 296L769 296" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(769 296) rotate(0)"/>
+<path class="a16" d="M708 236L726 236Q740 236 740 250L740 282Q740 296 754 296L769 296" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 420.7" stroke-dashoffset="50.0"/>
+<path d="M708 384L726 384Q740 384 740 370L740 338Q740 324 754 324L769 324" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(769 324) rotate(0)"/>
+<path class="a17" d="M708 384L726 384Q740 384 740 370L740 338Q740 324 754 324L769 324" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 420.7" stroke-dashoffset="50.0"/>
+<path d="M798 88L836 88Q850 88 850 102L850 262" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(850 262) rotate(90)"/>
+<path class="a18" d="M798 88L836 88Q850 88 850 102L850 262" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 641.4" stroke-dashoffset="50.0"/>
+<path d="M850 355L850 434Q850 448 836 448L323 448Q312 448 312 437L312 426" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(312 426) rotate(-90)"/>
+<path class="a20" d="M850 355L850 434Q850 448 836 448L323 448Q312 448 312 437L312 426" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1487.0" stroke-dashoffset="50.0"/>
+<rect x="30" y="49" width="156" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="30" y="49" width="156" height="78" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="75" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">TLC files</text>
+<text x="108" y="94" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">40 months,</text>
+<text x="108" y="112" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">2023 to 2026</text>
+<rect x="234" y="49" width="156" height="78" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="234" y="49" width="156" height="78" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="312" y="75" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Bronze</text>
+<text x="312" y="94" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">raw, schema</text>
+<text x="312" y="112" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">checked</text>
+<rect x="438" y="49" width="156" height="78" rx="10" fill="#2a3950" stroke="#94c0f5" stroke-width="1.5"/>
+<rect x="438" y="49" width="156" height="78" rx="10" class="a2" opacity="0" fill="#94c0f5" fill-opacity=".13" stroke="#94c0f5" stroke-width="2.5"/>
+<text x="516" y="75" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Silver</text>
+<text x="516" y="94" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">10 quality rules,</text>
+<text x="516" y="112" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">pandas</text>
+<rect x="642" y="49" width="156" height="78" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="642" y="49" width="156" height="78" rx="10" class="a3" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="720" y="75" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Gold</text>
+<text x="720" y="94" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">4 summaries,</text>
+<text x="720" y="112" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Spark</text>
+<rect x="234" y="197" width="156" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="234" y="197" width="156" height="78" rx="10" class="a7" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="312" y="223" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Kafka</text>
+<text x="312" y="242" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">a day of trips,</text>
+<text x="312" y="260" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">replayed</text>
+<rect x="30" y="197" width="156" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="30" y="197" width="156" height="78" rx="10" class="a8" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="223" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Spark Streaming</text>
+<text x="108" y="242" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">hourly totals,</text>
+<text x="108" y="260" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">printed</text>
+<rect x="532" y="197" width="176" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="532" y="197" width="176" height="78" rx="10" class="a11" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="620" y="223" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Feature store</text>
+<text x="620" y="242" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Postgres and Redis,</text>
+<text x="620" y="260" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">zone by hour</text>
+<rect x="532" y="345" width="176" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="532" y="345" width="176" height="78" rx="10" class="a13" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="620" y="371" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Fare model</text>
+<text x="620" y="390" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">scikit-learn, kept</text>
+<text x="620" y="408" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">in MLflow</text>
+<rect x="772" y="265" width="156" height="90" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="772" y="265" width="156" height="90" rx="10" class="a15" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="850" y="297" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">FastAPI</text>
+<text x="850" y="316" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">features, fares,</text>
+<text x="850" y="334" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Gold figures</text>
+<rect x="224" y="345" width="176" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="224" y="345" width="176" height="78" rx="10" class="a19" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="312" y="380" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Prometheus, Grafana</text>
+<text x="312" y="399" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">watch the API</text>
+</svg>

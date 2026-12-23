@@ -5,6 +5,8 @@ well as a password. Both providers are free to use. Each install registers
 its own app with the provider, because the provider only sends people back
 to an address it knows. That takes about five minutes per provider.
 
+![Someone with a linked account, an account with that email, or an invitation gets in. Anyone else is turned away unless sign-up is on.](diagrams/sso.svg)
+
 **Who gets in.** Signing in with a provider never creates access by
 itself. It works only when the provider has *verified* the person's email
 address and that address:

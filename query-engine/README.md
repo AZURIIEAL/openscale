@@ -5,6 +5,8 @@ profiles. Internal: no host port, only the control-plane calls it, and
 every request carries the project's dataset list, so the service never
 needs Postgres and project scoping stays in the control-plane.
 
+![A query passes the control-plane's membership check, then runs in a query engine that is locked first. It can open this project's files. Another project's files, the network and the disk are refused.](../docs/diagrams/sandbox.svg)
+
 ```
 POST /query    {project_id, sql, datasets:[{name, path}], max_rows, timeout_seconds}
 POST /preview  {project_id, dataset:{name, path}, limit}
@@ -31,14 +33,16 @@ naming it.
    **scoped to `s3://openscale-lake/projects/{project_id}/`** -- reads
    outside the project carry no credentials and fail.
 2. One view per dataset over its `data/*.parquet`.
-3. Lock-down: local filesystem disabled, configuration frozen.
+3. Lock-down (`openscale.duck.lockdown`): the session may open files under the
+   project's own lake prefix and nothing else (no network address, no local
+   file, no other project), and its settings are frozen.
 4. The SQL must parse (DuckDB's own parser) to exactly one SELECT.
 5. It runs on a worker thread; the request thread `interrupt()`s it at
    the timeout. Rows are fetched up to `max_rows + 1` to set `truncated`.
 
-This is defence in depth, not a multi-tenant boundary: give the service a
-read-only MinIO user and container limits (both in docker-compose.yml), and
-keep auth in front of the control-plane (Phase 9).
+In compose the service also has its own MinIO user that can only read the lake,
+no host port, and a memory limit per query (`DUCKDB_MEMORY_LIMIT`). DuckDB's
+version is pinned, because the lock-down depends on how it behaves.
 
 ## Run locally
 

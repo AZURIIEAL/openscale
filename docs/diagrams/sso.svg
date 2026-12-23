@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>Who gets in when they sign in with GitHub or Google</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}1.786%{opacity:1}5.714%{opacity:1}7.500%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 14s linear infinite}
+@keyframes a1{0.000%{opacity:0}8.571%{opacity:0}10.357%{opacity:1}15.000%{opacity:1}16.786%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 14s linear infinite}
+@keyframes a2{0.000%{stroke-dashoffset:36.2px}4.286%{stroke-dashoffset:36.2px}9.286%{stroke-dashoffset:-61.0px}100.000%{stroke-dashoffset:-61.0px}}.a2{animation:a2 14s linear infinite}
+@keyframes a3{0.000%{opacity:0}18.571%{opacity:0}20.357%{opacity:1}25.714%{opacity:1}27.500%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 14s linear infinite}
+@keyframes a4{0.000%{stroke-dashoffset:44.0px}14.286%{stroke-dashoffset:44.0px}19.286%{stroke-dashoffset:-75.0px}100.000%{stroke-dashoffset:-75.0px}}.a4{animation:a4 14s linear infinite}
+@keyframes a5{0.000%{opacity:0}30.714%{opacity:0}32.500%{opacity:1}37.143%{opacity:1}38.929%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 14s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:30.8px}26.429%{stroke-dashoffset:30.8px}31.429%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a6{animation:a6 14s linear infinite}
+@keyframes a7{0.000%{opacity:0}40.714%{opacity:0}42.500%{opacity:1}47.857%{opacity:1}49.643%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 14s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:44.0px}36.429%{stroke-dashoffset:44.0px}41.429%{stroke-dashoffset:-75.0px}100.000%{stroke-dashoffset:-75.0px}}.a8{animation:a8 14s linear infinite}
+@keyframes a9{0.000%{opacity:0}52.857%{opacity:0}54.643%{opacity:1}59.286%{opacity:1}61.071%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 14s linear infinite}
+@keyframes a10{0.000%{stroke-dashoffset:30.8px}48.571%{stroke-dashoffset:30.8px}53.571%{stroke-dashoffset:-51.0px}100.000%{stroke-dashoffset:-51.0px}}.a10{animation:a10 14s linear infinite}
+@keyframes a11{0.000%{opacity:0}62.857%{opacity:0}64.643%{opacity:1}70.000%{opacity:1}71.786%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 14s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:44.0px}58.571%{stroke-dashoffset:44.0px}63.571%{stroke-dashoffset:-75.0px}100.000%{stroke-dashoffset:-75.0px}}.a12{animation:a12 14s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:50.0px}69.286%{stroke-dashoffset:50.0px}76.429%{stroke-dashoffset:-562.4px}100.000%{stroke-dashoffset:-562.4px}}.a13{animation:a13 14s linear infinite}
+@keyframes a14{0.000%{opacity:0}75.714%{opacity:0}77.500%{opacity:1}95.714%{opacity:1}97.500%{opacity:0}100.000%{opacity:0}}.a14{animation:a14 14s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="440" rx="16" fill="#1b2534"/>
+<path d="M192 90L247 90" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(247 90) rotate(0)"/>
+<path class="a2" d="M192 90L247 90" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="30.3 310.0" stroke-dashoffset="36.2"/>
+<path d="M336 129L336 198" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(336 198) rotate(90)"/>
+<path class="a4" d="M336 129L336 198" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="38.0 338.0" stroke-dashoffset="44.0"/>
+<path d="M422 90L467 90" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(467 90) rotate(0)"/>
+<path class="a6" d="M422 90L467 90" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M556 129L556 198" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(556 198) rotate(90)"/>
+<path class="a8" d="M556 129L556 198" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="38.0 338.0" stroke-dashoffset="44.0"/>
+<path d="M642 90L687 90" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(687 90) rotate(0)"/>
+<path class="a10" d="M642 90L687 90" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="24.8 290.0" stroke-dashoffset="30.8"/>
+<path d="M776 129L776 198" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(776 198) rotate(90)"/>
+<path class="a12" d="M776 129L776 198" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="38.0 338.0" stroke-dashoffset="44.0"/>
+<path d="M862 90L896 90Q910 90 910 104L910 352Q910 366 896 366L667 366" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(667 366) rotate(180)"/>
+<path class="a13" d="M862 90L896 90Q910 90 910 104L910 352Q910 366 896 366L667 366" fill="none" stroke="#ff9a89" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1312.7" stroke-dashoffset="50.0"/>
+<rect x="24" y="51" width="168" height="78" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="24" y="51" width="168" height="78" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="108" y="77" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">GitHub or Google</text>
+<text x="108" y="96" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">“this really is</text>
+<text x="108" y="114" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">sam@acme.example”</text>
+<rect x="250" y="51" width="172" height="78" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="250" y="51" width="172" height="78" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="336" y="86" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Linked before?</text>
+<text x="336" y="105" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">by the provider’s own id</text>
+<rect x="250" y="201" width="172" height="70" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="250" y="201" width="172" height="70" rx="10" class="a3" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="336" y="232" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Signed in</text>
+<text x="336" y="251" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">as that account</text>
+<text x="346" y="168" font-size="13" fill="#7cc5a4" font-weight="600" text-anchor="start">yes</text>
+<rect x="470" y="51" width="172" height="78" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="470" y="51" width="172" height="78" rx="10" class="a5" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="556" y="86" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">An account with</text>
+<text x="556" y="105" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">this email?</text>
+<text x="446" y="80" font-size="13" fill="#afbccf" font-weight="600" text-anchor="middle">no</text>
+<rect x="470" y="201" width="172" height="70" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="470" y="201" width="172" height="70" rx="10" class="a7" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="556" y="232" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Linked, signed in</text>
+<text x="556" y="251" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">from now on by id</text>
+<text x="566" y="168" font-size="13" fill="#7cc5a4" font-weight="600" text-anchor="start">yes</text>
+<rect x="690" y="51" width="172" height="78" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="690" y="51" width="172" height="78" rx="10" class="a9" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="776" y="86" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">An invitation for</text>
+<text x="776" y="105" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">this email?</text>
+<text x="666" y="80" font-size="13" fill="#afbccf" font-weight="600" text-anchor="middle">no</text>
+<rect x="690" y="201" width="172" height="70" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="690" y="201" width="172" height="70" rx="10" class="a11" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="776" y="232" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Joins with that role</text>
+<text x="776" y="251" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">and is signed in</text>
+<text x="786" y="168" font-size="13" fill="#7cc5a4" font-weight="600" text-anchor="start">yes</text>
+<text x="898" y="300" font-size="13" fill="#afbccf" font-weight="600" text-anchor="end">no</text>
+<rect x="456" y="329" width="208" height="74" rx="10" fill="#2a3950" stroke="#ff9a89" stroke-width="1.5"/>
+<rect x="456" y="329" width="208" height="74" rx="10" class="a14" opacity="0" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/>
+<text x="560" y="353" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Turned away</text>
+<text x="560" y="372" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">unless the install allows</text>
+<text x="560" y="390" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">sign-up</text>
+<text x="32" y="352" font-size="13.5" fill="#c9d3e1" font-weight="400" text-anchor="start">The provider must have verified the email.</text>
+<text x="32" y="374" font-size="13.5" fill="#c9d3e1" font-weight="400" text-anchor="start">Signing in never gives access by itself:</text>
+<text x="32" y="396" font-size="13.5" fill="#c9d3e1" font-weight="400" text-anchor="start">someone has to have let them in first.</text>
+</svg>

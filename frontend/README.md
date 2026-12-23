@@ -3,11 +3,19 @@
 The OpenScale console: React 19 + TypeScript + Vite 8, styled with
 Tailwind CSS v4 and OpenScale's own design system (dark evening blue by default, with a light theme). All
 data comes from the [control-plane](../control-plane/README.md) API. The
-frontend never talks to Postgres, Kafka, MinIO or Docker directly.
+frontend never talks to Postgres, Kafka, MinIO or Docker directly. The one
+exception is the notebook editor, which also uses Jupyter's own API.
 
 Stack: React 19 · React Router 7 · TanStack Query 5 (server state) ·
 Zustand 5 (UI state) · Tailwind CSS 4 · lucide-react · oxlint. Charts are
 hand-rolled SVG components; there's no chart library.
+
+| | |
+|---|---|
+| ![Home](../docs/screens/home.png) | ![Dashboards in the light theme](../docs/screens/light.png) |
+| ![Data Catalog](../docs/screens/catalog.png) | ![Members](../docs/screens/members.png) |
+
+The [main README](../README.md#what-it-looks-like) shows the other screens.
 
 ## Run it
 
@@ -28,7 +36,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build locally |
 | `npm run build:demo` | The [live demo](#the-live-demo), to `dist-demo/` |
 | `npm run lint` | oxlint |
-| `npm test` | vitest, over the pure `domain/rules.ts` and `shared/project/rules.ts` modules |
+| `npm test` | vitest, over the pure modules (`domain/`, `rules.ts`, the demo server) |
 
 ### Environment
 
@@ -56,39 +64,52 @@ src/
   app/            App root, router, shell container, theme store, accent presets
   domains/        One folder per screen (see below)
   shared/
-    api/          httpClient: the fetch wrapper all HTTP gateways build on
-    design-system/  Panel, Well, Led, Toggle, RunButton, StatCard, gauges, icons, tokens.css, fonts
-    layout/       AppShell, Sidebar, TopBar, SearchBar (⌘K), navigation.ts (nav entries + paths)
-    project/      Projects: current-project hook, switcher, new-project screen, /p/:slug layout, route/API path rules
-    search/       Global search: entities, ranking rules, hook
-    types/        Shared status types
+    api/            httpClient (every HTTP gateway builds on it) and liveSocket (reconnecting WebSockets)
+    auth/           Session, roles and what they allow, sign-in, account and invitation screens
+    code/           The CodeMirror editor and its colours
+    design-system/  Panel, Button, Dialog, Tabs, Field, Notice, tables and lists, tokens.css, fonts
+    layout/         AppShell, Sidebar, TopBar, SearchBar (⌘K), navigation.ts (nav entries + paths)
+    license/        The license panel in Settings
+    project/        Current-project hook, switcher, new-project screen, /p/:slug layout, route/API path rules
+    search/         Global search: entities, ranking rules, hook
+    types/          Shared status types
+  demo/           The live demo's recording and its replay (see below)
   assets/fonts/   Self-hosted Onest + JetBrains Mono (variable)
 ```
 
 ### Domains
 
-Each screen is a self-contained domain with the same four layers:
+Each screen is a self-contained domain with the same layers:
+
+![A screen asks a hook, the hook asks its gateway, the gateway calls the control-plane through httpClient, and the answer comes back. The domain layer beside them is plain types and rules.](../docs/diagrams/layers.svg)
 
 ```
 domains/pipelines/
-  domain/          Plain types + pure rules (no React, no fetch)
+  domain/          Plain types + pure rules (no React, no fetch), with tests
   application/     Gateway interfaces the domain owns + TanStack Query hooks (useJobRuns, useTriggerJob, …)
-  infrastructure/  Gateway implementations: http*Gateway (real) and mock*Gateway (offline)
+  infrastructure/  The http*Gateway that implements them
   ui/              React components for the screen
 ```
 
+Project screens live under `/p/{slug}`; the last group belongs to the install.
+
 | Domain | Screen | Route |
 |---|---|---|
-| `home` | Home | `/` |
-| `pipelines` | Pipelines | `/pipelines` |
-| `sql-editor` | SQL Editor | `/sql-editor` |
-| `data-catalog` | Data Catalog | `/data-catalog` |
-| `notebooks` | Notebooks | `/notebooks` |
-| `ml-workbench` | ML Workbench | `/ml-workbench` |
-| `streaming` | Streaming | `/streaming` |
-| `dashboards` | Dashboards | `/dashboards` |
+| `home` | Home | `/p/{slug}` |
+| `pipelines` | Pipelines | `…/pipelines` |
+| `sql-editor` | SQL Editor | `…/sql-editor` |
+| `data-catalog`, `datasets` | Data Catalog | `…/data-catalog` |
+| `notebooks` | Notebooks | `…/notebooks` |
+| `ml-workbench` | ML Workbench | `…/ml-workbench` |
+| `streaming` | Streaming | `…/streaming` |
+| `dashboards` | Dashboards, and the charts | `…/dashboards` |
+| `assistant` | Assistant | `…/assistant` |
+| `suggestions` | Suggestions | `…/suggestions` |
+| `notifications` | The bell in the top bar | |
 | `system-health` | Infrastructure | `/infrastructure` |
 | `connections` | Settings | `/connections` |
+
+Members (`/members`) and Account (`/account`) are in `shared/auth/ui`.
 
 **The dependency rule:** UI → application hooks → gateway *interface*.
 Each domain picks its implementation in exactly one place, a
@@ -96,14 +117,12 @@ Each domain picks its implementation in exactly one place, a
 [`useJobRuns.ts`](src/domains/pipelines/application/useJobRuns.ts):
 
 ```ts
-const gateway = httpJobsGateway;   // swap to mockJobsGateway to work without the control-plane
+const gateway = httpJobsGateway;   // the only line that knows which one is used
 ```
 
 Code shared by every screen goes in `src/shared/`. A domain may reuse
 another domain's public pieces when it's really showing the same data.
-`data-catalog` does this: it reuses the SQL Editor's query engine and
-results table for table previews, and the Pipelines hooks for its lineage
-view. It doesn't copy that code.
+`data-catalog` does this: its screen is the `datasets` domain's panel.
 
 ## Adding a screen
 
@@ -114,6 +133,10 @@ view. It doesn't copy that code.
    which is the source of truth for path strings.
 3. Add the matching route in [`src/app/router.tsx`](src/app/router.tsx) --
    under `/p/:projectSlug` for a project screen, top-level for a system one.
+4. If it needs data, add the endpoint to the control-plane first, then an
+   `http*Gateway` that calls it through `shared/api/httpClient`.
+5. Add any new route the screen reads to `src/demo/record.mjs`, so the live
+   demo can show it.
 
 ## Projects
 
@@ -129,10 +152,10 @@ Dashboards is the project's charted saved queries (`SavedQueriesDashboard`);
 Streaming is `ProjectStreamingScreen`. Pipelines lists the catalog jobs whose
 `requiresFeature` the project has, above them the project's saved pipelines
 (`PipelinesPanel`, `PipelineEditor`).
-4. If it needs data, add the endpoint to the control-plane first, then an
-   `http*Gateway` that calls it through `shared/api/httpClient`.
 
 ## Design system
+
+[`DESIGN.md`](../DESIGN.md) describes the look and its rules. In code:
 
 - **Tokens** live in
   [`src/shared/design-system/tokens.css`](src/shared/design-system/tokens.css):
@@ -140,8 +163,9 @@ Streaming is `ProjectStreamingScreen`. Pipelines lists the catalog jobs whose
   radii. Reuse them instead of writing colors inline.
 - **Primitives** are exported from
   [`src/shared/design-system/index.ts`](src/shared/design-system/index.ts):
-  surfaces (`Panel`, `Well`), controls (`Button`, `RunButton`, `Toggle`,
-  `SegmentedToggle`) and live state (`Led`, `StatusPill`, `ProgressMeter`).
+  layout (`Panel`, `PanelHeader`, `Tabs`, `Dialog`), controls (`Button`,
+  `RunButton`, `Toggle`, `Field`) and state (`Notice`, `Loading`, `Empty`,
+  `StatusPill`, `ProgressMeter`).
   Form fields use the `os-field` class from `primitives.css`.
 - **Appearance** (theme, accent, chart style, text size) is
   chosen on the Settings screen, held in
@@ -149,6 +173,8 @@ Streaming is `ProjectStreamingScreen`. Pipelines lists the catalog jobs whose
   control-plane (`/api/appearance-settings`).
 
 ## The live demo
+
+![A throwaway install is recorded into JSON files and published with the real app on GitHub Pages. In the browser, requests are caught before they leave and answered from the recording.](../docs/diagrams/demo.svg)
 
 https://azuriieal.github.io/openscale/ is this app over a recording. In that
 build (`--mode demo`), `src/demo/install.ts` answers `fetch()` and WebSockets
@@ -162,7 +188,7 @@ public), let its jobs finish, and run:
 ```bash
 node src/demo/record.mjs http://localhost:5173
 npm run build:demo
-python ../docs/make_diagrams.py   # the README's first diagram uses the recording
+python ../docs/make_diagrams.py   # several README diagrams use the recording
 ```
 
 [`pages.yml`](../.github/workflows/pages.yml) publishes it when `main` changes.

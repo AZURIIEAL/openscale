@@ -1,11 +1,15 @@
 # OpenScale
 
+[![CI](https://github.com/AZURIIEAL/openscale/actions/workflows/ci.yml/badge.svg)](https://github.com/AZURIIEAL/openscale/actions/workflows/ci.yml)
+[![Live demo](https://github.com/AZURIIEAL/openscale/actions/workflows/pages.yml/badge.svg)](https://azuriieal.github.io/openscale/)
+
 A data platform that runs on your own machine: pipelines, SQL, notebooks,
 dashboards, machine learning and streaming in one place, started with one
 `docker compose up`. It does the job people reach for Databricks for, and your
-data never leaves your install.
+data never leaves your install, unless you switch on the optional AI assistant,
+which sends what it reads to Claude or Groq.
 
-**[Open the live demo](https://azuriieal.github.io/openscale/)** · [Run it yourself](#quickstart) · [How it works](#architecture)
+**[Open the live demo](https://azuriieal.github.io/openscale/)** · [Run it yourself](#quickstart) · [How it works](#how-it-works)
 
 ![A real pipeline run: six months of New York taxi trips are cleaned side by side, then summarised into six tables, and the trips-by-hour chart fills in as its table finishes.](docs/diagrams/hero.svg)
 
@@ -22,6 +26,14 @@ on one PC. The diagram is drawn from the run's own times and row counts.
 | **Pipelines** run jobs as a graph, by hand or on a schedule | **Dashboards** chart your saved queries |
 | ![A notebook that lists the largest datasets, then queries the busiest hours](docs/screens/notebooks.png) | ![ML Workbench: training runs compared by score](docs/screens/ml.png) |
 | **Notebooks** load any dataset with one line of Python | **ML Workbench** compares the models you train |
+| ![Data Catalog: a dataset's quality rules, each a SQL condition](docs/screens/catalog.png) | ![Streaming: messages per second and the newest rows of a Kafka topic](docs/screens/streaming.png) |
+| **Data Catalog** holds your datasets, their columns and their rules | **Streaming** sends a dataset through Kafka and shows it arrive |
+| ![Assistant: an answer about earthquakes per year, with the query it ran](docs/screens/assistant.png) | ![Dashboards in the light theme: earthquakes and renewable energy](docs/screens/light.png) |
+| **Assistant** answers from your data, and shows how | **Light or dark**, with your own accent colour |
+
+It works on a phone too:
+
+<img src="docs/screens/phone.png" width="260" alt="Home on a phone: all 10 jobs succeeded, with a card for each job">
 
 Bring your own data: upload a file or point at a URL, write quality rules as
 SQL, chain jobs into pipelines, chart the results and train a model. There are
@@ -45,6 +57,7 @@ can't run new SQL or keep changes. How it's made: [`frontend/src/demo`](frontend
 - [First run: load some data](#first-run-load-some-data)
 - [Services, ports and logins](#services-ports-and-logins)
 - [What's built](#whats-built)
+- [How it works](#how-it-works)
 - [Architecture](#architecture)
 - [Observability](#observability)
 - [Repo layout](#repo-layout)
@@ -159,7 +172,7 @@ embedded real service, not mock data. The caveats are the real limits.
 
 | Screen | What's real | Limits |
 |---|---|---|
-| **Home** | The project's datasets, rows, storage and pipelines, its job activity over 14 days, live container CPU/memory gauges and the latest runs | |
+| **Home** | A one-line verdict on the last 24 hours, a card for every pipeline and one-off job with its recent runs, recent activity, then the project's figures, runs per day, container CPU and memory, services and AI access | One-off jobs stay for 7 days |
 | **Pipelines** | Triggers the real job queue end to end (control-plane → Redis → worker → Postgres), live status and logs over WebSocket, run forms generated from the job catalog, Stop all (stops just the jobs' processes, not the worker) | |
 | **Pipelines as data** | Draw a graph of jobs on a canvas (each step a catalog job, or Python or a notebook for instance admins) with parameters and an optional schedule; Run hands it to the control-plane's orchestrator, which queues each step once the ones it depends on succeed and keeps its state in Postgres, so it survives a control-plane restart. Stop cancels the run and its current jobs | The worker runs two jobs at once by default (`WORKER_CONCURRENCY`) |
 | **SQL Editor** | Read-only `SELECT`/`WITH` over the project's datasets (DuckDB, see *SQL over the lake*), schema browser, query history, saved queries | |
@@ -169,16 +182,67 @@ embedded real service, not mock data. The caveats are the real limits.
 | **ML Workbench** | The project's training runs, their metrics and parameters, read from MLflow through the control-plane | |
 | **Notebooks** | OpenScale's own notebook editor on Jupyter kernels, with the project's notebooks in folders and its datasets one call away (`openscale.dataset(name)`) | Instance admins only |
 | **Infrastructure** | Docker inspection of nine services, with start/stop/restart | |
-| **Settings** | Theme, accent, chart style and text size, saved to Postgres | |
+| **Assistant** | A chat that answers from the project's data with Claude or Groq, as the person asking | Off until an admin adds a key; [data leaves the install](#the-in-app-assistant) |
+| **Suggestions** | Changes proposed by an AI assistant, each with Apply and Dismiss | Saved queries, quality rules and pipelines |
+| **Members** | The organization's people and roles, invitations and audit log | No email is sent: you pass on the links |
+| **Settings** | Appearance (theme, accent, chart style, text size) for each person; the AI provider and its key, and the license, for the install | |
 | **Search (⌘K / Ctrl+K)** | Live search across screens, job types, datasets and recent runs; picking a result opens that item directly | |
 | **Projects** | Create, switch and archive projects; everything is per project; `/` remembers the last one | |
 | **Datasets** | Upload a CSV/TSV/Parquet/JSON file (streamed to the lake) or give a URL; the worker converts it to Parquet, infers the schema and profiles every column. A wrongly guessed type can be changed on the Columns tab: the files are read again, and values that don't fit are left empty and counted | One Parquet part per dataset |
-| **Quality rules** | Each dataset's Rules tab: SQL conditions that reject, quarantine, flag or just count rows, in priority order. Save checks every condition against the data; Test shows per rule how many rows match and would be removed. The `validate` job applies them | |
+| **Quality rules** | Each dataset's Rules tab: SQL conditions that reject, quarantine, flag or just count rows, in priority order. Save checks every condition against the data; Test shows per rule how many rows match and would be removed. The `validate` job applies them, and a `quality_gate` step stops a pipeline when a dataset doesn’t look right | |
 | **Project files** | The download icon next to the project switcher exports a project's definition (URL datasets with their rules, pipelines and saved queries) as JSON; **New project** imports one. [`samples/nyc_taxi/project.json`](samples/nyc_taxi/project.json) is the taxi lakehouse built only from generic jobs: import it, wait for `trips` and `zones` to fetch, then run its `taxi` pipeline (Silver, four Gold tables, a fare model; about a minute for January 2025) | No data in the file: uploaded datasets are left out, derived ones are rebuilt by running the pipelines |
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, in a sandbox that can open the project's own files and nothing else, with a per-query timeout | |
 
 **Not built yet:** enterprise SSO (SAML), the billing portal (licenses are issued with a command for now). See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+
+## How it works
+
+Every picture in this section that shows figures uses real ones, from the runs
+in the [live demo](#the-live-demo).
+
+### From a file to a dataset
+
+Upload a CSV, TSV, Parquet or JSON file, or give a URL. The original is kept as
+it came. The worker turns it into Parquet, works out what type each column is,
+and measures every column.
+
+![A penguins file is loaded. One NA makes the bill length column text. After choosing number for that column, the file is read again and the NA becomes an empty value.](docs/diagrams/dataset.svg)
+
+### Quality rules
+
+A rule is a SQL condition that marks a bad row, and what to do with it: drop
+it, set it aside in a file, mark it, or only count it. Rules run in order.
+
+![Taxi trips fall past seven rules. Of 3,475,226 trips, 144,078 with a negative fare and 24,464 without passengers are set aside, 2,051 that end before they start are dropped, and 3,304,150 are kept.](docs/diagrams/rules.svg)
+
+**Test** in the editor counts what each rule would catch before you save it.
+
+### Pipelines
+
+A pipeline is a graph of jobs. Draw it on a canvas, then run it by hand or on a
+schedule. Its state is in Postgres, so a restart carries on where it stopped.
+
+![A pipeline runs step by step, with independent steps at the same time. In a second run one step fails: the step already running finishes, and nothing new starts.](docs/diagrams/pipeline.svg)
+
+### Models
+
+Pick a dataset, the column to predict and the columns to learn from. Each run
+is scored on rows it never saw and kept, so you can see what helped.
+
+![Three models of Californian house prices. Income alone scores 0.42, adding the location 0.79, and adding facts about the house 0.82, with an average error of 29,233 dollars.](docs/diagrams/training.svg)
+
+### Notebooks
+
+`openscale.dataset("rides")` gives you a DataFrame, and `openscale.save(df, "name")`
+turns one back into a dataset. The notebook asks the control-plane as you, and
+never holds the keys to the lake.
+
+![A notebook reads a dataset through the control-plane as a DataFrame, then saves a result, which the worker ingests like an upload.](docs/diagrams/notebook.svg)
+
+### Streams
+
+![The worker sends rows to a Kafka topic one at a time. A tab that was open shows them all, and a tab opened later shows only what arrives from then on.](docs/diagrams/stream.svg)
 
 ## Architecture
 
@@ -198,13 +262,19 @@ it happens:
 
 ![Run goes from the browser to the control-plane, to the Redis queue, to the worker. The worker reads Parquet from the lake, sends log lines back through Redis and the control-plane to the browser, writes a new dataset, and reports success.](docs/diagrams/job.svg)
 
+The worker runs two jobs at a time (`WORKER_CONCURRENCY`), and the rest wait in
+the queue. This is the taxi run from the top of the page again:
+
+![Two rows of bars fill from left to right as 13 real jobs run two at a time over 35 seconds, while a counter shows how many are waiting.](docs/diagrams/workers.svg)
+
 A run's final status and full log are kept in Postgres. Streams work the same
 way in the other direction: `stream_dataset` sends rows to the Kafka topic
 `{project}.{dataset}`, and the control-plane relays that topic to the browser.
 
 The details live in the component READMEs:
 [control-plane](control-plane/README.md) · [worker](worker/README.md) ·
-[frontend](frontend/README.md).
+[frontend](frontend/README.md) · [query-engine](query-engine/README.md) ·
+[shared Python library](libs/openscale/README.md).
 
 ## Observability
 
@@ -231,6 +301,11 @@ Dashboards:
   (http://localhost:3000/grafana/d/openscale-infrastructure): up/down per backend,
   then MinIO, Postgres, Redis and Kafka sections.
 
+The **Infrastructure** screen shows which services are up, and lets an admin start,
+stop and restart them:
+
+![Infrastructure: nine services, all up](docs/screens/infrastructure.png)
+
 The config lives in [`observability/`](observability/): the scrape config
 is in `prometheus/prometheus.yml`, and the datasource and dashboard JSON
 are in `grafana/provisioning/`. Dashboards are loaded from files, so to
@@ -240,19 +315,21 @@ that folder) and run `docker compose restart grafana`.
 ## Repo layout
 
 ```
-control-plane/   Go API: cmd/server + internal/{api,config,db,docker,health,jobs,lake,metrics,redis,streaming,ws}
+control-plane/   Go API: cmd/server + one internal/ package per concern (see its README)
 frontend/        React 19 + TypeScript + Vite console, one DDD-style domain per screen
-worker/          Python job worker: dataset fetch/ingest, validate, sql_transform (DuckDB or Spark), train, stream_dataset
+worker/          Python job worker: fetch and ingest, validate, quality gates, SQL transforms (DuckDB or Spark), training, streams
 query-engine/    FastAPI + DuckDB: the SQL editor's sandboxed engine (no host port)
-libs/openscale/  Python shared by worker and query-engine: lake paths, DuckDB lockdown, rule engine
-samples/         Example project files (the NYC Taxi lakehouse)
+libs/openscale/  Python shared by the worker, query-engine and notebooks: lake paths, DuckDB lockdown, rule engine
+samples/         Four sample projects, as project files
 jupyter/         Notebook server image (behind the Notebooks screen)
-notebooks/       The example notebooks JupyterLab opens
+notebooks/       Each project's notebooks, in projects/<slug>/
 observability/   Prometheus scrape config + Grafana datasource/dashboards
-scripts/         Helper scripts (build-images.sh)
+scripts/         Install, back up, restore, build images, and the tests of those
+licensing/       License plans, as data
+minio/           Creates the lake bucket and each service's own MinIO user
 ideas/           Vision, roadmap, and tech-stack decision records
 etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
-docs/            README pictures; `python docs/make_diagrams.py` redraws the animated diagrams
+docs/            Guides and README pictures; `python docs/make_diagrams.py` redraws the diagrams
 gateway/         Caddy config + image for deployments: the built console, every UI under one origin, forward auth for the tools
 docker-compose.yml          The whole stack as one "openscale" compose project
 docker-compose.deploy.yml   Layered on top to deploy: adds the gateway, keeps every other port on 127.0.0.1
@@ -351,6 +428,8 @@ listening on the network:
   install: MLflow has no idea of projects, and members see their own
   project's runs in the ML Workbench (it asks the control-plane, `/api/auth/check`, on every request).
 
+![The browser reaches only the gateway. API requests go to the control-plane. For Grafana the gateway first asks whether the person is signed in; for Jupyter an ordinary member is refused.](docs/diagrams/gateway.svg)
+
 Every other service's port is bound to `127.0.0.1`, so Postgres, Redis,
 MinIO and the rest are reachable only from the server itself.
 
@@ -424,6 +503,8 @@ so the dashboards and the model are there when people arrive. The sign-in
 screen lists the accounts; one click signs in as each. They all share
 `OPENSCALE_DEMO_PASSWORD` (default `openscale-demo`), shown on that screen.
 
+![The demo's sign-in screen: five people to try, each with a different role](docs/screens/signin.png)
+
 So that one visitor can't spoil it for the next, the demo turns off
 password and name changes, invitations, member changes, new organizations,
 deletes, clearing run history and container controls. Creating projects,
@@ -472,6 +553,8 @@ project's **Suggestions** screen until an editor applies one (it is then
 saved exactly as if that editor had made it, through the same checks) or
 someone dismisses it; if the project refuses a change, the reason is shown
 and the suggestion stays open.
+
+![A suggestion with the SQL it would save, a warning that it replaces an existing query, and Apply and Dismiss buttons](docs/screens/suggestions.png)
 
 Create a token under **Account**, which also shows the setup, e.g. for
 Claude Code:
@@ -553,6 +636,8 @@ secret in `.env` ([docs/sso.md](docs/sso.md)). It lets in only people who
 already have an account, or a pending invitation, for the email the
 provider verified.
 
+![Four requests meet three checks. Someone not signed in gets 401, someone from another company gets 404, a viewer running a job gets 403, and an editor's job is queued.](docs/diagrams/access.svg)
+
 People outside an organization can't tell its projects exist. The first
 account also **administers the install**: it alone can open Jupyter (a shell
 next to every project's data) and start or stop containers.
@@ -562,18 +647,18 @@ reset links are random and stored only as hashes. Sign-ins are rate
 limited, cross-site writes are refused, and each organization has an audit
 log (Members screen).
 
-**Still to do for a hardened install** (Phase D): the query engine and
-worker share MinIO's root credentials, and the bundled services use default
-passwords on the internal network. So:
+**Before other people use it:**
 
-1. Use HTTPS (Cloudflare or `OPENSCALE_SITE`) and set
-   `OPENSCALE_COOKIE_SECURE=true`.
-2. Don't publish the infrastructure ports (5432, 6379, 9000, 29092, …) to
+1. Install with `scripts/install.sh`. It gives every service its own random
+   password; plain `docker compose up` uses the development defaults above.
+2. Use HTTPS (Cloudflare or `OPENSCALE_SITE`) with
+   `OPENSCALE_COOKIE_SECURE=true`. The installer sets it when you give a domain.
+3. Don't publish the infrastructure ports (5432, 6379, 9000, 29092, …) to
    the internet. The deploy file keeps them on `127.0.0.1`.
-3. Change the default Postgres and MinIO credentials if anything other than
-   this stack can reach those services.
 4. Set `OPENSCALE_INFRA_CONTROLS=false` if someone else operates the
    containers.
+5. Keep `.env` and backups private. AI provider keys are stored in the
+   database as they are, not encrypted.
 
 ## Design principles
 
@@ -583,8 +668,8 @@ passwords on the internal network. So:
   (`internal/docker`, `internal/db`, …) from pure domain types
   (`internal/health`, `internal/jobs`).
 - **Dependency inversion.** Frontend hooks depend on gateway interfaces
-  they own, never on a concrete HTTP client. Switching a domain from mock
-  to real is a one-line change.
+  they own, never on a concrete HTTP client, and each picks its gateway in
+  one line.
 - **One package per external system.** Only `internal/redis` imports
   go-redis, only `internal/docker` imports the Docker SDK,
   `internal/streaming` kafka-go, `internal/lake` minio-go, and

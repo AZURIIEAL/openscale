@@ -9,6 +9,8 @@ signed with OpenScale's private signing key. Installs check it against the
 public key built into the control-plane (`internal/license/vendor.go`), so
 **nothing leaves a customer's install for licensing**: no phoning home.
 
+![OpenScale signs the deal with a private key. The install checks the key with the public key built into it: a real key applies, a changed one is refused.](diagrams/license.svg)
+
 ## What an install does with it
 
 | Situation | Effect |

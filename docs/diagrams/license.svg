@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>A license is signed once and checked on the customer’s own machine</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}2.500%{opacity:1}8.000%{opacity:1}10.500%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 10s linear infinite}
+@keyframes a1{0.000%{opacity:0}12.000%{opacity:0}14.500%{opacity:1}22.000%{opacity:1}24.500%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 10s linear infinite}
+@keyframes a2{0.000%{stroke-dashoffset:18.1px}7.000%{stroke-dashoffset:18.1px}13.000%{stroke-dashoffset:-28.0px}100.000%{stroke-dashoffset:-28.0px}}.a2{animation:a2 10s linear infinite}
+@keyframes a3{0.000%{opacity:0}36.000%{opacity:0}38.500%{opacity:1}46.000%{opacity:1}48.500%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 10s linear infinite}
+@keyframes a4{0.000%{stroke-dashoffset:50.0px}21.000%{stroke-dashoffset:50.0px}37.000%{stroke-dashoffset:-108.0px}100.000%{stroke-dashoffset:-108.0px}}.a4{animation:a4 10s linear infinite}
+@keyframes a5{0.000%{opacity:0}52.000%{opacity:0}54.500%{opacity:1}94.000%{opacity:1}96.500%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 10s linear infinite}
+@keyframes a6{0.000%{opacity:0}70.000%{opacity:0}72.500%{opacity:1}94.000%{opacity:1}96.500%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 10s linear infinite}
+@keyframes a7{0.000%{stroke-dashoffset:50.0px}45.000%{stroke-dashoffset:50.0px}53.000%{stroke-dashoffset:-156.4px}100.000%{stroke-dashoffset:-156.4px}}.a7{animation:a7 10s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:50.0px}63.000%{stroke-dashoffset:50.0px}71.000%{stroke-dashoffset:-160.4px}100.000%{stroke-dashoffset:-160.4px}}.a8{animation:a8 10s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="330" rx="16" fill="#1b2534"/>
+<rect x="24" y="24" width="330" height="236" rx="16" fill="#223044" fill-opacity=".45" stroke="#3f516d" stroke-width="1.5"/>
+<rect x="420" y="24" width="516" height="236" rx="16" fill="#223044" fill-opacity=".45" stroke="#ffc27a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M190 150L212 150" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(212 150) rotate(0)"/>
+<path class="a2" d="M190 150L212 150" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="12.1 244.0" stroke-dashoffset="18.1"/>
+<path d="M337 150L439 150" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(439 150) rotate(0)"/>
+<path class="a4" d="M337 150L439 150" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 404.0" stroke-dashoffset="50.0"/>
+<path d="M602 150L636 150Q650 150 650 136L650 114Q650 100 664 100L713 100" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(713 100) rotate(0)"/>
+<path class="a7" d="M602 150L636 150Q650 150 650 136L650 114Q650 100 664 100L713 100" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 500.7" stroke-dashoffset="50.0"/>
+<path d="M602 150L636 150Q650 150 650 164L650 190Q650 204 664 204L713 204" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(713 204) rotate(0)"/>
+<path class="a8" d="M602 150L636 150Q650 150 650 164L650 190Q650 204 664 204L713 204" fill="none" stroke="#ff9a89" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 508.7" stroke-dashoffset="50.0"/>
+<text x="42" y="51" font-size="13" fill="#afbccf" font-weight="600" text-anchor="start">OpenScale</text>
+<text x="438" y="51" font-size="13" fill="#afbccf" font-weight="600" text-anchor="start">The customer’s install</text>
+<rect x="42" y="106" width="148" height="88" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="42" y="106" width="148" height="88" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="116" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">The deal</text>
+<text x="116" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">plan, seats,</text>
+<text x="116" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">end date</text>
+<rect x="215" y="106" width="122" height="88" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="215" y="106" width="122" height="88" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="276" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Sign it</text>
+<text x="276" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">with the</text>
+<text x="276" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">private key</text>
+<rect x="442" y="106" width="160" height="88" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="442" y="106" width="160" height="88" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="522" y="137" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Check it</text>
+<text x="522" y="156" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">with the public key</text>
+<text x="522" y="174" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">built in: no internet</text>
+<text x="388" y="134" font-size="12.5" fill="#ffc27a" font-weight="600" text-anchor="middle">a key</text>
+<rect x="716" y="67" width="200" height="66" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="716" y="67" width="200" height="66" rx="10" class="a5" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="816" y="96" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Real: it applies</text>
+<text x="816" y="115" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">seats, up to the limit</text>
+<rect x="716" y="171" width="200" height="66" rx="10" fill="#2a3950" stroke="#ff9a89" stroke-width="1.5"/>
+<rect x="716" y="171" width="200" height="66" rx="10" class="a6" opacity="0" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/>
+<text x="816" y="200" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Changed by anyone</text>
+<text x="816" y="219" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">refused, nothing applies</text>
+<text x="480" y="300" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="middle">Nothing is sent back, so it also works with no connection at all.</text>
+</svg>

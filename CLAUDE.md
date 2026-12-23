@@ -172,7 +172,8 @@ Phase D:
   the real frontend over a recording: `frontend/src/demo` (`server.ts` pure replay, `install.ts` fetch/WebSocket,
   `record.mjs` records a demo install into `data/`). Whatever is recorded is public: only ever record a throwaway
   `OPENSCALE_DEMO=true` stack. A new API route a screen reads must be added to `record.mjs`.
-- README diagrams are drawn by `docs/make_diagrams.py` (CSS-animated SVG; the hero replays the recording).
+- Every README's diagrams are drawn by `docs/make_diagrams.py` (CSS-animated SVG, one function each; the ones with
+  figures read them from the recording). Change what one describes, and redraw it. Screenshots are in `docs/screens/`.
 
 ## Identity (Phase B)
 - `internal/auth` is pure: roles (owner > admin > editor > viewer, per organization, applying to all

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>A deployed install: one address, and a check at the door of every tool</title>
+<style>
+@keyframes a0{0.000%{opacity:0}0.000%{opacity:0}1.984%{opacity:1}3.968%{opacity:1}5.952%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 12.6s linear infinite}
+@keyframes a1{0.000%{opacity:0}31.746%{opacity:0}33.730%{opacity:1}35.714%{opacity:1}37.698%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 12.6s linear infinite}
+@keyframes a2{0.000%{opacity:0}63.492%{opacity:0}65.476%{opacity:1}67.460%{opacity:1}69.444%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 12.6s linear infinite}
+@keyframes a3{0.000%{opacity:0}7.143%{opacity:0}9.127%{opacity:1}13.492%{opacity:1}15.476%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 12.6s linear infinite}
+@keyframes a4{0.000%{opacity:0}38.889%{opacity:0}40.873%{opacity:1}52.381%{opacity:1}54.365%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 12.6s linear infinite}
+@keyframes a5{0.000%{opacity:0}70.635%{opacity:0}72.619%{opacity:1}84.127%{opacity:1}86.111%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 12.6s linear infinite}
+@keyframes a6{0.000%{stroke-dashoffset:50.0px}2.381%{stroke-dashoffset:50.0px}7.937%{stroke-dashoffset:-99.0px}100.000%{stroke-dashoffset:-99.0px}}.a6{animation:a6 12.6s linear infinite}
+@keyframes a7{0.000%{stroke-dashoffset:50.0px}34.127%{stroke-dashoffset:50.0px}39.683%{stroke-dashoffset:-99.0px}100.000%{stroke-dashoffset:-99.0px}}.a7{animation:a7 12.6s linear infinite}
+@keyframes a8{0.000%{stroke-dashoffset:50.0px}65.873%{stroke-dashoffset:50.0px}71.429%{stroke-dashoffset:-99.0px}100.000%{stroke-dashoffset:-99.0px}}.a8{animation:a8 12.6s linear infinite}
+@keyframes a9{0.000%{opacity:0}15.873%{opacity:0}17.857%{opacity:1}25.397%{opacity:1}27.381%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 12.6s linear infinite}
+@keyframes a10{0.000%{opacity:0}46.032%{opacity:0}48.016%{opacity:1}50.000%{opacity:1}51.984%{opacity:0}100.000%{opacity:0}}.a10{animation:a10 12.6s linear infinite}
+@keyframes a11{0.000%{opacity:0}77.778%{opacity:0}79.762%{opacity:1}81.746%{opacity:1}83.730%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 12.6s linear infinite}
+@keyframes a12{0.000%{stroke-dashoffset:50.0px}11.905%{stroke-dashoffset:50.0px}16.667%{stroke-dashoffset:-170.4px}100.000%{stroke-dashoffset:-170.4px}}.a12{animation:a12 12.6s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:50.0px}41.270%{stroke-dashoffset:50.0px}46.825%{stroke-dashoffset:-170.4px}100.000%{stroke-dashoffset:-170.4px}}.a13{animation:a13 12.6s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:50.0px}73.016%{stroke-dashoffset:50.0px}78.571%{stroke-dashoffset:-170.4px}100.000%{stroke-dashoffset:-170.4px}}.a14{animation:a14 12.6s linear infinite}
+@keyframes a15{0.000%{opacity:0}55.556%{opacity:0}57.540%{opacity:1}61.905%{opacity:1}63.889%{opacity:0}100.000%{opacity:0}}.a15{animation:a15 12.6s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:50.0px}50.794%{stroke-dashoffset:50.0px}56.349%{stroke-dashoffset:-92.2px}100.000%{stroke-dashoffset:-92.2px}}.a16{animation:a16 12.6s linear infinite}
+@keyframes a17{0.000%{opacity:0}84.127%{opacity:0}86.111%{opacity:1}93.651%{opacity:1}95.635%{opacity:0}100.000%{opacity:0}}.a17{animation:a17 12.6s linear infinite}
+@keyframes a18{0.000%{stroke-dashoffset:50.0px}82.540%{stroke-dashoffset:50.0px}87.302%{stroke-dashoffset:-172.4px}100.000%{stroke-dashoffset:-172.4px}}.a18{animation:a18 12.6s linear infinite}
+@keyframes a19{0.000%{opacity:0}1.587%{opacity:0}3.571%{opacity:1}30.952%{opacity:1}32.937%{opacity:0}100.000%{opacity:0}}.a19{animation:a19 12.6s linear infinite}
+@keyframes a20{0.000%{opacity:0}32.540%{opacity:0}34.524%{opacity:1}62.698%{opacity:1}64.683%{opacity:0}100.000%{opacity:0}}.a20{animation:a20 12.6s linear infinite}
+@keyframes a21{0.000%{opacity:0}64.286%{opacity:0}66.270%{opacity:1}96.825%{opacity:1}98.810%{opacity:0}100.000%{opacity:0}}.a21{animation:a21 12.6s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="440" rx="16" fill="#1b2534"/>
+<rect x="226" y="24" width="712" height="366" rx="16" fill="#223044" fill-opacity=".45" stroke="#ffc27a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M174 210L267 210" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(267 210) rotate(0)"/>
+<path class="a6" d="M174 210L267 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 386.0" stroke-dashoffset="50.0"/>
+<path class="a7" d="M174 210L267 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 386.0" stroke-dashoffset="50.0"/>
+<path class="a8" d="M174 210L267 210" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 386.0" stroke-dashoffset="50.0"/>
+<path d="M434 192L454 192Q468 192 468 178L468 106Q468 92 482 92L509 92" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(509 92) rotate(0)"/>
+<path class="a12" d="M434 192L454 192Q468 192 468 178L468 106Q468 92 482 92L509 92" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 528.7" stroke-dashoffset="50.0"/>
+<path class="a13" d="M434 192L454 192Q468 192 468 178L468 106Q468 92 482 92L509 92" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 528.7" stroke-dashoffset="50.0"/>
+<path class="a14" d="M434 192L454 192Q468 192 468 178L468 106Q468 92 482 92L509 92" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 528.7" stroke-dashoffset="50.0"/>
+<path d="M434 212L476 212Q485 212 485 221L485 221Q485 230 494 230L509 230" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(509 230) rotate(0)"/>
+<path class="a16" d="M434 212L476 212Q485 212 485 221L485 221Q485 230 494 230L509 230" fill="none" stroke="#7cc5a4" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 372.3" stroke-dashoffset="50.0"/>
+<path d="M434 232L454 232Q468 232 468 246L468 320Q468 334 482 334L509 334" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(509 334) rotate(0)"/>
+<path class="a18" d="M434 232L454 232Q468 232 468 246L468 320Q468 334 482 334L509 334" fill="none" stroke="#ff9a89" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 532.7" stroke-dashoffset="50.0"/>
+<path d="M708 104L822 104Q836 104 836 118L836 159" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(836 159) rotate(90)"/>
+<text x="244" y="51" font-size="13" fill="#afbccf" font-weight="600" text-anchor="start">Your server</text>
+<rect x="26" y="164" width="148" height="92" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="26" y="164" width="148" height="92" rx="10" class="a0" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="164" width="148" height="92" rx="10" class="a1" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="26" y="164" width="148" height="92" rx="10" class="a2" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="100" y="197" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Browser</text>
+<text x="100" y="216" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">one address,</text>
+<text x="100" y="234" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">one sign-in</text>
+<rect x="270" y="164" width="164" height="92" rx="10" fill="#2a3950" stroke="#ffc27a" stroke-width="1.5"/>
+<rect x="270" y="164" width="164" height="92" rx="10" class="a3" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="270" y="164" width="164" height="92" rx="10" class="a4" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="270" y="164" width="164" height="92" rx="10" class="a5" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="352" y="197" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">gateway</text>
+<text x="352" y="216" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Caddy: the only</text>
+<text x="352" y="234" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">open port</text>
+<rect x="512" y="63" width="196" height="82" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="512" y="63" width="196" height="82" rx="10" class="a9" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="512" y="63" width="196" height="82" rx="10" class="a10" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect x="512" y="63" width="196" height="82" rx="10" class="a11" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="610" y="91" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">control-plane</text>
+<text x="610" y="110" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">the API. Also answers</text>
+<text x="610" y="128" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">“may they open this?”</text>
+<rect x="512" y="197" width="196" height="66" rx="10" fill="#2a3950" stroke="#7cc5a4" stroke-width="1.5"/>
+<rect x="512" y="197" width="196" height="66" rx="10" class="a15" opacity="0" fill="#7cc5a4" fill-opacity=".13" stroke="#7cc5a4" stroke-width="2.5"/>
+<text x="610" y="226" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Grafana, Prometheus</text>
+<text x="610" y="245" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">for anyone signed in</text>
+<rect x="512" y="301" width="196" height="66" rx="10" fill="#2a3950" stroke="#ff9a89" stroke-width="1.5"/>
+<rect x="512" y="301" width="196" height="66" rx="10" class="a17" opacity="0" fill="#ff9a89" fill-opacity=".13" stroke="#ff9a89" stroke-width="2.5"/>
+<text x="610" y="330" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Jupyter, MLflow</text>
+<text x="610" y="349" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">for the install’s admin</text>
+<rect x="758" y="162" width="156" height="116" rx="10" fill="#2a3950" stroke="#afbccf" stroke-width="1.5"/>
+<text x="836" y="198" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">The rest</text>
+<text x="836" y="217" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">Postgres, Redis,</text>
+<text x="836" y="235" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">MinIO, Kafka: only</text>
+<text x="836" y="253" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">reachable from here</text>
+<g class="a19" opacity="0"><text x="480" y="420" font-size="15" fill="#c9d3e1" font-weight="600" text-anchor="middle">Ordinary use: every /api request goes to the control-plane.</text></g>
+<g class="a20" opacity="0"><text x="480" y="420" font-size="15" fill="#7cc5a4" font-weight="600" text-anchor="middle">Opening Grafana: the gateway asks first. Signed in, so yes.</text></g>
+<g class="a21"><text x="480" y="420" font-size="15" fill="#ff9a89" font-weight="600" text-anchor="middle">Opening Jupyter as an ordinary member: the answer is no.</text></g>
+</svg>

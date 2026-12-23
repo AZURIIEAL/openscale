@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<title>Which service uses which part of the library</title>
+<style>
+@keyframes a0{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a0{animation:a0 9s linear infinite}
+@keyframes a1{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a1{animation:a1 9s linear infinite}
+@keyframes a2{0.000%{opacity:0}41.111%{opacity:0}43.889%{opacity:1}63.333%{opacity:1}66.111%{opacity:0}100.000%{opacity:0}}.a2{animation:a2 9s linear infinite}
+@keyframes a3{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a3{animation:a3 9s linear infinite}
+@keyframes a4{0.000%{opacity:0}41.111%{opacity:0}43.889%{opacity:1}63.333%{opacity:1}66.111%{opacity:0}100.000%{opacity:0}}.a4{animation:a4 9s linear infinite}
+@keyframes a5{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a5{animation:a5 9s linear infinite}
+@keyframes a6{0.000%{opacity:0}41.111%{opacity:0}43.889%{opacity:1}63.333%{opacity:1}66.111%{opacity:0}100.000%{opacity:0}}.a6{animation:a6 9s linear infinite}
+@keyframes a7{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a7{animation:a7 9s linear infinite}
+@keyframes a8{0.000%{opacity:0}41.111%{opacity:0}43.889%{opacity:1}63.333%{opacity:1}66.111%{opacity:0}100.000%{opacity:0}}.a8{animation:a8 9s linear infinite}
+@keyframes a9{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a9{animation:a9 9s linear infinite}
+@keyframes a10{0.000%{opacity:0}7.778%{opacity:0}10.556%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a10{animation:a10 9s linear infinite}
+@keyframes a11{0.000%{opacity:0}74.444%{opacity:0}77.222%{opacity:1}96.667%{opacity:1}99.444%{opacity:0}100.000%{opacity:0}}.a11{animation:a11 9s linear infinite}
+@keyframes a12{0.000%{opacity:0}1.111%{opacity:0}3.889%{opacity:1}30.000%{opacity:1}32.778%{opacity:0}100.000%{opacity:0}}.a12{animation:a12 9s linear infinite}
+@keyframes a13{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-378.4px}100.000%{stroke-dashoffset:-378.4px}}.a13{animation:a13 9s linear infinite}
+@keyframes a14{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-354.7px}100.000%{stroke-dashoffset:-354.7px}}.a14{animation:a14 9s linear infinite}
+@keyframes a15{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-390.4px}100.000%{stroke-dashoffset:-390.4px}}.a15{animation:a15 9s linear infinite}
+@keyframes a16{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-434.4px}100.000%{stroke-dashoffset:-434.4px}}.a16{animation:a16 9s linear infinite}
+@keyframes a17{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-478.4px}100.000%{stroke-dashoffset:-478.4px}}.a17{animation:a17 9s linear infinite}
+@keyframes a18{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-522.4px}100.000%{stroke-dashoffset:-522.4px}}.a18{animation:a18 9s linear infinite}
+@keyframes a19{0.000%{stroke-dashoffset:50.0px}2.222%{stroke-dashoffset:50.0px}11.111%{stroke-dashoffset:-566.4px}100.000%{stroke-dashoffset:-566.4px}}.a19{animation:a19 9s linear infinite}
+@keyframes a20{0.000%{opacity:0}34.444%{opacity:0}37.222%{opacity:1}63.333%{opacity:1}66.111%{opacity:0}100.000%{opacity:0}}.a20{animation:a20 9s linear infinite}
+@keyframes a21{0.000%{stroke-dashoffset:50.0px}35.556%{stroke-dashoffset:50.0px}44.444%{stroke-dashoffset:-450.4px}100.000%{stroke-dashoffset:-450.4px}}.a21{animation:a21 9s linear infinite}
+@keyframes a22{0.000%{stroke-dashoffset:50.0px}35.556%{stroke-dashoffset:50.0px}44.444%{stroke-dashoffset:-406.4px}100.000%{stroke-dashoffset:-406.4px}}.a22{animation:a22 9s linear infinite}
+@keyframes a23{0.000%{stroke-dashoffset:50.0px}35.556%{stroke-dashoffset:50.0px}44.444%{stroke-dashoffset:-364.6px}100.000%{stroke-dashoffset:-364.6px}}.a23{animation:a23 9s linear infinite}
+@keyframes a24{0.000%{stroke-dashoffset:50.0px}35.556%{stroke-dashoffset:50.0px}44.444%{stroke-dashoffset:-364.6px}100.000%{stroke-dashoffset:-364.6px}}.a24{animation:a24 9s linear infinite}
+@keyframes a25{0.000%{opacity:0}67.778%{opacity:0}70.556%{opacity:1}96.667%{opacity:1}99.444%{opacity:0}100.000%{opacity:0}}.a25{animation:a25 9s linear infinite}
+@keyframes a26{0.000%{stroke-dashoffset:50.0px}68.889%{stroke-dashoffset:50.0px}77.778%{stroke-dashoffset:-378.4px}100.000%{stroke-dashoffset:-378.4px}}.a26{animation:a26 9s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="960" height="430" rx="16" fill="#1b2534"/>
+<path d="M212 110L316 110Q330 110 330 96L330 86Q330 72 344 72L557 72" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 72) rotate(0)"/>
+<path class="a13" d="M212 110L316 110Q330 110 330 96L330 86Q330 72 344 72L557 72" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 944.7" stroke-dashoffset="50.0"/>
+<path d="M212 110L327 110Q330 110 330 113L330 113Q330 116 333 116L557 116" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 116) rotate(0)"/>
+<path class="a14" d="M212 110L327 110Q330 110 330 113L330 113Q330 116 333 116L557 116" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 897.4" stroke-dashoffset="50.0"/>
+<path d="M212 110L316 110Q330 110 330 124L330 146Q330 160 344 160L557 160" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 160) rotate(0)"/>
+<path class="a15" d="M212 110L316 110Q330 110 330 124L330 146Q330 160 344 160L557 160" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 968.7" stroke-dashoffset="50.0"/>
+<path d="M212 110L316 110Q330 110 330 124L330 190Q330 204 344 204L557 204" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 204) rotate(0)"/>
+<path class="a16" d="M212 110L316 110Q330 110 330 124L330 190Q330 204 344 204L557 204" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1056.7" stroke-dashoffset="50.0"/>
+<path d="M212 110L316 110Q330 110 330 124L330 234Q330 248 344 248L557 248" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 248) rotate(0)"/>
+<path class="a17" d="M212 110L316 110Q330 110 330 124L330 234Q330 248 344 248L557 248" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1144.7" stroke-dashoffset="50.0"/>
+<path d="M212 110L316 110Q330 110 330 124L330 278Q330 292 344 292L557 292" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 292) rotate(0)"/>
+<path class="a18" d="M212 110L316 110Q330 110 330 124L330 278Q330 292 344 292L557 292" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1232.7" stroke-dashoffset="50.0"/>
+<path d="M212 110L316 110Q330 110 330 124L330 322Q330 336 344 336L557 336" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 336) rotate(0)"/>
+<path class="a19" d="M212 110L316 110Q330 110 330 124L330 322Q330 336 344 336L557 336" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1320.7" stroke-dashoffset="50.0"/>
+<path d="M212 226L376 226Q390 226 390 212L390 130Q390 116 404 116L557 116" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 116) rotate(0)"/>
+<path class="a21" d="M212 226L376 226Q390 226 390 212L390 130Q390 116 404 116L557 116" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1088.7" stroke-dashoffset="50.0"/>
+<path d="M212 226L376 226Q390 226 390 212L390 174Q390 160 404 160L557 160" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 160) rotate(0)"/>
+<path class="a22" d="M212 226L376 226Q390 226 390 212L390 174Q390 160 404 160L557 160" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 1000.7" stroke-dashoffset="50.0"/>
+<path d="M212 226L379 226Q390 226 390 215L390 215Q390 204 401 204L557 204" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 204) rotate(0)"/>
+<path class="a23" d="M212 226L379 226Q390 226 390 215L390 215Q390 204 401 204L557 204" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 917.3" stroke-dashoffset="50.0"/>
+<path d="M212 226L379 226Q390 226 390 237L390 237Q390 248 401 248L557 248" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 248) rotate(0)"/>
+<path class="a24" d="M212 226L379 226Q390 226 390 237L390 237Q390 248 401 248L557 248" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 917.3" stroke-dashoffset="50.0"/>
+<path d="M212 342L436 342Q450 342 450 356L450 366Q450 380 464 380L557 380" fill="none" stroke="#5b7192" stroke-width="1.75"/>
+<path d="M0 0L-9 -5V5Z" fill="#5b7192" transform="translate(557 380) rotate(0)"/>
+<path class="a26" d="M212 342L436 342Q450 342 450 356L450 366Q450 380 464 380L557 380" fill="none" stroke="#ffc27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="44.0 944.7" stroke-dashoffset="50.0"/>
+<text x="32" y="42" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="start">Who uses it</text>
+<text x="560" y="42" font-size="14" fill="#c9d3e1" font-weight="600" text-anchor="start">libs/openscale</text>
+<rect x="560" y="55" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a0" opacity="0" x="560" y="55" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="77" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">paths</text>
+<text x="912" y="77" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">where files live</text>
+<rect x="560" y="99" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a1" opacity="0" x="560" y="99" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect class="a2" opacity="0" x="560" y="99" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="121" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">duck</text>
+<text x="912" y="121" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">opens DuckDB, then locks it</text>
+<rect x="560" y="143" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a3" opacity="0" x="560" y="143" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect class="a4" opacity="0" x="560" y="143" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="165" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">sqlguard</text>
+<text x="912" y="165" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">one SELECT, nothing else</text>
+<rect x="560" y="187" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a5" opacity="0" x="560" y="187" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect class="a6" opacity="0" x="560" y="187" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="209" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">rules</text>
+<text x="912" y="209" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">quality rules</text>
+<rect x="560" y="231" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a7" opacity="0" x="560" y="231" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<rect class="a8" opacity="0" x="560" y="231" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="253" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">ingest</text>
+<text x="912" y="253" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">files to Parquet, profiles</text>
+<rect x="560" y="275" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a9" opacity="0" x="560" y="275" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="297" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">readers</text>
+<text x="912" y="297" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">CSV, JSON, Parquet, …</text>
+<rect x="560" y="319" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a10" opacity="0" x="560" y="319" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="341" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">url_check</text>
+<text x="912" y="341" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">no private addresses</text>
+<rect x="560" y="363" width="368" height="35" rx="9" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect class="a11" opacity="0" x="560" y="363" width="368" height="35" rx="9" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="576" y="385" font-size="13.5" fill="#f3f6fa" font-weight="600" text-anchor="start" font-family="ui-monospace,'SF Mono',Consolas,'Liberation Mono',monospace">notebook</text>
+<text x="912" y="385" font-size="13" fill="#afbccf" font-weight="400" text-anchor="end">dataset(), sql(), save()</text>
+<rect x="32" y="75" width="180" height="70" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="32" y="75" width="180" height="70" rx="10" class="a12" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="122" y="106" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">worker</text>
+<text x="122" y="125" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">runs the jobs</text>
+<rect x="32" y="191" width="180" height="70" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="32" y="191" width="180" height="70" rx="10" class="a20" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="122" y="222" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">query-engine</text>
+<text x="122" y="241" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">runs people’s SQL</text>
+<rect x="32" y="307" width="180" height="70" rx="10" fill="#2a3950" stroke="#5b7192" stroke-width="1.5"/>
+<rect x="32" y="307" width="180" height="70" rx="10" class="a25" opacity="0" fill="#ffc27a" fill-opacity=".13" stroke="#ffc27a" stroke-width="2.5"/>
+<text x="122" y="338" font-size="15" fill="#f3f6fa" font-weight="600" text-anchor="middle">Jupyter</text>
+<text x="122" y="357" font-size="12.5" fill="#afbccf" font-weight="400" text-anchor="middle">runs notebooks</text>
+<text x="32" y="408" font-size="13.5" fill="#afbccf" font-weight="400" text-anchor="start">One copy of each rule, so a check means the same thing in the editor and in a job.</text>
+</svg>
