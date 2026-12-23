@@ -6,12 +6,14 @@ import { Panel } from '@/shared/design-system/Panel';
 import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { RunButton } from '@/shared/design-system/RunButton';
 import { Button } from '@/shared/design-system/Button';
+import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { aiAccessAllowed } from '@/shared/project/rules';
 import { apiErrorMessage } from '@/shared/auth/rules';
 import { useAsk, useAssistantStatus, useChatStore } from '../application/useAssistant';
-import { stepLabel } from '../domain/rules';
+import { leavesFor, providerFor, stepLabel } from '../domain/rules';
 import type { ChatEntry } from '../domain/entities';
+import { Answer } from './Answer';
 
 const EMPTY: ChatEntry[] = [];
 
@@ -22,7 +24,9 @@ export function AssistantScreen() {
   const status = useAssistantStatus();
   const chat = useChatStore((s) => s.chats[slug] ?? EMPTY);
   const clear = useChatStore((s) => s.clear);
-  const ask = useAsk(slug);
+  const pick = useChatStore((s) => s.pick);
+  const provider = providerFor(status.data?.providers ?? [], useChatStore((s) => s.provider));
+  const ask = useAsk(slug, provider?.id ?? '');
   const [question, setQuestion] = useState('');
   const end = useRef<HTMLDivElement>(null);
 
@@ -32,12 +36,12 @@ export function AssistantScreen() {
 
   if (status.isLoading) return <Loading>Loading the assistant</Loading>;
   if (status.isError) return <Notice>Couldn’t reach the assistant. {apiErrorMessage(status.error)}</Notice>;
-  if (!status.data?.enabled) {
+  if (!status.data?.enabled || !provider) {
     return (
       <Explain title="The assistant is off on this install">
-        An administrator turns it on by setting <code>OPENSCALE_ASSISTANT_API_KEY</code> (a Claude API key) for the
-        control-plane and restarting it. Questions, and the data the assistant reads to answer them, are then sent to the
-        Claude API, so this is a choice for whoever runs the install. Without it, everything else stays inside the install.
+        An administrator turns it on by setting <code>OPENSCALE_ASSISTANT_API_KEY</code> (a Claude API key),{' '}
+        <code>OPENSCALE_GROQ_API_KEY</code> (a Groq key) or both for the control-plane and restarting it. Questions, and
+        the data the assistant reads to answer them, are then sent to that company, so this is a choice for whoever runs the install. Without it, everything else stays inside the install.
       </Explain>
     );
   }
@@ -98,9 +102,15 @@ export function AssistantScreen() {
             Ask
           </RunButton>
           {chat.length > 0 && <Button onClick={() => clear(slug)}>New conversation</Button>}
+          {status.data.providers.length > 1 && (
+            <div role="group" aria-label="Answered by" className="ml-auto">
+              <SegmentedToggle items={status.data.providers.map((p) => ({ value: p.id, label: p.name }))} value={provider.id} onChange={pick} />
+            </div>
+          )}
         </div>
         <Notice tone="info">
-          Leaves this install: your questions, and the data read to answer them, are sent to the Claude API ({status.data.model}).
+          Leaves this install: your questions, and the data read to answer them, are sent to {leavesFor(provider)}.
+          {status.data.providers.length > 1 && chat.length > 0 && ' That includes this conversation so far.'}
         </Notice>
       </Panel>
       <div ref={end} className="-mt-5" />
@@ -116,7 +126,7 @@ function Explain({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** What the person asked sits in a tinted block; the answer is plain text on
+/** What the person asked sits in a tinted block; the answer is formatted text on
  * the page, followed by what the assistant read to get there. */
 function Message({ entry }: { entry: ChatEntry }) {
   if (entry.role === 'user') {
@@ -132,9 +142,7 @@ function Message({ entry }: { entry: ChatEntry }) {
   return (
     <li className="flex flex-col gap-2.5">
       <span className="sr-only">Assistant: </span>
-      <p className="m-0 max-w-[72ch] whitespace-pre-wrap [overflow-wrap:anywhere]" style={{ color: 'var(--text-body)', lineHeight: 1.6 }}>
-        {entry.text}
-      </p>
+      <Answer text={entry.text} />
       {entry.steps && entry.steps.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="What the assistant did">
           {entry.steps.map((s, i) => (

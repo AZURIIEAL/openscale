@@ -483,17 +483,23 @@ token cuts the assistant off.
 Each project also has an **Assistant** screen: a chat that answers with the
 project's data. It uses the same tools as above, as the signed-in person with
 their role, so a viewer's assistant can read and propose but never apply. It
-runs inside the control-plane and calls the Claude API, so **questions, and the
-data the tools return, leave the install**. It is off until an administrator
-sets a key:
+runs inside the control-plane and calls the Claude API or Groq, so **questions,
+and the data the tools return, leave the install**. It is off until an
+administrator sets a key for one of them. With both, people choose in the chat:
 
 ```bash
 OPENSCALE_ASSISTANT_API_KEY=sk-ant-...      # in .env; restart the control-plane
 OPENSCALE_ASSISTANT_MODEL=claude-opus-5-5   # the default
 OPENSCALE_ASSISTANT_BASE_URL=               # only behind an egress proxy
+
+OPENSCALE_GROQ_API_KEY=gsk_...              # Groq
+OPENSCALE_GROQ_MODEL=openai/gpt-oss-120b    # the default; it must support tool use
 ```
 
-If the model declines a request, the API retries it on another Claude model
+Groq's free plan allows few tokens a minute, so answers there can pause for up
+to a minute, and long query results are cut to fit.
+
+If Claude declines a request, the API retries it on another Claude model
 (server-side fallbacks). The conversation is kept in the browser tab only.
 
 ## Security

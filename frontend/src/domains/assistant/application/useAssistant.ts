@@ -14,18 +14,22 @@ export function useAssistantStatus() {
 /** Each project's conversation, kept while the tab is open. */
 interface ChatStore {
   chats: Record<string, ChatEntry[]>;
+  /** The provider picked, by id; undefined is the install's default. */
+  provider?: string;
+  pick: (provider: string) => void;
   append: (slug: string, entry: ChatEntry) => void;
   clear: (slug: string) => void;
 }
 export const useChatStore = create<ChatStore>((set) => ({
   chats: {},
+  pick: (provider) => set({ provider }),
   append: (slug, entry) => set((s) => ({ chats: { ...s.chats, [slug]: [...(s.chats[slug] ?? []), entry] } })),
   clear: (slug) => set((s) => ({ chats: { ...s.chats, [slug]: [] } })),
 }));
 
 /** Asks a question; the answer (or the error, as an answer) joins the chat.
  * A proposal it made shows up under Suggestions, so those are refetched. */
-export function useAsk(slug: string) {
+export function useAsk(slug: string, provider: string) {
   const queryClient = useQueryClient();
   const append = useChatStore((s) => s.append);
   return useMutation({
@@ -33,7 +37,7 @@ export function useAsk(slug: string) {
       const history = useChatStore.getState().chats[slug] ?? [];
       const messages = requestMessages(history, question);
       append(slug, { role: 'user', text: question.trim() });
-      return gateway.ask(slug, messages);
+      return gateway.ask(slug, messages, provider);
     },
     onSuccess: (r) => {
       append(slug, { role: 'assistant', text: r.reply || '(no answer)', steps: r.steps });

@@ -105,18 +105,7 @@
 .nb-html tbody tr:hover { background: var(--surface-hover); }
 
 /* ---- markdown ---- */
-.nb-md { padding: 6px 14px; color: var(--text-body); font-size: 14px; line-height: 1.6; max-width: 75ch; cursor: text; }
-.nb-md > :first-child { margin-top: 0; } .nb-md > :last-child { margin-bottom: 0; }
-.nb-md h1, .nb-md h2, .nb-md h3, .nb-md h4 { color: var(--text-heading); letter-spacing: -0.015em; line-height: 1.25; margin: 1em 0 .45em; }
-.nb-md h1 { font-size: 22px; font-weight: 600; } .nb-md h2 { font-size: 18px; font-weight: 600; } .nb-md h3 { font-size: 16px; font-weight: 600; }
-.nb-md p, .nb-md ul, .nb-md ol { margin: .5em 0; } .nb-md ul, .nb-md ol { padding-left: 1.4em; }
-.nb-md a { color: var(--text-link); }
-.nb-md code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-sunken); padding: .1em .35em; border-radius: 5px; }
-.nb-md pre { background: var(--surface-sunken); padding: 10px 12px; border-radius: 10px; overflow-x: auto; }
-.nb-md pre code { background: none; padding: 0; }
-.nb-md blockquote { margin: .5em 0; padding-left: 12px; border-left: 1px solid var(--border-strong); color: var(--text-muted); }
-.nb-md table { border-collapse: collapse; } .nb-md th, .nb-md td { border: 1px solid var(--border-default); padding: 4px 10px; }
-.nb-md img { max-width: 100%; }
+.nb-md { padding: 6px 14px; cursor: text; }
 .nb-md-empty { color: var(--text-muted); }
 
 /* ---- CodeMirror ---- */

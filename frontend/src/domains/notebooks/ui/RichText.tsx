@@ -17,12 +17,12 @@ export function MarkdownView({ source, onEdit }: { source: string; onEdit: () =>
   const html = useMemo(() => sanitize(marked.parse(source, { async: false, gfm: true })), [source]);
   if (!source.trim()) {
     return (
-      <div className="nb-md nb-md-empty" onDoubleClick={onEdit}>
+      <div className="os-prose nb-md nb-md-empty" onDoubleClick={onEdit}>
         Empty text cell. Double-click to write.
       </div>
     );
   }
-  return <div className="nb-md" onDoubleClick={onEdit} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="os-prose nb-md" onDoubleClick={onEdit} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export function HtmlOutput({ html }: { html: string }) {
@@ -32,5 +32,5 @@ export function HtmlOutput({ html }: { html: string }) {
 
 export function MarkdownOutput({ source }: { source: string }) {
   const clean = useMemo(() => sanitize(marked.parse(source, { async: false, gfm: true })), [source]);
-  return <div className="nb-md" style={{ padding: 0, cursor: 'auto' }} dangerouslySetInnerHTML={{ __html: clean }} />;
+  return <div className="os-prose nb-md" style={{ padding: 0, cursor: 'auto' }} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

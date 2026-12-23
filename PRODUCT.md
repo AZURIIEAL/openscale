@@ -34,7 +34,7 @@ What makes it true:
 - Licenses are signed keys checked offline. Nothing phones home.
 - The browser talks to the install's own origin.
 
-**The exception must always be stated:** the in-app assistant sends traffic to the Claude API. It is off unless an install sets an API key, and a project can be hidden from AI access. An external AI client connected through MCP also receives whatever it reads. Never write "never leaves" next to an AI feature without saying this.
+**The exception must always be stated:** the in-app assistant sends traffic to the Claude API or to Groq, whichever the install has set up and the person picks. It is off unless an install sets an API key, and a project can be hidden from AI access. An external AI client connected through MCP also receives whatever it reads. Never write "never leaves" next to an AI feature without saying this.
 
 Supporting reasons, not the headline: one product instead of many tools, one command to start, free viewers.
 

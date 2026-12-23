@@ -55,7 +55,7 @@ func assistantServer(t *testing.T, fake *fakeClaude) *httptest.Server {
 		Metrics:        metrics.New(d),
 		FrontendOrigin: "http://localhost:5173",
 		Auth:           AuthConfig{SessionTTL: time.Hour, AllowOrgCreation: true},
-		Assistant:      AssistantConfig{APIKey: "test-key", Model: "claude-opus-5-5", BaseURL: claude.URL},
+		Assistant:      AssistantConfig{Claude: ProviderConfig{APIKey: "test-key", Model: "claude-opus-5-5", BaseURL: claude.URL}},
 	}))
 	t.Cleanup(srv.Close)
 	return srv

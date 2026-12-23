@@ -142,8 +142,9 @@ credentials (`api/replay.go`), so permissions are never duplicated; `aiSettings.
 project. Suggestions (`internal/suggestions`, `/api/projects/{p}/suggestions`, Suggestions screen): a proposal
 is a kind + target + the body of the API request that applies it; Apply replays that request as the approver.
 New kinds = a case in `Normalize` and `ApplyRequest`. Assistant (`api/assistant_handler.go`, Assistant screen):
-a manual tool loop on the Claude API (anthropic-sdk-go) inside the control-plane, running the same MCP tools as the
-signed-in user; off unless `OPENSCALE_ASSISTANT_API_KEY` is set, since its traffic leaves the install. Tests use a
+one tool loop inside the control-plane over a provider (`assistant_claude.go`, anthropic-sdk-go; `assistant_groq.go`,
+plain HTTP), running the same MCP tools as the signed-in user; off unless `OPENSCALE_ASSISTANT_API_KEY` or
+`OPENSCALE_GROQ_API_KEY` is set, since its traffic leaves the install. Tests use a
 fake Claude server (`assistant_test.go`). Next: Phase F (hosted, billing, SSO).
 
 Phase D:

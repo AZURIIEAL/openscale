@@ -1,6 +1,14 @@
+/** A company whose model can answer, set up by whoever runs the install. */
+export interface AssistantProvider {
+  id: string;
+  name: string;
+  model: string;
+}
+
 export interface AssistantStatus {
   enabled: boolean;
-  model?: string;
+  /** Empty while the assistant is off; the first is the default. */
+  providers: AssistantProvider[];
 }
 
 /** One tool the assistant used while answering. */

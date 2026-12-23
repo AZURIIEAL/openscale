@@ -5,5 +5,5 @@ import type { AssistantReply, AssistantStatus } from '../domain/entities';
 
 export const httpAssistantGateway: AssistantGateway = {
   status: () => apiGet<AssistantStatus>('/api/assistant'),
-  ask: (slug, messages) => apiPost<AssistantReply>(projectApiPath(slug, 'assistant'), { messages }),
+  ask: (slug, messages, provider) => apiPost<AssistantReply>(projectApiPath(slug, 'assistant'), { provider, messages }),
 };

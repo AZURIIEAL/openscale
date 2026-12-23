@@ -1,4 +1,4 @@
-import type { AssistantStep, ChatEntry } from './entities';
+import type { AssistantProvider, AssistantStep, ChatEntry } from './entities';
 
 /** The server takes at most 40 turns, alternating, starting and ending with the user. */
 const MAX_TURNS = 39;
@@ -15,6 +15,16 @@ export function requestMessages(history: ChatEntry[], question: string): { role:
   }
   const keep = pairs.slice(Math.max(0, pairs.length - (MAX_TURNS - 1)));
   return [...keep, { role: 'user', text: question.trim() }];
+}
+
+/** The provider to ask: the one picked, while the install still has it. */
+export function providerFor(providers: AssistantProvider[], picked: string | undefined): AssistantProvider | undefined {
+  return providers.find((p) => p.id === picked) ?? providers[0];
+}
+
+/** Who gets the questions and data, for the notice under the question. */
+export function leavesFor(p: AssistantProvider): string {
+  return `${p.id === 'claude' ? 'the Claude API' : p.name} (${p.model})`;
 }
 
 const LABELS: Record<string, (input: Record<string, unknown>) => string> = {

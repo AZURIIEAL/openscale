@@ -146,7 +146,10 @@ func main() {
 		MaxUploadBytes: cfg.MaxUploadBytes,
 		Auth:           authCfg,
 		Samples:        sampleList,
-		Assistant:      api.AssistantConfig{APIKey: cfg.AssistantAPIKey, Model: cfg.AssistantModel, BaseURL: cfg.AssistantBaseURL},
+		Assistant: api.AssistantConfig{
+			Claude: api.ProviderConfig{APIKey: cfg.AssistantAPIKey, Model: cfg.AssistantModel, BaseURL: cfg.AssistantBaseURL},
+			Groq:   api.ProviderConfig{APIKey: cfg.GroqAPIKey, Model: cfg.GroqModel, BaseURL: cfg.GroqBaseURL},
+		},
 	})
 
 	srv := &http.Server{

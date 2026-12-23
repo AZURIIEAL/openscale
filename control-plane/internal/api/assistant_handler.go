@@ -9,27 +9,63 @@ import (
 	"strings"
 	"time"
 
-	"github.com/anthropics/anthropic-sdk-go/v2"
-	"github.com/anthropics/anthropic-sdk-go/v2/option"
-
 	"github.com/AZURIIEAL/openscale/control-plane/internal/mcp"
 )
 
 // The in-app assistant: a chat in the console that answers with the same
 // tools the MCP server offers, as the signed-in person, so it reads only
-// what they may and changes nothing (it can only propose). It calls the
-// Claude API, so the questions and what the tools return leave the
-// install: it is off until an install admin sets an API key.
+// what they may and changes nothing (it can only propose). It calls a model
+// provider (Claude or Groq), so the questions and what the tools return leave
+// the install: it is off until an install admin sets a provider's API key.
 
-// AssistantConfig turns the assistant on. Empty APIKey = off.
-type AssistantConfig struct {
+// ProviderConfig is one model provider. Empty APIKey = off.
+type ProviderConfig struct {
 	APIKey string
 	Model  string
 	// BaseURL overrides the API address (tests, a proxy).
 	BaseURL string
 }
 
-func (c AssistantConfig) enabled() bool { return c.APIKey != "" }
+// AssistantConfig turns the assistant on. With several providers set up,
+// people choose; the first is the default.
+type AssistantConfig struct {
+	Claude ProviderConfig
+	Groq   ProviderConfig
+}
+
+// provider is a model API the assistant can talk to.
+type provider struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Model string `json:"model"`
+	// start opens a conversation; the turns are already checked.
+	start func(system string, tools []mcp.Tool, turns []chatTurn) modelChat
+}
+
+// modelChat is one conversation with a provider, in its own message format.
+type modelChat interface {
+	// next sends the results of the tools last asked for (none at first) and
+	// returns the model's reply. Its error is shown to the person.
+	next(ctx context.Context, results []toolResult) (modelReply, error)
+}
+
+type modelReply struct {
+	Text string
+	// Calls are the tools it wants run before it goes on.
+	Calls []toolCall
+	// Refused: it declined. CutOff: it ran out of room.
+	Refused, CutOff bool
+}
+
+type toolCall struct {
+	ID, Name string
+	Input    json.RawMessage
+}
+
+type toolResult struct {
+	ID, Text string
+	Error    bool
+}
 
 // assistantMaxRounds bounds the tool loop of one answer.
 const assistantMaxRounds = 12
@@ -38,29 +74,35 @@ const assistantMaxRounds = 12
 const assistantMaxTurns = 40
 
 type AssistantHandler struct {
-	cfg    AssistantConfig
-	client anthropic.Client
-	tools  mcpTools
+	providers []provider
+	tools     mcpTools
 }
 
 func NewAssistantHandler(cfg AssistantConfig, api func() http.Handler) *AssistantHandler {
-	if cfg.Model == "" {
-		cfg.Model = "claude-opus-5-5"
+	h := &AssistantHandler{providers: []provider{}, tools: mcpTools{api: api}}
+	if cfg.Claude.APIKey != "" {
+		h.providers = append(h.providers, newClaudeProvider(cfg.Claude))
 	}
-	opts := []option.RequestOption{option.WithAPIKey(cfg.APIKey)}
-	if cfg.BaseURL != "" {
-		opts = append(opts, option.WithBaseURL(cfg.BaseURL))
+	if cfg.Groq.APIKey != "" {
+		h.providers = append(h.providers, newGroqProvider(cfg.Groq))
 	}
-	return &AssistantHandler{cfg: cfg, client: anthropic.NewClient(opts...), tools: mcpTools{api: api}}
+	return h
 }
 
-// Status handles GET /api/assistant: whether the chat is available.
+// Status handles GET /api/assistant: whether the chat is available, and with
+// which providers.
 func (h *AssistantHandler) Status(w http.ResponseWriter, _ *http.Request) {
-	out := map[string]any{"enabled": h.cfg.enabled()}
-	if h.cfg.enabled() {
-		out["model"] = h.cfg.Model
+	writeJSON(w, http.StatusOK, map[string]any{"enabled": len(h.providers) > 0, "providers": h.providers})
+}
+
+// provider finds one by id; an empty id is the default.
+func (h *AssistantHandler) provider(id string) (provider, bool) {
+	for _, p := range h.providers {
+		if id == "" || p.ID == id {
+			return p, true
+		}
 	}
-	writeJSON(w, http.StatusOK, out)
+	return provider{}, false
 }
 
 type chatTurn struct {
@@ -74,11 +116,11 @@ type assistantStep struct {
 	Error bool            `json:"error"`
 }
 
-// Chat handles POST /api/projects/{p}/assistant: {messages: [{role, text}]},
-// user and assistant turns alternating, ending with the user's question.
+// Chat handles POST /api/projects/{p}/assistant: {provider?, messages: [{role,
+// text}]}, user and assistant turns alternating, ending with the user's question.
 // Answers {reply, steps}: the text, and each tool it used.
 func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
-	if !h.cfg.enabled() {
+	if len(h.providers) == 0 {
 		http.Error(w, "the assistant is not set up on this install", http.StatusNotFound)
 		return
 	}
@@ -88,14 +130,19 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
+		Provider string     `json:"provider"`
 		Messages []chatTurn `json:"messages"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10)).Decode(&body); err != nil {
-		http.Error(w, "body must be {messages: [{role, text}]}", http.StatusBadRequest)
+		http.Error(w, "body must be {provider, messages: [{role, text}]}", http.StatusBadRequest)
 		return
 	}
-	messages, err := chatHistory(body.Messages)
-	if err != nil {
+	model, ok := h.provider(body.Provider)
+	if !ok {
+		http.Error(w, "that model provider is not set up on this install", http.StatusBadRequest)
+		return
+	}
+	if err := checkTurns(body.Messages); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
@@ -106,94 +153,57 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 	ctx = context.WithValue(ctx, mcpCtxKey{}, callerCreds(r))
 
 	tools := h.tools.tools()
-	params := anthropic.BetaMessageNewParams{
-		Model:     anthropic.Model(h.cfg.Model),
-		MaxTokens: 16000,
-		System: []anthropic.BetaTextBlockParam{{
-			Text: assistantSystem(project.Slug, project.Name, string(RoleFromContext(r.Context()))),
-		}},
-		Tools:        betaTools(tools),
-		Messages:     messages,
-		OutputConfig: anthropic.BetaOutputConfigParam{Effort: anthropic.BetaOutputConfigEffortMedium},
-		// A refused request is re-served by a fallback model in the same call.
-		Fallbacks: anthropic.BetaFallbacksParamOfDefault(),
-		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaServerSideFallback2026_07_01},
-	}
-
+	chat := model.start(assistantSystem(project.Slug, project.Name, string(RoleFromContext(r.Context()))), tools, body.Messages)
 	steps := []assistantStep{}
-	for round := 0; ; round++ {
-		resp, err := h.client.Beta.Messages.New(ctx, params)
-		if err != nil {
-			var apiErr *anthropic.Error
-			if errors.As(err, &apiErr) {
-				http.Error(w, fmt.Sprintf("the model could not answer (%d)", apiErr.StatusCode), http.StatusBadGateway)
-			} else {
-				http.Error(w, "the model could not be reached", http.StatusBadGateway)
-			}
-			return
-		}
-		params.Messages = append(params.Messages, resp.ToParam())
-
-		var text []string
-		results := []anthropic.BetaContentBlockParamUnion{}
-		for _, block := range resp.Content {
-			switch b := block.AsAny().(type) {
-			case anthropic.BetaTextBlock:
-				text = append(text, b.Text)
-			case anthropic.BetaToolUseBlock:
-				input := json.RawMessage(b.JSON.Input.Raw())
-				out, isErr := runTool(ctx, tools, b.Name, input, project.Slug)
-				steps = append(steps, assistantStep{Tool: b.Name, Input: input, Error: isErr})
-				results = append(results, anthropic.NewBetaToolResultBlock(b.ID, out, isErr))
-			}
-		}
-
-		switch {
-		case resp.StopReason == anthropic.BetaStopReasonRefusal:
-			writeJSON(w, http.StatusOK, map[string]any{"reply": "The model declined to answer that.", "steps": steps})
-			return
-		case resp.StopReason != anthropic.BetaStopReasonToolUse:
-			reply := strings.TrimSpace(strings.Join(text, "\n\n"))
-			if resp.StopReason == anthropic.BetaStopReasonMaxTokens {
-				reply += "\n\n(The answer was cut off: it ran too long.)"
-			}
-			writeJSON(w, http.StatusOK, map[string]any{"reply": reply, "steps": steps})
-			return
-		case round+1 >= assistantMaxRounds:
-			writeJSON(w, http.StatusOK, map[string]any{
-				"reply": "I stopped after too many steps without an answer. Try a narrower question.", "steps": steps,
-			})
-			return
-		}
-		params.Messages = append(params.Messages, anthropic.NewBetaUserMessage(results...))
+	answer := func(reply string) {
+		writeJSON(w, http.StatusOK, map[string]any{"reply": reply, "steps": steps})
 	}
+	var results []toolResult
+	for range assistantMaxRounds {
+		reply, err := chat.next(ctx, results)
+		switch {
+		case err != nil:
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		case reply.Refused:
+			answer("The model declined to answer that.")
+			return
+		case len(reply.Calls) == 0:
+			text := strings.TrimSpace(reply.Text)
+			if reply.CutOff {
+				text += "\n\n(The answer was cut off: it ran too long.)"
+			}
+			answer(text)
+			return
+		}
+		results = results[:0]
+		for _, c := range reply.Calls {
+			out, isErr := runTool(ctx, tools, c.Name, c.Input, project.Slug)
+			steps = append(steps, assistantStep{Tool: c.Name, Input: c.Input, Error: isErr})
+			results = append(results, toolResult{ID: c.ID, Text: out, Error: isErr})
+		}
+	}
+	answer("I stopped after too many steps without an answer. Try a narrower question.")
 }
 
-// chatHistory checks the turns and converts them for the API.
-func chatHistory(turns []chatTurn) ([]anthropic.BetaMessageParam, error) {
+// checkTurns: alternating, starting and ending with the user, none empty.
+func checkTurns(turns []chatTurn) error {
 	if len(turns) == 0 || len(turns) > assistantMaxTurns {
-		return nil, fmt.Errorf("send 1 to %d messages", assistantMaxTurns)
+		return fmt.Errorf("send 1 to %d messages", assistantMaxTurns)
 	}
-	out := make([]anthropic.BetaMessageParam, 0, len(turns))
 	for i, t := range turns {
 		want := "user"
 		if i%2 == 1 {
 			want = "assistant"
 		}
 		if t.Role != want || strings.TrimSpace(t.Text) == "" {
-			return nil, errors.New("messages must alternate user and assistant, start and end with the user, and not be empty")
-		}
-		block := anthropic.NewBetaTextBlock(t.Text)
-		if want == "user" {
-			out = append(out, anthropic.NewBetaUserMessage(block))
-		} else {
-			out = append(out, anthropic.BetaMessageParam{OfAssistant: &anthropic.BetaAssistantMessageParam{Content: []anthropic.BetaContentBlockParamUnion{block}}})
+			return errors.New("messages must alternate user and assistant, start and end with the user, and not be empty")
 		}
 	}
 	if len(turns)%2 == 0 {
-		return nil, errors.New("the last message must be the user's")
+		return errors.New("the last message must be the user's")
 	}
-	return out, nil
+	return nil
 }
 
 func assistantSystem(slug, name, role string) string {
@@ -207,24 +217,6 @@ func assistantSystem(slug, name, role string) string {
 		"them when it helps. You cannot change anything yourself. When a saved query (and chart), quality rules " +
 		"or a pipeline would help, propose it with propose_change and say that a person can apply it on the " +
 		"project's Suggestions screen. Keep answers short and plain."
-}
-
-// betaTools offers the MCP tools to the model.
-func betaTools(tools []mcp.Tool) []anthropic.BetaToolUnionParam {
-	out := make([]anthropic.BetaToolUnionParam, 0, len(tools))
-	for _, t := range tools {
-		var schema struct {
-			Properties map[string]any `json:"properties"`
-			Required   []string       `json:"required"`
-		}
-		_ = json.Unmarshal(t.InputSchema, &schema)
-		out = append(out, anthropic.BetaToolUnionParam{OfTool: &anthropic.BetaToolParam{
-			Name:        t.Name,
-			Description: anthropic.String(t.Description),
-			InputSchema: anthropic.BetaToolInputSchemaParam{Properties: schema.Properties, Required: schema.Required},
-		}})
-	}
-	return out
 }
 
 // runTool calls one tool and returns its result as text for the model.
