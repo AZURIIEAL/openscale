@@ -46,3 +46,9 @@
      root font-size change would not reach. */
   zoom: var(--ui-scale, 1);
 }
+
+/* Onest's contextual alternates swallow a lone "*" between spaces, so
+ * "0 5 * * *" would read "0 5". */
+body {
+  font-variant-ligatures: no-contextual;
+}

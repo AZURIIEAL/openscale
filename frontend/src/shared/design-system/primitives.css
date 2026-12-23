@@ -597,6 +597,7 @@
 }
 .os-font-mono {
   font-family: var(--font-mono);
+  font-variant-ligatures: normal;
 }
 .os-tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;

@@ -80,8 +80,9 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
   // The arrow picked for deletion. The graph is drawn from props, so React Flow
   // can't keep this itself.
   const [arrow, setArrow] = useState<string | null>(null);
-  const { nodes, edges, shape } = useMemo(() => {
+  const { nodes, edges, shape, columns } = useMemo(() => {
     const pos = layoutSteps(steps);
+    const columns = Math.max(0, ...Object.values(pos).map((p) => p.col)) + 1;
     const job = (t: string) => jobs.find((j) => j.type === t);
     const nodes: Node<StepData>[] = steps.map((s) => ({
       id: s.id,
@@ -104,7 +105,7 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
     );
     // Re-fit the view when the graph's shape changes, not on every edit.
     const shape = steps.map((s) => `${s.id}<${s.dependsOn.join(',')}`).join(';');
-    return { nodes, edges, shape };
+    return { nodes, edges, shape, columns };
   }, [steps, jobs, selected, states, readOnly, arrow]);
 
   // Fit again when the canvas itself changes size (the step panel opening).
@@ -118,7 +119,10 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
   }, []);
 
   return (
-    <div ref={box} style={{ height }} className="os-flow">
+    // Only looked at, a long pipeline scrolls sideways: shrunk to fit it can't
+    // be read, and cut off nothing says there is more.
+    <div className="overflow-x-auto" tabIndex={readOnly ? 0 : undefined} role={readOnly ? 'group' : undefined} aria-label={readOnly ? 'Steps' : undefined}>
+    <div ref={box} style={{ height, minWidth: readOnly ? columns * COL_WIDTH * FIT.minZoom + 48 : undefined }} className="os-flow">
       <ReactFlow
         key={shape}
         nodes={nodes}
@@ -134,6 +138,7 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
         nodesConnectable={!readOnly}
         elementsSelectable
         panOnScroll={false}
+        panOnDrag={!readOnly}
         zoomOnScroll={!readOnly}
         preventScrolling={!readOnly}
         nodesFocusable={!readOnly}
@@ -158,6 +163,7 @@ export function PipelineCanvas({ steps, jobs, selected, onSelect, onConnect, onR
         <Background gap={20} size={1} color="var(--border-default)" />
         {!readOnly && <Controls showInteractive={false} />}
       </ReactFlow>
+    </div>
     </div>
   );
 }
