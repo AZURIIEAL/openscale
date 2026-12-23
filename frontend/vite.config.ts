@@ -10,7 +10,10 @@ const inCompose = process.env.OPENSCALE_PROXY_HOSTS === 'compose'
 const upstream = (service: string, port: number) => `http://${inCompose ? service : 'localhost'}:${port}`
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // `--mode demo` builds the public demo (src/demo) for GitHub Pages, which
+  // serves it under the repository's name.
+  ...(mode === 'demo' && { base: '/openscale/', build: { outDir: 'dist-demo' } }),
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -64,4 +67,4 @@ export default defineConfig({
       interval: 300,
     },
   },
-})
+}))

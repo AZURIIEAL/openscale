@@ -66,4 +66,4 @@ export const router = createBrowserRouter([
       { path: '/account', element: <AccountScreen /> },
     ],
   },
-]);
+], { basename: import.meta.env.BASE_URL });

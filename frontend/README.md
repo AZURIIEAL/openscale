@@ -26,6 +26,7 @@ npm run dev        # http://localhost:5173
 | `npm run dev` | Vite dev server with HMR |
 | `npm run build` | Type-check (`tsc -b`) + production build to `dist/` |
 | `npm run preview` | Serve the production build locally |
+| `npm run build:demo` | The [live demo](#the-live-demo), to `dist-demo/` |
 | `npm run lint` | oxlint |
 | `npm test` | vitest, over the pure `domain/rules.ts` and `shared/project/rules.ts` modules |
 
@@ -61,7 +62,7 @@ src/
     project/      Projects: current-project hook, switcher, new-project screen, /p/:slug layout, route/API path rules
     search/       Global search: entities, ranking rules, hook
     types/        Shared status types
-  assets/fonts/   Self-hosted Plus Jakarta Sans + JetBrains Mono (variable)
+  assets/fonts/   Self-hosted Onest + JetBrains Mono (variable)
 ```
 
 ### Domains
@@ -82,8 +83,8 @@ domains/pipelines/
 | `pipelines` | Pipelines | `/pipelines` |
 | `sql-editor` | SQL Editor | `/sql-editor` |
 | `data-catalog` | Data Catalog | `/data-catalog` |
-| `notebooks` | Notebooks (JupyterLab iframe) | `/notebooks` |
-| `ml-workbench` | ML Workbench (MLflow iframe) | `/ml-workbench` |
+| `notebooks` | Notebooks | `/notebooks` |
+| `ml-workbench` | ML Workbench | `/ml-workbench` |
 | `streaming` | Streaming | `/streaming` |
 | `dashboards` | Dashboards | `/dashboards` |
 | `system-health` | Infrastructure | `/infrastructure` |
@@ -146,3 +147,22 @@ Streaming is `ProjectStreamingScreen`. Pipelines lists the catalog jobs whose
   chosen on the Settings screen, held in
   [`src/app/theme-store.ts`](src/app/theme-store.ts), and saved to the
   control-plane (`/api/appearance-settings`).
+
+## The live demo
+
+https://azuriieal.github.io/openscale/ is this app over a recording. In that
+build (`--mode demo`), `src/demo/install.ts` answers `fetch()` and WebSockets
+from `src/demo/data/*.json` through `src/demo/server.ts`, so every screen is the
+real one. Times are moved so the recording always looks recent, and **Run**
+replays a recorded run. Other builds contain none of it.
+
+To record again, start a demo install made for this (what it holds becomes
+public), let its jobs finish, and run:
+
+```bash
+node src/demo/record.mjs http://localhost:5173
+npm run build:demo
+python ../docs/make_diagrams.py   # the README's first diagram uses the recording
+```
+
+[`pages.yml`](../.github/workflows/pages.yml) publishes it when `main` changes.
