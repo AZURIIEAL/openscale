@@ -114,11 +114,14 @@ type assistantStep struct {
 	Tool  string          `json:"tool"`
 	Input json.RawMessage `json:"input"`
 	Error bool            `json:"error"`
+	// SuggestionID is the change it proposed, for reviewing it in the chat.
+	SuggestionID string `json:"suggestionId,omitempty"`
 }
 
 // Chat handles POST /api/projects/{p}/assistant: {provider?, messages: [{role,
 // text}]}, user and assistant turns alternating, ending with the user's question.
-// Answers {reply, steps}: the text, and each tool it used.
+// Answers {reply, steps, next}: the text, each tool it used, and what the
+// person may want to ask for next.
 func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 	if len(h.providers) == 0 {
 		http.Error(w, "the assistant is not set up on this install", http.StatusNotFound)
@@ -155,8 +158,8 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 	tools := h.tools.tools()
 	chat := model.start(assistantSystem(project.Slug, project.Name, string(RoleFromContext(r.Context()))), tools, body.Messages)
 	steps := []assistantStep{}
-	answer := func(reply string) {
-		writeJSON(w, http.StatusOK, map[string]any{"reply": reply, "steps": steps})
+	answer := func(reply string, next ...string) {
+		writeJSON(w, http.StatusOK, map[string]any{"reply": reply, "steps": steps, "next": append([]string{}, next...)})
 	}
 	var results []toolResult
 	for range assistantMaxRounds {
@@ -169,17 +172,25 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 			answer("The model declined to answer that.")
 			return
 		case len(reply.Calls) == 0:
-			text := strings.TrimSpace(reply.Text)
+			text, next := splitNext(reply.Text)
 			if reply.CutOff {
-				text += "\n\n(The answer was cut off: it ran too long.)"
+				text, next = text+"\n\n(The answer was cut off: it ran too long.)", nil
 			}
-			answer(text)
+			answer(text, next...)
 			return
 		}
 		results = results[:0]
 		for _, c := range reply.Calls {
 			out, isErr := runTool(ctx, tools, c.Name, c.Input, project.Slug)
-			steps = append(steps, assistantStep{Tool: c.Name, Input: c.Input, Error: isErr})
+			step := assistantStep{Tool: c.Name, Input: c.Input, Error: isErr}
+			if c.Name == "propose_change" && !isErr {
+				var filed struct {
+					ID string `json:"id"`
+				}
+				_ = json.Unmarshal([]byte(out), &filed)
+				step.SuggestionID = filed.ID
+			}
+			steps = append(steps, step)
 			results = append(results, toolResult{ID: c.ID, Text: out, Error: isErr})
 		}
 	}
@@ -215,8 +226,13 @@ func assistantSystem(slug, name, role string) string {
 		"Look before you answer: check the datasets and their columns, then query. run_query takes one read-only " +
 		"DuckDB SELECT; aggregate in SQL instead of fetching many rows. Give numbers with the query that produced " +
 		"them when it helps. You cannot change anything yourself. When a saved query (and chart), quality rules " +
-		"or a pipeline would help, propose it with propose_change and say that a person can apply it on the " +
-		"project's Suggestions screen. Keep answers short and plain."
+		"or a pipeline would help, propose it with propose_change; it then appears under your answer for a " +
+		"person to apply or dismiss, so don't repeat its definition. Keep answers short and plain.\n\n" +
+		"Don't close with an offer such as \"let me know if you'd like details\". Instead, when there are useful next " +
+		"steps, end with one to three lines, each starting with NEXT: and nothing after them. Each becomes a button " +
+		"that sends its text to you as the person's next message, so write it as their complete request, under 80 " +
+		"characters, naming the real dataset, query or pipeline, and only offer what your tools can do (you can't run pipelines, or apply proposals: those have their own buttons). Always write an answer above them. For example:\n" +
+		"NEXT: Describe the orders dataset\nNEXT: Propose a chart of orders per month"
 }
 
 // runTool calls one tool and returns its result as text for the model.

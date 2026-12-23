@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
 import { httpAssistantGateway } from '../infrastructure/httpAssistantGateway';
-import { requestMessages } from '../domain/rules';
+import { replyText, requestMessages } from '../domain/rules';
 import { suggestionsKey } from '@/domains/suggestions/application/useSuggestions';
 import type { ChatEntry } from '../domain/entities';
 
@@ -40,7 +40,7 @@ export function useAsk(slug: string, provider: string) {
       return gateway.ask(slug, messages, provider);
     },
     onSuccess: (r) => {
-      append(slug, { role: 'assistant', text: r.reply || '(no answer)', steps: r.steps });
+      append(slug, { role: 'assistant', text: replyText(r), steps: r.steps, next: r.next });
       if (r.steps.some((s) => s.tool === 'propose_change' && !s.error)) {
         void queryClient.invalidateQueries({ queryKey: suggestionsKey(slug) });
       }

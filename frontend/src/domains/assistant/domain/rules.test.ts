@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leavesFor, providerFor, requestMessages, stepLabel } from './rules';
+import { leavesFor, providerFor, replyText, requestMessages, stepLabel } from './rules';
 
 describe('requestMessages', () => {
   it('sends the conversation plus the new question', () => {
@@ -18,6 +18,18 @@ describe('requestMessages', () => {
     ]);
   });
 
+  it('still sends the conversation after a question that failed', () => {
+    const sent = requestMessages(
+      [
+        { role: 'user', text: 'lost' },
+        { role: 'user', text: 'q' },
+        { role: 'assistant', text: 'a' },
+      ],
+      'next',
+    );
+    expect(sent.map((m) => m.text)).toEqual(['q', 'a', 'next']);
+  });
+
   it('drops a failed exchange and keeps only the newest turns', () => {
     const failed = requestMessages([{ role: 'user', text: 'lost' }], 'again');
     expect(failed).toEqual([{ role: 'user', text: 'again' }]);
@@ -26,6 +38,15 @@ describe('requestMessages', () => {
     expect(sent.length).toBeLessThanOrEqual(39);
     expect(sent[0].role).toBe('user');
     expect(sent.at(-1)).toEqual({ role: 'user', text: 'next' });
+  });
+});
+
+describe('replyText', () => {
+  it('introduces a proposal that came without words', () => {
+    const step = { tool: 'propose_change', input: {}, error: false };
+    expect(replyText({ reply: 'Hi', steps: [step], next: [] })).toBe('Hi');
+    expect(replyText({ reply: '', steps: [{ ...step, suggestionId: 's1' }], next: [] })).toMatch(/^Here is the change/);
+    expect(replyText({ reply: '', steps: [{ ...step, error: true }], next: [] })).toBe('(no answer)');
   });
 });
 

@@ -482,7 +482,9 @@ token cuts the assistant off.
 
 Each project also has an **Assistant** screen: a chat that answers with the
 project's data. It uses the same tools as above, as the signed-in person with
-their role, so a viewer's assistant can read and propose but never apply. It
+their role, so a viewer's assistant can read and propose but never apply. A proposed change
+appears in the chat with Apply and Dismiss for whoever may use them, and the
+next steps it offers are buttons that ask for them. It
 runs inside the control-plane and calls the Claude API or Groq, so **questions,
 and the data the tools return, leave the install**. It is off until an
 administrator sets a key for one of them. With both, people choose in the chat:

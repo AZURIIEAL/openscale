@@ -13,6 +13,11 @@ import { apiErrorMessage } from '@/shared/auth/rules';
 import { useAsk, useAssistantStatus, useChatStore } from '../application/useAssistant';
 import { leavesFor, providerFor, stepLabel } from '../domain/rules';
 import type { ChatEntry } from '../domain/entities';
+import { SuggestionCard } from '@/domains/suggestions/ui/SuggestionCard';
+import { useSuggestions } from '@/domains/suggestions/application/useSuggestions';
+import { kindLabel } from '@/domains/suggestions/domain/rules';
+import type { SuggestionKind } from '@/domains/suggestions/domain/entities';
+import { StatusPill } from '@/shared/design-system/StatusPill';
 import { Answer } from './Answer';
 
 const EMPTY: ChatEntry[] = [];
@@ -59,13 +64,15 @@ export function AssistantScreen() {
     setQuestion('');
     ask.mutate(q);
   };
+  const last = chat.at(-1);
+  const next = last?.role === 'assistant' && !ask.isPending ? (last.next ?? []) : [];
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       {chat.length === 0 && (
         <Explain title="Ask about this project">
           The assistant reads datasets, runs queries and looks at pipelines as you, with your permissions. It can propose a
-          saved query, quality rules or a pipeline; those wait under{' '}
+          saved query, quality rules or a pipeline; those appear here and under{' '}
           <Link className="os-link" to={`/p/${slug}/suggestions`}>
             Suggestions
           </Link>{' '}
@@ -78,6 +85,17 @@ export function AssistantScreen() {
             <Message key={i} entry={entry} />
           ))}
         </ol>
+      )}
+      {next.length > 0 && (
+        <ul className="m-0 -mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Ask next">
+          {next.map((q) => (
+            <li key={q} className="max-w-full">
+              <Button size="sm" className="os-btn-wrap" onClick={() => ask.mutate(q)}>
+                {q}
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
       {ask.isPending && <Loading>Reading and thinking</Loading>}
       {ask.isError && <Notice>{apiErrorMessage(ask.error)}</Notice>}
@@ -147,11 +165,41 @@ function Message({ entry }: { entry: ChatEntry }) {
         <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="What the assistant did">
           {entry.steps.map((s, i) => (
             <li key={i}>
-              <Badge tone={s.error ? 'danger' : 'neutral'}>{stepLabel(s)}</Badge>
+              <Badge wrap tone={s.error ? 'danger' : 'neutral'}>{stepLabel(s)}</Badge>
             </li>
           ))}
         </ul>
       )}
+      {entry.steps?.map((s) => s.suggestionId && <Proposal key={s.suggestionId} id={s.suggestionId} />)}
     </li>
+  );
+}
+
+const LANDS: Record<SuggestionKind, [path: string, label: string]> = {
+  saved_query: ['sql-editor', 'the SQL Editor'],
+  dataset_rules: ['data-catalog', 'Data Catalog'],
+  pipeline: ['pipelines', 'Pipelines'],
+};
+
+/** A change this answer proposed, to apply or dismiss without leaving the
+ * chat. It is the same suggestion the Suggestions screen shows. */
+function Proposal({ id }: { id: string }) {
+  const { slug } = useCurrentProject();
+  const suggestion = useSuggestions(slug).data?.find((s) => s.id === id);
+  if (!suggestion) return null;
+  if (suggestion.status === 'pending') return <SuggestionCard suggestion={suggestion} />;
+  // A query with a chart is a dashboard tile.
+  const [path, label] = suggestion.change.chart ? ['dashboards', 'Dashboards'] : LANDS[suggestion.kind];
+  const applied = suggestion.status === 'applied';
+  return (
+    <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1" role="status">
+      <StatusPill status={applied ? 'good' : 'idle'}>{applied ? 'Applied' : 'Dismissed'}</StatusPill>
+      <span>{kindLabel(suggestion)}</span>
+      {applied && (
+        <Link className="os-link" to={`/p/${slug}/${path}`}>
+          Open {label}
+        </Link>
+      )}
+    </p>
   );
 }

@@ -143,7 +143,8 @@ project. Suggestions (`internal/suggestions`, `/api/projects/{p}/suggestions`, S
 is a kind + target + the body of the API request that applies it; Apply replays that request as the approver.
 New kinds = a case in `Normalize` and `ApplyRequest`. Assistant (`api/assistant_handler.go`, Assistant screen):
 one tool loop inside the control-plane over a provider (`assistant_claude.go`, anthropic-sdk-go; `assistant_groq.go`,
-plain HTTP), running the same MCP tools as the signed-in user; off unless `OPENSCALE_ASSISTANT_API_KEY` or
+plain HTTP), running the same MCP tools as the signed-in user; trailing `NEXT:` lines become buttons (`assistant_next.go`) and
+a proposal's card shows in the chat; off unless `OPENSCALE_ASSISTANT_API_KEY` or
 `OPENSCALE_GROQ_API_KEY` is set, since its traffic leaves the install. Tests use a
 fake Claude server (`assistant_test.go`). Next: Phase F (hosted, billing, SSO).
 

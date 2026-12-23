@@ -16,6 +16,8 @@ export interface AssistantStep {
   tool: string;
   input: Record<string, unknown>;
   error: boolean;
+  /** The suggestion it filed, when it proposed a change. */
+  suggestionId?: string;
 }
 
 /** A line of the conversation as the screen keeps it. */
@@ -23,9 +25,12 @@ export interface ChatEntry {
   role: 'user' | 'assistant';
   text: string;
   steps?: AssistantStep[];
+  /** Requests the person can send next with one click. */
+  next?: string[];
 }
 
 export interface AssistantReply {
   reply: string;
   steps: AssistantStep[];
+  next: string[];
 }

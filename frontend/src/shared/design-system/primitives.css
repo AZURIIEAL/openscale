@@ -160,6 +160,12 @@
   padding: 3px 10px;
   font-size: var(--text-small);
 }
+/* A label that is a sentence: it wraps instead of running off a phone. */
+.os-btn-wrap {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
 .os-file {
   position: relative;
   cursor: pointer;
@@ -628,5 +634,7 @@
 .os-prose pre { background: var(--surface-sunken); padding: 10px 12px; border-radius: 10px; overflow-x: auto; }
 .os-prose pre code { background: none; padding: 0; }
 .os-prose blockquote { margin: .5em 0; padding-left: 12px; border-left: 1px solid var(--border-strong); color: var(--text-muted); }
-.os-prose table { border-collapse: collapse; } .os-prose th, .os-prose td { border: 1px solid var(--border-default); padding: 4px 10px; }
+.os-prose ul { list-style: disc; } .os-prose ol { list-style: decimal; }
+/* Cells keep whole words; a wide table scrolls. */
+.os-prose table { border-collapse: collapse; overflow-wrap: normal; } .os-prose th, .os-prose td { border: 1px solid var(--border-default); padding: 4px 10px; }
 .os-prose img { max-width: 100%; }

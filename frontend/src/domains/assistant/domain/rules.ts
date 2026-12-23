@@ -1,4 +1,4 @@
-import type { AssistantProvider, AssistantStep, ChatEntry } from './entities';
+import type { AssistantProvider, AssistantReply, AssistantStep, ChatEntry } from './entities';
 
 /** The server takes at most 40 turns, alternating, starting and ending with the user. */
 const MAX_TURNS = 39;
@@ -7,7 +7,7 @@ const MAX_TURNS = 39;
  * an answer is dropped) and the new question, trimmed to the newest turns. */
 export function requestMessages(history: ChatEntry[], question: string): { role: 'user' | 'assistant'; text: string }[] {
   const pairs: { role: 'user' | 'assistant'; text: string }[] = [];
-  for (let i = 0; i + 1 < history.length; i += 2) {
+  for (let i = 0; i + 1 < history.length; i++) {
     const [q, a] = [history[i], history[i + 1]];
     if (q.role === 'user' && a.role === 'assistant' && q.text.trim() && a.text.trim()) {
       pairs.push({ role: 'user', text: q.text }, { role: 'assistant', text: a.text });
@@ -15,6 +15,12 @@ export function requestMessages(history: ChatEntry[], question: string): { role:
   }
   const keep = pairs.slice(Math.max(0, pairs.length - (MAX_TURNS - 1)));
   return [...keep, { role: 'user', text: question.trim() }];
+}
+
+/** The answer's text. A model may propose a change and say nothing more. */
+export function replyText(r: AssistantReply): string {
+  if (r.reply) return r.reply;
+  return r.steps.some((s) => s.suggestionId) ? 'Here is the change I propose. Nothing happens until someone applies it.' : '(no answer)';
 }
 
 /** The provider to ask: the one picked, while the install still has it. */
