@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { axisFor, chartPoints, formatCount, shownLabels } from './rules';
+import { axisFor, chartNotes, chartPoints, formatCount, shownLabels } from './rules';
 
 describe('formatCount', () => {
   it('scales to K and M', () => {
@@ -10,6 +10,33 @@ describe('formatCount', () => {
     expect(formatCount(-2_400_000_000)).toBe('-2.4B');
     expect(formatCount(3_400_000)).toBe('3.4M');
     expect(formatCount(undefined)).toBe('—');
+  });
+  it('never shows a small number as zero', () => {
+    expect(formatCount(0.00042)).toBe((0.00042).toLocaleString(undefined, { maximumSignificantDigits: 3 }));
+    expect(formatCount(0.00000012)).toBe('1.2e-7');
+    expect(formatCount(0)).toBe('0');
+  });
+  it('tells every step of an axis apart, whatever its range', () => {
+    const ranges = [[7.9e9, 8.043e9], [0.0002, 0.00048], [1_204_441_000, 1_204_441_190], [0, 3e-8], [-0.004, 0.003], [9_800, 10_400], [0, 12_500], [1.5e6, 2.4e6]];
+    for (const r of ranges) {
+      const { ticks } = axisFor(r, false);
+      const shown = ticks.map((t) => formatCount(t, ticks[1] - ticks[0]));
+      expect(new Set(shown).size, shown.join(' | ')).toBe(ticks.length);
+    }
+    expect(formatCount(7.95e9, 5e7)).toBe('7.95B');
+    expect(formatCount(20_000, 10_000)).toBe('20K');
+  });
+});
+
+describe('chartNotes', () => {
+  const result = (n: number, truncated: boolean) => ({ columns: ['d', 'n'], rows: Array.from({ length: n }, () => ['a', 1]), truncated });
+  it('says nothing when everything is drawn', () => {
+    expect(chartNotes(result(3, false), 'n', 3)).toEqual([]);
+  });
+  it('says when the result was cut off or rows could not be drawn', () => {
+    expect(chartNotes(result(500, true), 'n', 500)[0]).toContain('first 500 rows');
+    expect(chartNotes(result(5, false), 'n', 3)[0]).toBe('2 rows have no number in n and are left out.');
+    expect(chartNotes(result(5, false), 'n', 4)[0]).toBe('1 row has no number in n and is left out.');
   });
 });
 

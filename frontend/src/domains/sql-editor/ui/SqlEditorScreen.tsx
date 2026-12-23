@@ -1,6 +1,6 @@
-import { PanelLeftClose, PanelLeftOpen, Play } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { apiErrorMessage } from '@/shared/auth/rules';
 import { Button } from '@/shared/design-system/Button';
 import { IconButton } from '@/shared/design-system/IconButton';
@@ -12,9 +12,11 @@ import { TabPanel, Tabs } from '@/shared/design-system/Tabs';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
 import { useCatalog } from '../application/useCatalog';
 import { isWide, useEditorLayout } from '../application/useEditorLayout';
+import { useQueryDraft } from '../application/useQueryDraft';
 import { useQueryHistory } from '../application/useQueryHistory';
 import { useRunQuery } from '../application/useRunQuery';
 import type { CatalogTable, QueryResult, SavedQuery } from '../domain/entities';
+import { bringBack, forgetAside, isEdited, replaceQuery, type QueryText } from '../domain/draft';
 import { isQueryError } from '../domain/rules';
 import { SPLIT_DEFAULT, splitForKey } from '../domain/split';
 import { CatalogPanel } from './CatalogPanel';
@@ -30,11 +32,11 @@ type List = 'datasets' | 'saved' | 'history';
 const NO_TABLES: CatalogTable[] = [];
 const RUN_KEYS = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ Enter runs it' : 'Ctrl Enter runs it';
 
-/** A search result for a specific table (see shared/search) lands here
- * with a ready-to-run SELECT already filled in, via react-router
- * navigation state, read once on mount. */
+/** Links here can bring a query: a ready-to-run SELECT for one dataset, or a
+ * saved query (a dashboard tile's), which keeps its name and chart. */
 interface SqlEditorNavState {
   prefillSql?: string;
+  savedQuery?: SavedQuery;
 }
 
 /**
@@ -44,22 +46,19 @@ interface SqlEditorNavState {
  */
 export function SqlEditorScreen() {
   const canWrite = useCanWrite();
-  const navState = useLocation().state as SqlEditorNavState | null;
+  const location = useLocation();
+  const navigate = useNavigate();
   const catalog = useCatalog();
   const firstTable = catalog.data?.[0];
   const defaultSql = firstTable
     ? `select *\nfrom ${firstTable.table}\nlimit 20;`
     : '-- Upload a dataset in the Data Catalog, then query it here by name.\nselect 1;';
-  const [sql, setSql] = useState(navState?.prefillSql ?? defaultSql);
-  // The dataset list arrives after first render; seed the default query
-  // then, but only while the editor still holds the placeholder (never
-  // over something the user typed).
-  useEffect(() => {
-    if (firstTable) {
-      setSql((current) => (current.startsWith('-- Upload a dataset') ? defaultSql : current));
-    }
-  }, [firstTable, defaultSql]);
-  const [loaded, setLoaded] = useState<SavedQuery>();
+  const [draft, setDraft] = useQueryDraft();
+  const sql = draft.sql ?? defaultSql;
+  const { loaded } = draft;
+  const aside = draft.aside?.[0];
+  // Counts queries put in the editor, so the save form starts over with each.
+  const [loads, setLoads] = useState(0);
   const [list, setList] = useState<List>('datasets');
   const [saving, setSaving] = useState(false);
   const layout = useEditorLayout();
@@ -86,12 +85,28 @@ export function SqlEditorScreen() {
     });
   }
 
+  function put(next: QueryText) {
+    setDraft((d) => replaceQuery(d, next));
+    setLoads((n) => n + 1);
+  }
+
   /** Puts a saved or past query in the editor. Where the lists sit above it
    * they fold away, so the query is what you see. */
-  function load(text: string) {
-    setSql(text);
+  function load(next: QueryText) {
+    put(next);
     if (!isWide()) layout.setSide(false);
   }
+
+  // A link's query is taken once: left in the history entry, a refresh would
+  // put it back over later edits.
+  useEffect(() => {
+    const nav = location.state as SqlEditorNavState | null;
+    if (nav?.savedQuery) put({ sql: nav.savedQuery.sql, loaded: nav.savedQuery });
+    else if (nav?.prefillSql) put({ sql: nav.prefillSql });
+    else return;
+    navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   function drag(e: PointerEvent<HTMLDivElement>) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId) || !work.current) return;
@@ -126,19 +141,13 @@ export function SqlEditorScreen() {
             {list === 'saved' && (
               <SavedQueriesPanel
                 current={loaded?.id}
-                onSelect={(q) => {
-                  setLoaded(q);
-                  load(q.sql);
-                }}
+                onSelect={(q) => load({ sql: q.sql, loaded: q })}
               />
             )}
             {list === 'history' && (
               <QueryHistoryPanel
                 entries={entries}
-                onSelect={(text) => {
-                  setLoaded(undefined);
-                  load(text);
-                }}
+                onSelect={(text) => load({ sql: text })}
                 onClear={clear}
               />
             )}
@@ -155,15 +164,14 @@ export function SqlEditorScreen() {
               </IconButton>
             )}
             <h2 className={`os-heading m-0 min-w-0 truncate ${loaded ? 'os-font-mono' : ''}`}>{loaded?.name ?? 'Query'}</h2>
+            {isEdited(draft) && (
+              <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
+                Edited, not saved
+              </span>
+            )}
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <span className="os-kbd hidden sm:inline">{RUN_KEYS}</span>
-              <Button
-                disabled={sql.length === 0}
-                onClick={() => {
-                  setSql('');
-                  setLoaded(undefined);
-                }}
-              >
+              <Button disabled={sql.length === 0} onClick={() => put({ sql: '' })}>
                 Clear
               </Button>
               {canWrite && (
@@ -177,8 +185,37 @@ export function SqlEditorScreen() {
               </RunButton>
             </div>
           </div>
-          {canWrite && saving && <SaveQueryBar key={loaded?.id} sql={sql} columns={result?.columns ?? []} initial={loaded} />}
-          <QueryEditor ref={editor} sql={sql} onChange={setSql} onRun={handleRun} tables={catalog.data ?? NO_TABLES} />
+          {canWrite && saving && (
+            <SaveQueryBar
+              key={loads}
+              sql={sql}
+              columns={result?.columns ?? []}
+              initial={loaded}
+              onSaved={(q) => setDraft((d) => ({ ...d, loaded: q }))}
+            />
+          )}
+          {aside && (
+            <div className="flex items-start gap-3 px-5 pb-3 text-[13px]" role="status" style={{ color: 'var(--text-muted)' }}>
+              <p className="m-0 min-w-0 flex-1 self-center" style={{ overflowWrap: 'anywhere' }}>
+                Your unsaved {aside.loaded ? `changes to ${aside.loaded.name} were` : 'query was'} set aside
+                {draft.aside && draft.aside.length > 1 ? `, with ${draft.aside.length - 1} more before it` : ''}.{' '}
+                <button
+                  type="button"
+                  className="os-link"
+                  onClick={() => {
+                    setDraft(bringBack);
+                    setLoads((n) => n + 1);
+                  }}
+                >
+                  Bring it back
+                </button>
+              </p>
+              <IconButton label="Forget the query that was set aside" className="-mr-2 flex-none" onClick={() => setDraft(forgetAside)}>
+                <X size={15} strokeWidth={1.75} aria-hidden="true" />
+              </IconButton>
+            </div>
+          )}
+          <QueryEditor ref={editor} sql={sql} onChange={(text) => text !== sql && setDraft((d) => ({ ...d, sql: text }))} onRun={handleRun} tables={catalog.data ?? NO_TABLES} />
           {error && !pending && (
             <div className="os-font-mono max-h-32 flex-none overflow-y-auto px-5 py-3">
               <Notice>{error}</Notice>

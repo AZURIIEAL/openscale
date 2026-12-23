@@ -7,7 +7,8 @@ import { useCurrentProject } from './useCurrentProject';
  * Route element for `/p/:projectSlug`. Resolves the slug once for the
  * whole subtree and renders an honest not-found state for a slug that
  * doesn't exist (a stale bookmark, an archived project) instead of letting
- * every screen fail its first fetch with a 404.
+ * every screen fail its first fetch with a 404. The key starts every screen
+ * afresh in another project, so nothing of the last one stays on it.
  */
 export function ProjectLayout() {
   const { slug, project, isLoading, notFound, can } = useCurrentProject();
@@ -44,9 +45,9 @@ export function ProjectLayout() {
           <strong style={{ color: 'var(--text-heading)' }}>View only.</strong> You can browse {project?.name ?? 'this project'}, query its data and
           see its dashboards. To change things, ask an admin of {project?.orgName ?? 'the organization'} to make you an editor.
         </div>
-        <Outlet />
+        <Outlet key={slug} />
       </div>
     );
   }
-  return <Outlet />;
+  return <Outlet key={slug} />;
 }

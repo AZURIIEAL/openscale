@@ -1,28 +1,30 @@
 import { useState } from 'react';
-import { useSaveQuery } from '../application/useSavedQueries';
+import { useSavedQueries, useSaveQuery } from '../application/useSavedQueries';
 import { apiErrorMessage } from '@/shared/auth/rules';
 import { Button } from '@/shared/design-system/Button';
 import { Field } from '@/shared/design-system/Field';
 import { Notice } from '@/shared/design-system/Notice';
 import { CHART_LABELS } from '../domain/rules';
-import type { ChartSpec, ChartType } from '../domain/entities';
+import type { ChartSpec, ChartType, SavedQuery } from '../domain/entities';
 
 interface SaveQueryBarProps {
   sql: string;
   /** The last result's columns, offered for the chart's x and y. */
   columns: string[];
   /** The loaded saved query, if any: its name and chart prefill the bar. */
-  initial?: { name: string; chart?: ChartSpec };
+  initial?: SavedQuery;
+  onSaved: (query: SavedQuery) => void;
 }
 
 /** Save the editor's SQL under a name, optionally as a dashboard tile.
- * Saving an existing name replaces it. */
-export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
+ * Saving under a name another query has replaces that one, so it says so first. */
+export function SaveQueryBar({ sql, columns, initial, onSaved }: SaveQueryBarProps) {
   const save = useSaveQuery();
   const [name, setName] = useState(initial?.name ?? '');
   const [type, setType] = useState<ChartType | ''>(initial?.chart?.type ?? '');
   const [x, setX] = useState(initial?.chart?.x ?? '');
   const [y, setY] = useState(initial?.chart?.y ?? '');
+  const taken = useSavedQueries().data?.find((q) => q.name === name.trim() && q.id !== initial?.id);
   const options = [...new Set([...columns, x, y].filter(Boolean))];
   const chart: ChartSpec | undefined = type ? { type, x: type === 'number' ? undefined : x, y } : undefined;
   const ready = name.trim() && sql.trim() && (!type || (y && (type === 'number' || x)));
@@ -45,7 +47,7 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
       className="flex flex-col gap-3 px-5 pb-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ready) save.mutate({ name: name.trim(), sql: sql.trim(), chart });
+        if (ready) save.mutate({ name: name.trim(), sql: sql.trim(), chart }, { onSuccess: onSaved });
       }}
     >
       <div className="flex flex-wrap items-end gap-3">
@@ -73,9 +75,14 @@ export function SaveQueryBar({ sql, columns, initial }: SaveQueryBarProps) {
         {type && type !== 'number' && column('Labels (x)', x, setX)}
         {type && column('Values (y)', y, setY)}
         <Button type="submit" disabled={!ready || save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save query'}
+          {save.isPending ? 'Saving…' : taken ? 'Replace query' : 'Save query'}
         </Button>
       </div>
+      {taken && !save.isPending && (
+        <Notice tone="warning">
+          There is already a saved query called {taken.name}. Saving replaces its SQL{taken.chart ? ' and its chart on Dashboards' : ''}.
+        </Notice>
+      )}
       {type && options.length === 0 && <Notice tone="info">Run the query first: its columns are the choices for the chart.</Notice>}
       {save.isSuccess && !save.isPending && <Notice tone="success">Saved{chart ? '. The chart is on the Dashboards screen.' : '.'}</Notice>}
       {save.isError && <Notice>{apiErrorMessage(save.error)}</Notice>}

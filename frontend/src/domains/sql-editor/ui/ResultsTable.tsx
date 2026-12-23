@@ -26,11 +26,12 @@ export function ResultsTable({ result, maxHeight }: { result: QueryResult; maxHe
     <div className="flex min-h-0 min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="os-tabular-nums text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          {result.truncated ? 'First ' : ''}
           {result.rowCount.toLocaleString()} row{result.rowCount === 1 ? '' : 's'} in {formatDurationMs(result.durationMs)}
-          {result.truncated ? '. Only the first 500 are shown.' : ''}
+          {result.truncated ? '. The query returns more.' : ''}
         </span>
         <Button size="sm" disabled={result.rows.length === 0} onClick={() => downloadCsv(result)}>
-          <Download size={14} strokeWidth={1.75} aria-hidden="true" /> Export CSV
+          <Download size={14} strokeWidth={1.75} aria-hidden="true" /> {result.truncated ? `Export these ${result.rowCount.toLocaleString()}` : 'Export CSV'}
         </Button>
       </div>
       {result.rows.length === 0 ? (
@@ -55,10 +56,11 @@ export function ResultsTable({ result, maxHeight }: { result: QueryResult; maxHe
                   {row.map((cell, j) => (
                     <td
                       key={j}
+                      title={typeof cell === 'number' && !Number.isInteger(cell) ? String(cell) : undefined}
                       className={isNumericCell(cell) || (numeric[j] && (cell === null || cell === undefined)) ? 'os-num' : undefined}
                       style={{ whiteSpace: 'nowrap', color: cell === null || cell === undefined ? 'var(--text-subtle)' : undefined }}
                     >
-                      {formatCellValue(cell)}
+                      {formatCellValue(cell, result.columns[j])}
                     </td>
                   ))}
                 </tr>

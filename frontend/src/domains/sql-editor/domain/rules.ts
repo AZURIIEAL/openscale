@@ -8,14 +8,29 @@ export function isNumericCell(value: unknown): boolean {
   return typeof value === 'number';
 }
 
+/** Columns whose numbers name something rather than count it, by the usual
+ * endings: 2,023 is not a year. */
+export function isLabelColumn(column: string): boolean {
+  return /(^|_)(id|year|yr|zip|zipcode|postcode|code)$/i.test(column) || /[a-z](Id|Year|Code)$/.test(column);
+}
+
+/** At most 6 decimals, but a small number keeps its first digits: 0.0000004
+ * must not read as 0. */
+function formatNumber(value: number, column: string): string {
+  if (Number.isInteger(value)) return isLabelColumn(column) ? String(value) : value.toLocaleString();
+  const size = Math.abs(value);
+  if (size < 1e-6) return Number(value.toPrecision(6)).toExponential();
+  return value.toLocaleString(undefined, size < 1 ? { maximumSignificantDigits: 6 } : { maximumFractionDigits: 6 });
+}
+
 /** Display text for one result cell -- mirrors JobRunsTable/RecentRunsTable's
  * convention of a muted dash for "nothing here", except NULL gets its own
  * literal label rather than a blank: blank could be mistaken for an empty
  * string, which is a different SQL value than NULL. */
-export function formatCellValue(value: unknown): string {
+export function formatCellValue(value: unknown, column = ''): string {
   if (value === null || value === undefined) return 'NULL';
   if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (typeof value === 'number') return value.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  if (typeof value === 'number') return formatNumber(value, column);
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 }

@@ -1,46 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import type { QueryHistoryEntry } from '../domain/entities';
+import { clearHistory, historyFor, withEntry } from '../domain/history';
 
 const STORAGE_KEY = 'openscale-query-history';
-const MAX_ENTRIES = 50;
 
 function loadHistory(): QueryHistoryEntry[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
     return Array.isArray(parsed) ? (parsed as QueryHistoryEntry[]) : [];
   } catch {
     return [];
   }
 }
 
-/**
- * Client-side-only run history -- there's no backend persistence for this
- * (the control-plane's /api/query is stateless), so it's kept in
- * localStorage instead, namespaced like the rest of this app's client-local
- * state (see app/theme-store.ts's 'openscale-appearance' key). A plain
- * useState + useEffect is enough here (unlike theme-store, this is owned by
- * one screen, not read app-wide, so Zustand would just be ceremony).
- * Newest first, capped at MAX_ENTRIES.
- */
+/** What was run in this project from this browser, newest first. The
+ * control-plane keeps no query history, so it lives in localStorage. */
 export function useQueryHistory() {
-  const [entries, setEntries] = useState<QueryHistoryEntry[]>(() => loadHistory());
+  const { slug } = useCurrentProject();
+  const [all, setAll] = useState<QueryHistoryEntry[]>(loadHistory);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     } catch {
-      // Storage full/unavailable (private browsing, quota) -- history just
-      // won't persist across reloads; not worth surfacing to the user.
+      // Storage full or unavailable: the history won't outlive the page.
     }
-  }, [entries]);
+  }, [all]);
 
-  const addEntry = useCallback((entry: QueryHistoryEntry) => {
-    setEntries((current) => [entry, ...current].slice(0, MAX_ENTRIES));
-  }, []);
-
-  const clear = useCallback(() => setEntries([]), []);
+  const entries = useMemo(() => historyFor(all, slug), [all, slug]);
+  const addEntry = useCallback((entry: QueryHistoryEntry) => setAll((current) => withEntry(current, { ...entry, project: slug })), [slug]);
+  const clear = useCallback(() => setAll((current) => clearHistory(current, slug)), [slug]);
 
   return { entries, addEntry, clear };
 }

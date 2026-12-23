@@ -1,13 +1,13 @@
 import { Fragment } from 'react';
 import { useThemeStore } from '@/app/theme-store';
-import { axisFor } from '../../domain/rules';
+import { axisFor, type ValueFormat } from '../../domain/rules';
 import { BarMark } from './BarMark';
 import type { ChartPoint } from './ChartFrame';
 import './charts.css';
 
 interface HorizontalBarChartProps {
   points: ChartPoint[];
-  format: (value: number) => string;
+  format: ValueFormat;
 }
 
 /** Names with a bar each, for ranked lists. Every value is written out, so

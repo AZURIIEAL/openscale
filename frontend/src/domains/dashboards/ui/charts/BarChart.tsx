@@ -1,4 +1,5 @@
 import { useThemeStore } from '@/app/theme-store';
+import type { ValueFormat } from '../../domain/rules';
 import { BarMark } from './BarMark';
 import { ChartFrame, type ChartPoint } from './ChartFrame';
 
@@ -6,7 +7,7 @@ interface BarChartProps {
   points: ChartPoint[];
   name: string;
   height?: number;
-  format: (value: number) => string;
+  format: ValueFormat;
 }
 
 /** Bars side by side, up from zero or down from it. They take the chart

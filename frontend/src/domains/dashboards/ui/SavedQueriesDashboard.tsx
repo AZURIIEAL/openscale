@@ -12,9 +12,9 @@ import { ResultsTable } from '@/domains/sql-editor/ui/ResultsTable';
 import { useSavedQueries } from '@/domains/sql-editor/application/useSavedQueries';
 import { useQueryTarget } from '@/domains/sql-editor/application/useQueryTarget';
 import { httpQueryGateway } from '@/domains/sql-editor/infrastructure/httpQueryGateway';
-import { isQueryError } from '@/domains/sql-editor/domain/rules';
+import { formatCellValue, isLabelColumn, isQueryError } from '@/domains/sql-editor/domain/rules';
 import type { SavedQuery } from '@/domains/sql-editor/domain/entities';
-import { chartPoints, formatCount } from '../domain/rules';
+import { chartNotes, chartPoints, formatCount } from '../domain/rules';
 import { ChartPanel } from './ChartPanel';
 import type { ChartPoint } from './charts/ChartFrame';
 import { BarChart } from './charts/BarChart';
@@ -103,7 +103,7 @@ function Tile({ query, editor }: { query: SavedQuery; editor: string }) {
     }
   }
   const openInEditor = (
-    <IconButton label={`Open ${title} in the SQL Editor`} onClick={() => navigate(editor, { state: { prefillSql: query.sql } })}>
+    <IconButton label={`Open ${title} in the SQL Editor`} onClick={() => navigate(editor, { state: { savedQuery: query } })}>
       <SquareTerminal size={17} strokeWidth={1.75} aria-hidden="true" />
     </IconButton>
   );
@@ -121,9 +121,9 @@ function Tile({ query, editor }: { query: SavedQuery; editor: string }) {
             <p
               className="os-tabular-nums m-0 mt-1 truncate font-semibold"
               style={{ fontSize: 26, lineHeight: 1.2, letterSpacing: '-0.02em', color: 'var(--text-heading)' }}
-              title={points[0]?.value.toLocaleString()}
+              title={points[0] && formatCellValue(points[0].value, chart.y)}
             >
-              {formatCount(points[0]?.value)}
+              {points[0] && isLabelColumn(chart.y) ? formatCellValue(points[0].value, chart.y) : formatCount(points[0]?.value)}
             </p>
           )}
         </div>
@@ -132,6 +132,7 @@ function Tile({ query, editor }: { query: SavedQuery; editor: string }) {
     );
   }
 
+  const notes = run.data && !isQueryError(run.data) && !problem ? chartNotes(run.data, chart.y, points.length) : [];
   const few = points.length < (chart.type === 'line' ? 2 : 1);
   return (
     <ChartPanel
@@ -162,6 +163,12 @@ function Tile({ query, editor }: { query: SavedQuery; editor: string }) {
       ) : (
         <HorizontalBarChart points={points} format={formatCount} />
       )}
+      {!table &&
+        notes.map((note) => (
+          <p key={note} className="m-0 mt-3 text-[13px]" style={{ color: 'var(--text-muted)' }}>
+            {note}
+          </p>
+        ))}
     </ChartPanel>
   );
 }

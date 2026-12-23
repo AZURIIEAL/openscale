@@ -36,6 +36,8 @@ export interface CatalogTable {
  * this). */
 export interface QueryHistoryEntry {
   sql: string;
+  /** The project it ran in; absent on entries from before this was kept. */
+  project?: string;
   ranAt: string;
   success: boolean;
   /** Absent for a failed run. */

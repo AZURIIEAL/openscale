@@ -1,14 +1,34 @@
-/** 12.0 -> "12", 12.94 -> "12.9". */
-const short = (n: number) => n.toFixed(1).replace(/\.0$/, '');
+/** How a chart writes a value. `step` is the smallest difference that has to
+ * show: values that far apart must not read the same. */
+export type ValueFormat = (value: number, step?: number) => string;
 
-/** Whole numbers in full below 10,000, then 12.9K, 3.4M, 1.2B. */
-export function formatCount(value: number | undefined): string {
+/** 12.0 -> "12", 12.94 -> "12.9". */
+const short = (n: number, decimals: number) => String(Number(n.toFixed(decimals)));
+
+/** Decimals needed to write n exactly, give or take rounding noise. */
+function decimalsOf(n: number): number {
+  for (let d = 0; d < 20; d++) {
+    const scaled = n * 10 ** d;
+    if (Math.abs(scaled - Math.round(scaled)) < 1e-6 * Math.abs(scaled)) return d;
+  }
+  return 20;
+}
+
+/** Whole numbers in full below 10,000, then 12.9K, 3.4M, 1.2B. A small number
+ * keeps its first digits rather than reading as 0. */
+export function formatCount(value: number | undefined, step?: number): string {
   if (value === undefined) return '—';
   const size = Math.abs(value);
-  if (size >= 1_000_000_000) return `${short(value / 1_000_000_000)}B`;
-  if (size >= 1_000_000) return `${short(value / 1_000_000)}M`;
-  if (size >= 10_000) return `${short(value / 1_000)}K`;
-  return value.toLocaleString();
+  const [unit, suffix] = size >= 1e9 ? [1e9, 'B'] : size >= 1e6 ? [1e6, 'M'] : size >= 1e4 ? [1e3, 'K'] : [1, ''];
+  if (unit > 1) {
+    const decimals = step ? decimalsOf(step / unit) : 1;
+    // Past three decimals the whole number is easier to read.
+    return decimals > 3 ? value.toLocaleString(undefined, { maximumFractionDigits: decimalsOf(step!) }) : short(value / unit, decimals) + suffix;
+  }
+  if (value === 0) return '0';
+  if (size < 1e-4) return Number(value.toPrecision(3)).toExponential();
+  if (step) return value.toLocaleString(undefined, { maximumFractionDigits: decimalsOf(step) });
+  return value.toLocaleString(undefined, size < 1 ? { maximumSignificantDigits: 3 } : undefined);
 }
 
 export interface Axis {
@@ -45,6 +65,17 @@ export function shownLabels(labels: string[], width: number): Set<number> {
   const fit = Math.max(1, Math.floor(width / (longest * 7 + 14)));
   const stride = Math.max(1, Math.ceil(labels.length / fit));
   return new Set(labels.map((_, i) => i).filter((i) => i % stride === 0));
+}
+
+/** What a chart leaves out of its query's result, if anything. `drawn` is how
+ * many rows became points. */
+export function chartNotes(result: { rows: unknown[][]; truncated: boolean }, y: string, drawn: number): string[] {
+  const rows = result.rows.length;
+  const dropped = rows - drawn;
+  const notes: string[] = [];
+  if (result.truncated) notes.push(`Drawn from the first ${rows.toLocaleString()} rows only: the query returns more. Group or limit it to show everything.`);
+  if (dropped > 0) notes.push(`${dropped.toLocaleString()} ${dropped === 1 ? 'row has' : 'rows have'} no number in ${y} and ${dropped === 1 ? 'is' : 'are'} left out.`);
+  return notes;
 }
 
 /** A saved query's result as chart points: x labels the point, y must be a

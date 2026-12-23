@@ -1,13 +1,14 @@
 import { useId } from 'react';
 import { useThemeStore } from '@/app/theme-store';
 import type { ChartVariant } from '@/shared/design-system';
+import type { ValueFormat } from '../../domain/rules';
 import { ChartFrame, type ChartPoint } from './ChartFrame';
 
 interface TrendChartProps {
   points: ChartPoint[];
   name: string;
   height?: number;
-  format: (value: number) => string;
+  format: ValueFormat;
 }
 
 /** Same grouping idea as BarMark: the Connections screen's chart-style

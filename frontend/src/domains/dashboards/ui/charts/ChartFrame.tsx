@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { axisFor, shownLabels, type Axis } from '../../domain/rules';
+import { axisFor, shownLabels, type Axis, type ValueFormat } from '../../domain/rules';
 import { useChartZoom } from './useChartZoom';
 import './charts.css';
 
@@ -25,7 +25,7 @@ interface ChartFrameProps {
   /** Said by screen readers, with how many points there are. */
   name: string;
   height: number;
-  format: (value: number) => string;
+  format: ValueFormat;
   /** `band`: each point owns a slot (bars, measured from zero). `point`:
    * points run edge to edge (lines, fitted to their values). */
   placement: 'band' | 'point';
@@ -56,6 +56,9 @@ export function ChartFrame({ points: all, name, height, format, placement, child
     points.map((p) => p.value),
     placement === 'band',
   );
+  const step = axis.ticks[1] - axis.ticks[0];
+  // The readout is finer than the axis it is read against.
+  const read = (value: number) => format(value, step / 100);
   const band = width / points.length;
   const x = (i: number) => (placement === 'band' ? (i + 0.5) * band : points.length > 1 ? (i / (points.length - 1)) * width : width / 2);
   const y = (v: number) => height * (1 - (v - axis.min) / (axis.max - axis.min));
@@ -101,12 +104,12 @@ export function ChartFrame({ points: all, name, height, format, placement, child
           {/* Sizes the column to the widest value. */}
           {axis.ticks.map((t) => (
             <span key={t} className="chart-scale-size">
-              {format(t)}
+              {format(t, step)}
             </span>
           ))}
           {axis.ticks.map((t) => (
             <span key={t} className="chart-tick" style={{ top: y(t) }}>
-              {format(t)}
+              {format(t, step)}
             </span>
           ))}
         </div>
@@ -134,7 +137,7 @@ export function ChartFrame({ points: all, name, height, format, placement, child
           {drag && <div className="chart-drag" style={{ left: x(drag[0]) - half, width: Math.max(1, x(drag[1]) - x(drag[0]) + 2 * half) }} />}
           {at !== null && (
             <div className="chart-readout" style={{ left: `clamp(48px, ${x(at)}px, calc(100% - 48px))`, top: Math.max(0, y(Math.max(points[at].value, 0 > axis.min ? 0 : axis.min))) }}>
-              <strong>{format(points[at].value)}</strong>
+              <strong>{read(points[at].value)}</strong>
               {points[at].label && <span>{points[at].label}</span>}
             </div>
           )}
@@ -152,7 +155,7 @@ export function ChartFrame({ points: all, name, height, format, placement, child
         </div>
       </div>
       <span className="sr-only" aria-live="polite">
-        {at !== null && `${points[at].label}: ${format(points[at].value)}`}
+        {at !== null && `${points[at].label}: ${read(points[at].value)}`}
       </span>
     </div>
   );

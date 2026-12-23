@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsv, formatCellValue, formatDurationMs, isNumericCell, isQueryError, qualifiedTableName } from './rules';
+import { buildCsv, formatCellValue, formatDurationMs, isLabelColumn, isNumericCell, isQueryError, qualifiedTableName } from './rules';
 
 describe('isQueryError', () => {
   it('discriminates on the error key', () => {
@@ -18,6 +18,20 @@ describe('formatCellValue', () => {
   });
   it('rounds numbers to at most 6 decimals', () => {
     expect(formatCellValue(1.23456789)).toBe((1.23456789).toLocaleString(undefined, { maximumFractionDigits: 6 }));
+  });
+  it('never rounds a small number to zero', () => {
+    expect(formatCellValue(0.00012345678)).toBe((0.000123457).toLocaleString(undefined, { maximumSignificantDigits: 6 }));
+    expect(formatCellValue(-0.00000001)).toBe('-1e-8');
+    expect(formatCellValue(0)).toBe('0');
+  });
+  it('writes years and ids without separators', () => {
+    expect(formatCellValue(2023, 'year')).toBe('2023');
+    expect(formatCellValue(10048213, 'order_id')).toBe('10048213');
+    expect(formatCellValue(10048213, 'orders')).toBe((10048213).toLocaleString());
+  });
+  it('knows a label column by its name', () => {
+    for (const c of ['year', 'Birth_Year', 'id', 'customer_id', 'customerId', 'zip', 'area_code']) expect(isLabelColumn(c), c).toBe(true);
+    for (const c of ['amount', 'paid', 'years', 'rows', 'encoded', 'grid']) expect(isLabelColumn(c), c).toBe(false);
   });
   it('isNumericCell only accepts numbers', () => {
     expect(isNumericCell(1)).toBe(true);
