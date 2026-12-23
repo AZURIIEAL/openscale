@@ -81,6 +81,8 @@ Colours come only from `tokens.css`; `RunButton` once per area, `Button` for the
   `GET /api/projects/{p}/datasets/{name}/files[/{part}]`, `sql()` uses the project query route. The editor runs
   `configure(project, token)` on every kernel start with a 12 h token from `POST /api/auth/notebook-token`
   (one "Notebooks" token per user, replaced each time); the kernel reaches the control-plane at `OPENSCALE_API_URL`.
+  `remember()` leaves that token on the notebook server, so the same notebooks opened in JupyterLab itself read
+  project data too, as the last person who used the editor. Jupyter sends no Cache-Control: always fetch it `no-store`.
 
 ## Layout
 

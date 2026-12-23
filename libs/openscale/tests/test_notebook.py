@@ -128,13 +128,13 @@ def test_errors_say_what_went_wrong(server):
 
 def test_expired_token_says_how_to_fix_it(server):
     notebook.configure(project="sales", token="osk_old", url=notebook._config["url"])
-    with pytest.raises(notebook.OpenScaleError, match="Restart the kernel"):
+    with pytest.raises(notebook.OpenScaleError, match="restart the kernel"):
         notebook.datasets()
 
 
 def test_unconfigured_kernel_explains_itself():
     notebook.configure(project=None, token=None)
-    with pytest.raises(notebook.OpenScaleError, match="OpenScale notebook editor"):
+    with pytest.raises(notebook.OpenScaleError, match="openscale.configure"):
         notebook.dataset("penguins")
 
 
@@ -237,3 +237,57 @@ def test_save_reports_a_failed_ingest(lake):
 def test_save_needs_a_dataframe(lake):
     with pytest.raises(notebook.OpenScaleError, match="DataFrame"):
         notebook.save([1, 2], "fresh")
+
+
+# ---- Kernels started outside the editor (JupyterLab) ----
+
+
+@pytest.fixture
+def alone(tmp_path, monkeypatch):
+    """A kernel nobody configured, for a notebook of the project `sales`."""
+    monkeypatch.setattr(notebook, "_config", {**notebook._config, "project": None, "token": None})
+    monkeypatch.setattr(notebook, "_REMEMBERED", tmp_path / "openscale" / "notebook.json")
+    monkeypatch.setenv("JPY_SESSION_NAME", "/home/jovyan/notebooks/projects/sales/reports/a.ipynb")
+
+
+def test_a_kernel_outside_the_editor_uses_the_last_sign_in(alone, monkeypatch):
+    notebook.configure("other", "osk_first")
+    notebook.remember()
+    notebook.configure(None, None)
+    assert notebook._connection() == ("sales", "osk_first")
+
+    # The editor replaces its token; a kernel already running follows.
+    notebook.configure("other", "osk_second")
+    notebook.remember()
+    notebook.configure(None, None)
+    assert notebook._connection() == ("sales", "osk_second")
+
+
+def test_what_was_configured_wins(alone):
+    notebook.configure("other", "osk_first")
+    notebook.remember()
+    assert notebook._connection() == ("other", "osk_first")
+
+
+def test_the_remembered_sign_in_is_private(alone):
+    import os
+    import stat
+
+    notebook.configure("sales", "osk_first")
+    notebook.remember()
+    if os.name == "posix":
+        assert stat.S_IMODE(notebook._REMEMBERED.stat().st_mode) == 0o600
+
+
+def test_says_what_to_do_when_nobody_signed_in(alone):
+    with pytest.raises(notebook.OpenScaleError, match="Open any notebook in OpenScale"):
+        notebook._connection()
+
+
+def test_says_so_outside_a_project_folder(alone, monkeypatch):
+    notebook.configure("other", "osk_first")
+    notebook.remember()
+    notebook.configure(None, None)
+    monkeypatch.setenv("JPY_SESSION_NAME", "scratch.ipynb")
+    with pytest.raises(notebook.OpenScaleError, match="projects/"):
+        notebook._connection()

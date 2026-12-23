@@ -46,6 +46,6 @@ describe('kernel setup', () => {
   });
 
   it('connects the kernel to the project, with values safely quoted', () => {
-    expect(kernelConfigureCode('sales', 'osk_"x\\')).toBe('openscale.configure(project="sales", token="osk_\\"x\\\\")');
+    expect(kernelConfigureCode('sales', 'osk_"x\\')).toBe('openscale.configure(project="sales", token="osk_\\"x\\\\")\nopenscale.remember()');
   });
 });

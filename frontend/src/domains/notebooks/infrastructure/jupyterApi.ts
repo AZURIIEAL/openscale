@@ -13,6 +13,10 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   const res = await fetch(`${JUPYTER_API}/${path}`, {
     method,
     credentials: 'same-origin',
+    // Jupyter sends Last-Modified and no Cache-Control, so a browser may reuse
+    // an answer for days: deleted files stay listed, and an old copy of a
+    // notebook could open and be saved over the new one.
+    cache: 'no-store',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -51,7 +55,11 @@ export const contents = {
   write: (path: string, notebook: unknown) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'notebook', format: 'json', content: notebook }),
   mkdir: (path: string) => call<ContentsItem>('PUT', `contents/${encodePath(path)}`, { type: 'directory' }),
   rename: (from: string, to: string) => call<ContentsItem>('PATCH', `contents/${encodePath(from)}`, { path: to }),
-  remove: (path: string) => call<void>('DELETE', `contents/${encodePath(path)}`),
+  /** Already gone (deleted in JupyterLab, or another tab) is deleted too. */
+  remove: (path: string) =>
+    call<void>('DELETE', `contents/${encodePath(path)}`).catch((e: unknown) => {
+      if (!(e instanceof JupyterError && e.status === 404)) throw e;
+    }),
 };
 
 /** Makes sure every folder on `dir` exists (looking in each parent's

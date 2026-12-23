@@ -51,7 +51,8 @@ export function kernelImportCode(): string {
 }
 
 /** Run silently once the token arrives: `openscale` reads the project's data
- * as the person using the notebook. JSON strings are valid Python literals. */
+ * as the person using the notebook. JSON strings are valid Python literals.
+ * `remember` lets the same notebooks work when opened in JupyterLab itself. */
 export function kernelConfigureCode(projectSlug: string, token: string): string {
-  return `openscale.configure(project=${JSON.stringify(projectSlug)}, token=${JSON.stringify(token)})`;
+  return `openscale.configure(project=${JSON.stringify(projectSlug)}, token=${JSON.stringify(token)})\nopenscale.remember()`;
 }

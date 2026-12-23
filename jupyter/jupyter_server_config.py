@@ -22,3 +22,6 @@ c.ServerApp.disable_check_xsrf = True
 c.MappingKernelManager.cull_idle_timeout = 3600
 c.MappingKernelManager.cull_interval = 300
 c.MappingKernelManager.cull_connected = False
+
+# http://localhost:8888/ goes to /jupyter/lab (openscale_jupyter.py).
+c.ServerApp.jpserver_extensions = {"openscale_jupyter": True}

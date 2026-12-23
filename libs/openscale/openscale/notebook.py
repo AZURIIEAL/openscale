@@ -13,6 +13,10 @@ the person who saved the pipeline). Every read and write goes through the contro
 as that person, so the project's roles apply; the kernel never gets lake or
 database credentials.
 
+A notebook opened in JupyterLab itself has nobody to call `configure()`. It
+then takes the project from the folder it is in (projects/<project>/) and the
+sign-in the editor last left with `remember()`.
+
 Only the standard library is needed to talk HTTP; pandas and pyarrow are
 imported when a DataFrame is built.
 """
@@ -28,9 +32,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
+from pathlib import Path
 from typing import Any
 
-__all__ = ["OpenScaleError", "configure", "dataset", "datasets", "save", "sql"]
+__all__ = ["OpenScaleError", "configure", "dataset", "datasets", "remember", "save", "sql"]
 
 _config: dict[str, Any] = {
     "url": os.environ.get("OPENSCALE_API_URL", "http://control-plane:8080"),
@@ -38,6 +43,10 @@ _config: dict[str, Any] = {
     "project": None,
     "poll_seconds": 1.0,
 }
+
+
+# In the notebook server's own home, not the notebooks folder: never in backups.
+_REMEMBERED = Path.home() / ".openscale" / "notebook.json"
 
 
 class OpenScaleError(Exception):
@@ -50,6 +59,19 @@ def configure(project: str | None, token: str | None, url: str | None = None) ->
     _config["token"] = token
     if url:
         _config["url"] = url.rstrip("/")
+
+
+def remember() -> None:
+    """Leave this kernel's token for kernels started outside the editor (the
+    notebook editor does this). Everyone who reaches the notebook server is an
+    instance admin and shares its one Linux user, so this opens nothing new;
+    those kernels act as whoever last used the editor, until the token ends
+    (12 hours)."""
+    _REMEMBERED.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = _REMEMBERED.with_name(f"{uuid.uuid4().hex}.tmp")
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+        json.dump({"token": _config["token"]}, f)
+    os.replace(tmp, _REMEMBERED)
 
 
 def dataset(name: str, columns: list[str] | None = None):
@@ -160,13 +182,28 @@ def _dataset_or_none(name: str) -> dict | None:
 # ---- HTTP ----
 
 
-def _project() -> str:
-    if not _config["project"] or not _config["token"]:
+def _connection() -> tuple[str, str]:
+    """The project and token to use: what was configured, else the notebook's
+    own folder and the remembered sign-in, read each time as it is replaced."""
+    if _config["project"] and _config["token"]:
+        return _config["project"], _config["token"]
+    # Jupyter sets this to the notebook's path when it starts a kernel.
+    folders = os.environ.get("JPY_SESSION_NAME", "").replace("\\", "/").split("/")[:-1]
+    if "projects" not in folders[:-1]:
         raise OpenScaleError(
-            "this kernel isn't connected to a project. Open the notebook in the OpenScale notebook editor, "
-            "which sets this up when the kernel starts."
+            "this notebook isn't in a project. Move it into projects/<project>/, or call openscale.configure(project, token)."
         )
-    return _config["project"]
+    try:
+        token = json.loads(_REMEMBERED.read_text())["token"]
+    except (OSError, ValueError, KeyError):
+        token = None
+    if not token:
+        raise OpenScaleError("nobody is signed in on this notebook server. Open any notebook in OpenScale once, then run this again.")
+    return folders[folders.index("projects") + 1], token
+
+
+def _project() -> str:
+    return _connection()[0]
 
 
 def _quote(part: str) -> str:
@@ -204,7 +241,7 @@ def _request(
     missing: str | None = None,
     form: tuple[list[tuple[str, str]], tuple[str, bytes]] | None = None,
 ) -> bytes:
-    project = _project()
+    project, token = _connection()
     url = f"{_config['url']}/api/projects/{_quote(project)}/{path}"
     content_type = None
     data = None
@@ -213,7 +250,7 @@ def _request(
     elif body is not None:
         data, content_type = json.dumps(body).encode(), "application/json"
     req = urllib.request.Request(url, data=data, method="POST" if data else "GET")
-    req.add_header("Authorization", f"Bearer {_config['token']}")
+    req.add_header("Authorization", f"Bearer {token}")
     if content_type:
         req.add_header("Content-Type", content_type)
     try:
@@ -223,7 +260,8 @@ def _request(
         detail = e.read().decode(errors="replace").strip()
         if e.code == 401:
             raise OpenScaleError(
-                "the notebook's sign-in has expired. Restart the kernel from the toolbar to get a fresh one."
+                "the notebook's sign-in has expired. In OpenScale, restart the kernel from the toolbar; "
+                "in JupyterLab, open any notebook in OpenScale once, then run this again."
             ) from None
         if e.code == 404 and missing:
             raise OpenScaleError(missing) from None

@@ -115,7 +115,7 @@ use OpenScale, see [Deploying](#deploying), not these ports.
 | Prometheus | http://localhost:9090/prometheus/ | none |
 | MinIO console | http://localhost:9101 | `minioadmin` / `minioadmin` |
 | MinIO S3 API | http://localhost:9000 | same |
-| JupyterLab | http://localhost:8888/jupyter/lab?token=openscale-dev | token `openscale-dev` |
+| JupyterLab (the same notebooks, under `projects/<project>/`) | http://localhost:8888/?token=openscale-dev | token `openscale-dev` |
 | MLflow | http://localhost:5000 | none |
 | Postgres | `localhost:5432`, db `openscale` | `openscale` / `openscale` |
 | Redis | `localhost:6379` | none |
@@ -239,7 +239,7 @@ worker/          Python job worker: dataset fetch/ingest, validate, sql_transfor
 query-engine/    FastAPI + DuckDB: the SQL editor's sandboxed engine (no host port)
 libs/openscale/  Python shared by worker and query-engine: lake paths, DuckDB lockdown, rule engine
 samples/         Example project files (the NYC Taxi lakehouse)
-jupyter/         JupyterLab image (embedded by the Notebooks screen)
+jupyter/         Notebook server image (behind the Notebooks screen)
 notebooks/       The example notebooks JupyterLab opens
 observability/   Prometheus scrape config + Grafana datasource/dashboards
 scripts/         Helper scripts (build-images.sh)
