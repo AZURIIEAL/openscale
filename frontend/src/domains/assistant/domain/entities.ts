@@ -34,3 +34,20 @@ export interface AssistantReply {
   steps: AssistantStep[];
   next: string[];
 }
+
+/** A provider as the Settings screen shows it, never with its key. */
+export interface ProviderSetting {
+  id: string;
+  name: string;
+  model: string;
+  /** Saved in Settings, set on the server, or none. */
+  key: 'saved' | 'server' | '';
+  /** The end of a saved key. */
+  ending?: string;
+}
+
+export interface AssistantSettings {
+  /** The default provider; empty while none has a key. */
+  provider: string;
+  providers: ProviderSetting[];
+}

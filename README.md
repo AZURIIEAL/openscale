@@ -482,19 +482,28 @@ token cuts the assistant off.
 
 Each project also has an **Assistant** screen: a chat that answers with the
 project's data. It uses the same tools as above, as the signed-in person with
-their role, so a viewer's assistant can read and propose but never apply. A proposed change
-appears in the chat with Apply and Dismiss for whoever may use them, and the
-next steps it offers are buttons that ask for them. It
-runs inside the control-plane and calls the Claude API or Groq, so **questions,
-and the data the tools return, leave the install**. It is off until an
-administrator sets a key for one of them. With both, people choose in the chat:
+their role, so a viewer's assistant can read and propose but never apply. A
+proposed change appears in the chat with Apply and Dismiss for whoever may use
+them, and the next steps it offers are buttons that ask for them. It runs inside
+the control-plane and calls the Claude API or Groq, so **questions, and the data
+the tools return, leave the install**. It is off until one of them has a key.
+
+An instance admin picks the provider and enters its key under **Settings → AI**.
+The key is checked with the provider, then kept in the install's own database as
+it is, not encrypted, so treat the database and its backups as secret. Only
+instance admins signed in through a browser can look at it again; API tokens
+can't, and each look is in the audit log. With keys for both, people can switch
+in the chat.
+
+Keys can also come from `.env` (restart the control-plane). A key saved in
+Settings wins, and keys from `.env` are never shown:
 
 ```bash
-OPENSCALE_ASSISTANT_API_KEY=sk-ant-...      # in .env; restart the control-plane
+OPENSCALE_ASSISTANT_API_KEY=sk-ant-...
 OPENSCALE_ASSISTANT_MODEL=claude-opus-5-5   # the default
 OPENSCALE_ASSISTANT_BASE_URL=               # only behind an egress proxy
 
-OPENSCALE_GROQ_API_KEY=gsk_...              # Groq
+OPENSCALE_GROQ_API_KEY=gsk_...
 OPENSCALE_GROQ_MODEL=openai/gpt-oss-120b    # the default; it must support tool use
 ```
 

@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
+	"github.com/AZURIIEAL/openscale/control-plane/internal/db"
 	"github.com/AZURIIEAL/openscale/control-plane/internal/mcp"
 )
 
@@ -26,8 +28,9 @@ type ProviderConfig struct {
 	BaseURL string
 }
 
-// AssistantConfig turns the assistant on. With several providers set up,
-// people choose; the first is the default.
+// AssistantConfig is each provider's setup from the environment. A key saved
+// in Settings wins over the one here (see assistant_settings.go). With
+// several providers set up, people choose.
 type AssistantConfig struct {
 	Claude ProviderConfig
 	Groq   ProviderConfig
@@ -74,35 +77,26 @@ const assistantMaxRounds = 12
 const assistantMaxTurns = 40
 
 type AssistantHandler struct {
-	providers []provider
-	tools     mcpTools
+	db    *db.DB
+	specs []providerSpec
+	tools mcpTools
 }
 
-func NewAssistantHandler(cfg AssistantConfig, api func() http.Handler) *AssistantHandler {
-	h := &AssistantHandler{providers: []provider{}, tools: mcpTools{api: api}}
-	if cfg.Claude.APIKey != "" {
-		h.providers = append(h.providers, newClaudeProvider(cfg.Claude))
-	}
-	if cfg.Groq.APIKey != "" {
-		h.providers = append(h.providers, newGroqProvider(cfg.Groq))
-	}
-	return h
+func NewAssistantHandler(d *db.DB, cfg AssistantConfig, api func() http.Handler) *AssistantHandler {
+	return &AssistantHandler{db: d, specs: providerSpecs(cfg), tools: mcpTools{api: api}}
 }
 
 // Status handles GET /api/assistant: whether the chat is available, and with
-// which providers.
-func (h *AssistantHandler) Status(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"enabled": len(h.providers) > 0, "providers": h.providers})
-}
-
-// provider finds one by id; an empty id is the default.
-func (h *AssistantHandler) provider(id string) (provider, bool) {
-	for _, p := range h.providers {
-		if id == "" || p.ID == id {
-			return p, true
-		}
+// which providers, the default first.
+func (h *AssistantHandler) Status(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := timeout(r)
+	defer cancel()
+	providers, err := h.available(ctx)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
 	}
-	return provider{}, false
+	writeJSON(w, http.StatusOK, map[string]any{"enabled": len(providers) > 0, "providers": providers})
 }
 
 type chatTurn struct {
@@ -123,7 +117,12 @@ type assistantStep struct {
 // Answers {reply, steps, next}: the text, each tool it used, and what the
 // person may want to ask for next.
 func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
-	if len(h.providers) == 0 {
+	providers, err := h.available(r.Context())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if len(providers) == 0 {
 		http.Error(w, "the assistant is not set up on this install", http.StatusNotFound)
 		return
 	}
@@ -140,8 +139,9 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "body must be {provider, messages: [{role, text}]}", http.StatusBadRequest)
 		return
 	}
-	model, ok := h.provider(body.Provider)
-	if !ok {
+	// No provider named means the default.
+	at := slices.IndexFunc(providers, func(p provider) bool { return body.Provider == "" || p.ID == body.Provider })
+	if at < 0 {
 		http.Error(w, "that model provider is not set up on this install", http.StatusBadRequest)
 		return
 	}
@@ -156,7 +156,7 @@ func (h *AssistantHandler) Chat(w http.ResponseWriter, r *http.Request) {
 	ctx = context.WithValue(ctx, mcpCtxKey{}, callerCreds(r))
 
 	tools := h.tools.tools()
-	chat := model.start(assistantSystem(project.Slug, project.Name, string(RoleFromContext(r.Context()))), tools, body.Messages)
+	chat := providers[at].start(assistantSystem(project.Slug, project.Name, string(RoleFromContext(r.Context()))), tools, body.Messages)
 	steps := []assistantStep{}
 	answer := func(reply string, next ...string) {
 		writeJSON(w, http.StatusOK, map[string]any{"reply": reply, "steps": steps, "next": append([]string{}, next...)})

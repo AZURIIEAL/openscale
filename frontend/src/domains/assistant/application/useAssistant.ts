@@ -47,3 +47,33 @@ export function useAsk(slug: string, provider: string) {
     },
   });
 }
+
+/** The install's provider and keys, for instance admins. */
+export function useAssistantSettings() {
+  return useQuery({ queryKey: ['assistant', 'settings'], queryFn: () => gateway.settings() });
+}
+
+export function useSaveAssistantSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ provider, apiKey }: { provider: string; apiKey: string }) => gateway.save(provider, apiKey),
+    onSuccess: () => {
+      // The new default answers, also for whoever had picked another before.
+      useChatStore.setState({ provider: undefined });
+      return queryClient.invalidateQueries({ queryKey: ['assistant'] });
+    },
+  });
+}
+
+export function useRemoveAssistantKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (provider: string) => gateway.removeKey(provider),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['assistant'] }),
+  });
+}
+
+/** Fetches a saved key when asked to show it; the answer is not cached. */
+export function useRevealAssistantKey() {
+  return useMutation({ mutationFn: (provider: string) => gateway.revealKey(provider), gcTime: 0 });
+}

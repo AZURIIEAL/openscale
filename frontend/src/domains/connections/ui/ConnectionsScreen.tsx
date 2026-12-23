@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
+import { AssistantSettingsPanel } from '@/domains/assistant/ui/AssistantSettingsPanel';
+import { useIsDemo, useSession } from '@/shared/auth/useAuth';
+import { TabPanel, Tabs } from '@/shared/design-system/Tabs';
 import { Panel } from '@/shared/design-system/Panel';
 import { PanelHeader } from '@/shared/design-system/PanelHeader';
 import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
@@ -15,63 +19,69 @@ const THEME_ITEMS = [
   { value: 'dark' as const, label: 'Dark', icon: Moon },
 ];
 
-/** Settings: how the console looks for you, and this install's license. */
+type Tab = 'appearance' | 'ai' | 'license';
+
+/** Settings: how the console looks for you, the AI provider, and this
+ * install's license. The tab is in the address, so links can open one. */
 export function ConnectionsScreen() {
-  const {
-    themeOverride,
-    accentId,
-    chartStyle,
-    uiScale,
-    setDark,
-    setAccent,
-    setChartStyle,
-    setUiScale,
-  } = useThemeStore();
-  const selectedAccentName = resolveAccentPreset(accentId).name;
+  const [params, setParams] = useSearchParams();
+  const { user } = useSession();
+  const demo = useIsDemo();
+  const items: { value: Tab; label: string }[] = [
+    { value: 'appearance', label: 'Appearance' },
+    ...(user.isInstanceAdmin && !demo ? [{ value: 'ai' as const, label: 'AI' }] : []),
+    { value: 'license', label: 'License' },
+  ];
+  const tab = items.find((i) => i.value === params.get('tab'))?.value ?? 'appearance';
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <div className="flex flex-col gap-5">
-        <Panel className="p-5">
-          <PanelHeader title="Chart style" intro="Applies to every bar chart on Home and Dashboards" />
-          <div className="mt-4">
-            <ChartStylePicker value={chartStyle} onChange={setChartStyle} />
+    <div className="flex flex-col gap-5">
+      <Tabs id="settings" label="Settings" items={items} value={tab} onChange={(t) => setParams(t === 'appearance' ? {} : { tab: t }, { replace: true })} />
+      <TabPanel id="settings" value={tab}>
+        {tab === 'appearance' && <Appearance />}
+        {tab === 'ai' && <AssistantSettingsPanel />}
+        {tab === 'license' && (
+          <div className="max-w-3xl">
+            <LicensePanel />
           </div>
-        </Panel>
-      </div>
-
-      <div className="flex flex-col gap-5">
-        <Panel className="p-5">
-          <PanelHeader title="Appearance" />
-          <div className="mt-3 flex flex-col gap-1">
-            <SettingRow
-              title="Theme"
-              description="Dark for long sessions, light for bright rooms"
-              control={<SegmentedToggle items={THEME_ITEMS} value={themeOverride} onChange={(v) => setDark(v === 'dark')} />}
-            />
-            <SettingRow
-              borderTop
-              title="Text size"
-              description="Scales all text and UI elements"
-              control={<FontSizeStepper value={uiScale} onChange={setUiScale} />}
-            />
-          </div>
-        </Panel>
-
-        <Panel className="p-5">
-          <PanelHeader title="Accent" intro="The colour of main actions and what is selected" />
-          <div className="mt-4">
-            <ThemeColorPicker accentId={accentId} onSelect={setAccent} />
-          </div>
-          <p className="m-0 mt-4" style={{ color: 'var(--text-muted)' }}>
-            Currently <b style={{ color: 'var(--text-heading)', fontWeight: 600 }}>{selectedAccentName}</b>. Running work stays lamp-coloured
-            whichever you choose.
-          </p>
-        </Panel>
-
-        <LicensePanel />
-      </div>
+        )}
+      </TabPanel>
     </div>
+  );
+}
+
+function Appearance() {
+  const { themeOverride, accentId, chartStyle, uiScale, setDark, setAccent, setChartStyle, setUiScale } = useThemeStore();
+  return (
+    <Panel className="max-w-3xl p-5">
+      <PanelHeader title="Appearance" intro="Only you see these; everyone has their own." />
+      <div className="mt-3 flex flex-col">
+        <SettingRow
+          title="Theme"
+          description="Dark for long sessions, light for bright rooms"
+          control={<SegmentedToggle items={THEME_ITEMS} value={themeOverride} onChange={(v) => setDark(v === 'dark')} />}
+        />
+        <SettingRow
+          borderTop
+          title="Text size"
+          description="Scales all text and UI elements"
+          control={<FontSizeStepper value={uiScale} onChange={setUiScale} />}
+        />
+        <SettingRow
+          borderTop
+          title="Accent"
+          description={`${resolveAccentPreset(accentId).name}. Main actions and what is selected; running work stays lamp-coloured`}
+          control={<ThemeColorPicker accentId={accentId} onSelect={setAccent} />}
+        />
+        <div className="pt-3.5" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+          <div style={{ fontWeight: 600, color: 'var(--text-heading)' }}>Chart style</div>
+          <div className="mb-4 text-[13px]" style={{ color: 'var(--text-muted)' }}>
+            Applies to every bar chart on Home and Dashboards
+          </div>
+          <ChartStylePicker value={chartStyle} onChange={setChartStyle} />
+        </div>
+      </div>
+    </Panel>
   );
 }
 

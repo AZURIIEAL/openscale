@@ -167,6 +167,18 @@ func requireInstanceAdmin(next http.Handler) http.Handler {
 	})
 }
 
+// requireSession answers 403 to API tokens: for secrets that a token left in
+// a notebook or a script must not be able to read.
+func requireSession(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if id, _ := identityFrom(r.Context()); id.ViaToken {
+			http.Error(w, "sign in with a browser to do this; API tokens can't", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // forwardedFor sets RemoteAddr to the browser's address when the request
 // came through our own gateway. chi's RealIP isn't used because it believes
 // True-Client-IP, X-Real-IP and the first X-Forwarded-For entry, which any

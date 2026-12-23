@@ -144,7 +144,8 @@ is a kind + target + the body of the API request that applies it; Apply replays 
 New kinds = a case in `Normalize` and `ApplyRequest`. Assistant (`api/assistant_handler.go`, Assistant screen):
 one tool loop inside the control-plane over a provider (`assistant_claude.go`, anthropic-sdk-go; `assistant_groq.go`,
 plain HTTP), running the same MCP tools as the signed-in user; trailing `NEXT:` lines become buttons (`assistant_next.go`) and
-a proposal's card shows in the chat; off unless `OPENSCALE_ASSISTANT_API_KEY` or
+a proposal's card shows in the chat; off until a key is
+saved in Settings → AI (`assistant_settings.go`; wins; instance admins in a browser only) or `OPENSCALE_ASSISTANT_API_KEY`/
 `OPENSCALE_GROQ_API_KEY` is set, since its traffic leaves the install. Tests use a
 fake Claude server (`assistant_test.go`). Next: Phase F (hosted, billing, SSO).
 

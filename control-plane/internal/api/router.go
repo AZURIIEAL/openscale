@@ -43,7 +43,7 @@ type Deps struct {
 	Auth           AuthConfig
 	// Samples are the shipped sample projects new projects can start from.
 	Samples []samples.Sample
-	// Assistant is the in-app chat; off without an API key.
+	// Assistant is the in-app chat; off until it or Settings has an API key.
 	Assistant AssistantConfig
 	// Code runs Python and notebook pipeline steps; nil without a notebook
 	// server. The Orchestrator's dispatcher must use the same one.
@@ -106,7 +106,7 @@ func NewRouter(d Deps) http.Handler {
 	var self http.Handler = r
 	mcpHandler := newMCPHandler(func() http.Handler { return self })
 	suggestionsHandler := NewSuggestionsHandler(d.DB, func() http.Handler { return self })
-	assistantHandler := NewAssistantHandler(d.Assistant, func() http.Handler { return self })
+	assistantHandler := NewAssistantHandler(d.DB, d.Assistant, func() http.Handler { return self })
 
 	write := require(auth.ActWrite)
 	admin := require(auth.ActAdminProject)
@@ -167,6 +167,13 @@ func NewRouter(d Deps) http.Handler {
 			// Read-only tools for AI assistants, as the token's owner.
 			r.Handle("/mcp", mcpHandler)
 			r.Get("/assistant", assistantHandler.Status)
+			r.Group(func(r chi.Router) {
+				r.Use(requireInstanceAdmin, requireSession, noDemo)
+				r.Get("/assistant/settings", assistantHandler.Settings)
+				r.Put("/assistant/settings", assistantHandler.SaveSettings)
+				r.Get("/assistant/keys/{provider}", assistantHandler.RevealKey)
+				r.Delete("/assistant/keys/{provider}", assistantHandler.DeleteKey)
+			})
 
 			r.Get("/appearance-settings", appearanceHandler.Get)
 			r.Put("/appearance-settings", appearanceHandler.Update)

@@ -9,6 +9,7 @@ import { Button } from '@/shared/design-system/Button';
 import { SegmentedToggle } from '@/shared/design-system/SegmentedToggle';
 import { useCurrentProject } from '@/shared/project/useCurrentProject';
 import { aiAccessAllowed } from '@/shared/project/rules';
+import { useIsDemo, useSession } from '@/shared/auth/useAuth';
 import { apiErrorMessage } from '@/shared/auth/rules';
 import { useAsk, useAssistantStatus, useChatStore } from '../application/useAssistant';
 import { leavesFor, providerFor, stepLabel } from '../domain/rules';
@@ -26,6 +27,8 @@ const EMPTY: ChatEntry[] = [];
  * person's own permissions and can only propose changes (see Suggestions). */
 export function AssistantScreen() {
   const { slug, project } = useCurrentProject();
+  const { user } = useSession();
+  const demo = useIsDemo();
   const status = useAssistantStatus();
   const chat = useChatStore((s) => s.chats[slug] ?? EMPTY);
   const clear = useChatStore((s) => s.clear);
@@ -44,9 +47,19 @@ export function AssistantScreen() {
   if (!status.data?.enabled || !provider) {
     return (
       <Explain title="The assistant is off on this install">
-        An administrator turns it on by setting <code>OPENSCALE_ASSISTANT_API_KEY</code> (a Claude API key),{' '}
-        <code>OPENSCALE_GROQ_API_KEY</code> (a Groq key) or both for the control-plane and restarting it. Questions, and
-        the data the assistant reads to answer them, are then sent to that company, so this is a choice for whoever runs the install. Without it, everything else stays inside the install.
+        {user.isInstanceAdmin && !demo ? (
+          <>
+            Turn it on by adding a Claude or Groq API key in{' '}
+            <Link className="os-link" to="/connections?tab=ai">
+              Settings
+            </Link>
+            .
+          </>
+        ) : (
+          'An instance admin turns it on by adding a Claude or Groq API key in Settings.'
+        )}{' '}
+        Questions, and the data the assistant reads to answer them, are then sent to that company, so this is a choice for whoever runs the
+        install. Without it, everything else stays inside the install.
       </Explain>
     );
   }
