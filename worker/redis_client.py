@@ -29,8 +29,10 @@ def get_client() -> "redis.Redis":
 
 
 def ensure_consumer_group(client: "redis.Redis", stream: str, group: str) -> None:
+    # From the start of the stream, not "$": jobs queued before the worker's
+    # very first start would never be delivered.
     try:
-        client.xgroup_create(stream, group, id="$", mkstream=True)
+        client.xgroup_create(stream, group, id="0", mkstream=True)
     except redis.ResponseError as exc:
         if "BUSYGROUP" not in str(exc):
             raise
