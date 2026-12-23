@@ -82,11 +82,20 @@ export function stepIdError(steps: PipelineStep[], current: string, next: string
 /** Canvas grid spacing, in pixels. */
 export const CANVAS_COL_WIDTH = 270;
 export const CANVAS_ROW_HEIGHT = 112;
+/** The smallest a whole graph is drawn when it is fitted to its canvas. */
+export const CANVAS_MIN_FIT = 0.7;
+
+const rowCount = (steps: PipelineStep[]) => Math.max(1, ...Object.values(layoutSteps(steps)).map((p) => p.row + 1));
+
+/** The read-only preview's height. It can't be panned, so a tall graph makes
+ * it grow until every row fits at the smallest scale. */
+export function previewHeight(steps: PipelineStep[]): number {
+  return Math.max(canvasHeight(steps, 150, 360), Math.ceil(rowCount(steps) * CANVAS_ROW_HEIGHT * CANVAS_MIN_FIT * 1.15 + 24));
+}
 
 /** A canvas height that fits the graph's tallest column. */
 export function canvasHeight(steps: PipelineStep[], min = 220, max = 520): number {
-  const pos = layoutSteps(steps);
-  const rows = Math.max(1, ...Object.values(pos).map((p) => p.row + 1));
+  const rows = rowCount(steps);
   return Math.min(max, Math.max(min, rows * CANVAS_ROW_HEIGHT + 60));
 }
 

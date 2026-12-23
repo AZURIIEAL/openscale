@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ParamSpec, PipelineStep } from './entities';
-import {
+import { previewHeight,
   addDependency,
   layoutSteps,
   newStepId,
@@ -124,5 +124,17 @@ describe('parameters', () => {
   it('finds {{params.x}} that name no parameter', () => {
     const steps = [step('a', [], 'validate', { dataset: 'raw_{{ params.region }}', output: 'out_{{params.regoin}}_{{run.date}}' })];
     expect(undeclaredReferences(steps, [{ name: 'region', default: 'eu' }])).toEqual(['regoin']);
+  });
+});
+
+describe('previewHeight', () => {
+  const column = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, jobType: 'x', params: {}, dependsOn: [] }));
+
+  it('shows every row of a tall graph at the smallest scale the preview uses', () => {
+    for (const rows of [1, 3, 6, 12]) expect(previewHeight(column(rows))).toBeGreaterThanOrEqual(rows * 112 * 0.7);
+  });
+  it('stays compact for short graphs', () => {
+    expect(previewHeight(column(1))).toBeLessThanOrEqual(180);
+    expect(previewHeight(column(3))).toBeLessThanOrEqual(360);
   });
 });

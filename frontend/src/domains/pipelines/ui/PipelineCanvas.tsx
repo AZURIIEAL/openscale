@@ -3,7 +3,7 @@ import { Background, Controls, Handle, Position, ReactFlow, type Connection, typ
 import '@xyflow/react/dist/style.css';
 import './pipelines.css';
 import type { JobDefinition, JobState, PipelineStep } from '../domain/entities';
-import { CANVAS_COL_WIDTH as COL_WIDTH, CANVAS_ROW_HEIGHT as ROW_HEIGHT, layoutSteps } from '../domain/graph';
+import { CANVAS_COL_WIDTH as COL_WIDTH, CANVAS_MIN_FIT, CANVAS_ROW_HEIGHT as ROW_HEIGHT, layoutSteps } from '../domain/graph';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import { describeParams, runTone, stateLabel } from '../domain/rules';
 
@@ -52,7 +52,7 @@ function StepNode({ data, selected }: NodeProps<Node<StepData>>) {
 const nodeTypes = { step: StepNode };
 
 /** Never so small that a step's name can't be read: drag to see the rest. */
-const FIT = { padding: 0.12, minZoom: 0.7, maxZoom: 1 };
+const FIT = { padding: 0.12, minZoom: CANVAS_MIN_FIT, maxZoom: 1 };
 
 interface PipelineCanvasProps {
   steps: PipelineStep[];

@@ -12,7 +12,7 @@ import { RunButton } from '@/shared/design-system/RunButton';
 import { StatusPill } from '@/shared/design-system/StatusPill';
 import { useCancelPipelineRun, useDeletePipeline, usePipelineRuns, usePipelines, useRunPipeline } from '../application/usePipelines';
 import type { JobDefinition, Pipeline, PipelineRun } from '../domain/entities';
-import { canvasHeight, normalizeSteps } from '../domain/graph';
+import { normalizeSteps, previewHeight } from '../domain/graph';
 import { runTone, pipelineStepState, stateLabel } from '../domain/rules';
 import { PipelineEditor } from './PipelineEditor';
 import { useCanWrite } from '@/shared/project/useCurrentProject';
@@ -205,7 +205,7 @@ function PipelineCard({ pipeline, jobs, latest, openAtFirst, onEdit, onStarted, 
           jobs={jobs}
           states={states}
           readOnly
-          height={canvasHeight(steps, 150, 360)}
+          height={previewHeight(steps)}
           onSelect={(id) => {
             const i = steps.findIndex((s) => s.id === id);
             const job = shown?.jobs.find((j) => j.stepIndex === i);
