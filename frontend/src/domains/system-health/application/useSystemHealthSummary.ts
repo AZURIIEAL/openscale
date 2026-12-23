@@ -2,9 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { httpSystemHealthGateway } from '../infrastructure/httpSystemHealthGateway';
 
 /**
- * The one place a gateway implementation gets selected. Now pointed at the
- * real control-plane; swap back to mockSystemHealthGateway here if the
- * control-plane isn't running locally.
+ * The one place a gateway implementation gets selected.
  */
 const gateway = httpSystemHealthGateway;
 

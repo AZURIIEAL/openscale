@@ -1,16 +1,6 @@
 // Package db is the only package that touches pgx directly -- everything
 // outside it works with plain internal/jobs structs, same discipline as
 // internal/docker -> internal/health.
-//
-// Note: db/queries/job_runs.sql + sqlc.yaml describe these same three
-// queries in sqlc's format, intended to generate this file's SQL-handling
-// code. sqlc's CLI couldn't be installed in this environment (its
-// dependency tree needs a working 64-bit CGO toolchain, which this
-// machine's gcc doesn't have -- "cc1.exe: sorry, unimplemented: 64-bit
-// mode not compiled in"), so this package is hand-written against pgx
-// directly instead. If a working sqlc setup becomes available later,
-// `sqlc generate` against the existing db/queries/*.sql would produce
-// equivalent generated code to swap in.
 package db
 
 import (

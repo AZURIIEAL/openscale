@@ -194,7 +194,7 @@ embedded real service, not mock data. The caveats are the real limits.
 | **Saved queries and dashboards** | In the SQL Editor, name a query and save it; pick a chart (line, bars, ranked bars, number) with its x and y columns to put it on the project's **Dashboards** screen, which runs each tile's query when it opens. Saved queries travel in project files, so the taxi sample brings its dashboard | |
 | **SQL over the lake** | The SQL Editor runs DuckDB over a project's datasets (each a view named after it) through the internal `query-engine` service, in a sandbox that can open the project's own files and nothing else, with a per-query timeout | |
 
-**Not built yet:** enterprise SSO (SAML), the billing portal (licenses are issued with a command for now). See [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md).
+**Not built yet:** enterprise SSO (SAML), the billing portal (licenses are issued with a command for now), database connectors, model serving, alert rules and a lineage graph.
 
 ## How it works
 
@@ -327,7 +327,6 @@ observability/   Prometheus scrape config + Grafana datasource/dashboards
 scripts/         Install, back up, restore, build images, and the tests of those
 licensing/       License plans, as data
 minio/           Creates the lake bucket and each service's own MinIO user
-ideas/           Vision, roadmap, and tech-stack decision records
 etl-exposure/    The original standalone taxi pipeline the sample came from: reference only, nothing imports it
 docs/            Guides and README pictures; `python docs/make_diagrams.py` redraws the diagrams
 gateway/         Caddy config + image for deployments: the built console, every UI under one origin, forward auth for the tools
@@ -681,7 +680,4 @@ log (Members screen).
 
 ## Further reading
 
-- [`ideas/vision-and-roadmap.md`](ideas/vision-and-roadmap.md): product vision and phased roadmap, with current status
-- [`ideas/tech-stack.md`](ideas/tech-stack.md): why each technology was picked, and where the build ended up differing
-- [`ideas/brainstorm.md`](ideas/brainstorm.md): the original idea list
 - [`etl-exposure/README.md`](etl-exposure/README.md): the standalone pipeline OpenScale grew out of

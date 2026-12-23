@@ -8,7 +8,7 @@ export interface QueryTarget {
 
 /**
  * Port: the SQL Editor's two reads -- run a query, and fetch the schema
- * browser's catalog. infrastructure/ provides mock and http implementations.
+ * browser's catalog. infrastructure/ provides the implementation.
  */
 export interface QueryGateway {
   runQuery(target: QueryTarget, sql: string): Promise<QueryResult | QueryError>;

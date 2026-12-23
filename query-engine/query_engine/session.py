@@ -21,10 +21,6 @@ MAX_TIMEOUT = 300
 MAX_ROWS_CAP = 10_000
 
 
-class QueryTimeout(Exception):
-    pass
-
-
 @dataclass
 class Session:
     con: duckdb.DuckDBPyConnection

@@ -163,20 +163,6 @@
   color: var(--text-heading);
 }
 
-.sql-table > summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  list-style: none;
-}
-.sql-table > summary::-webkit-details-marker {
-  display: none;
-}
-.sql-chevron {
-  flex: none;
-  color: var(--text-muted);
-  transition: transform var(--dur-fast) var(--ease-standard);
-}
 .sql-row {
   display: flex;
   align-items: center;

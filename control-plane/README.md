@@ -279,9 +279,7 @@ the worker publishes it, and this service and the frontend read it from
 the catalog.
 
 **A new migration:** add `db/migrations/000N_description.sql`. It's applied
-in filename order on the next startup. `db/queries/*.sql` + `sqlc.yaml`
-describe the queries in sqlc format, but `internal/db` is currently
-hand-written against pgx (see the note at the top of `internal/db/db.go`).
+in filename order on the next startup.
 
 ## Tests
 

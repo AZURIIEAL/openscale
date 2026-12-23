@@ -42,14 +42,6 @@ export function useCreateFromSample() {
   });
 }
 
-export function useArchiveProject() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (slug: string) => gateway.archive(slug),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY }),
-  });
-}
-
 export function useUpdateProject() {
   const queryClient = useQueryClient();
   return useMutation({

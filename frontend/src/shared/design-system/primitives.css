@@ -109,10 +109,6 @@
 .os-nav-item[aria-current='page'] svg {
   color: var(--brand);
 }
-.os-lineage-node.active {
-  color: var(--brand);
-  background: var(--brand-tint);
-}
 
 /* ---- Buttons ---- */
 .os-run-btn,

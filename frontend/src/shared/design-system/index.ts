@@ -15,7 +15,6 @@ export { DeltaChip } from './DeltaChip';
 export { StatCard } from './StatCard';
 export { ConsoleBarChart } from './ConsoleBarChart';
 export type { ConsoleBarDatum, ChartVariant } from './ConsoleBarChart';
-export { MenuIcon } from './MenuIcon';
 export {
   HomeIcon,
   PipelinesIcon,

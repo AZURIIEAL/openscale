@@ -30,13 +30,6 @@ def lake_path(*parts: str) -> str:
     return "s3://" + "/".join((LAKE_BUCKET, *parts))
 
 
-def list_lake(*prefix_parts: str) -> list[str]:
-    """List object keys (bucket/key form, no s3:// prefix) under a lake prefix."""
-    fs = fsspec.filesystem("s3", **STORAGE_OPTIONS)
-    prefix = "/".join((LAKE_BUCKET, *prefix_parts))
-    return sorted(fs.ls(prefix)) if fs.exists(prefix) else []
-
-
 def delete_prefix(*prefix_parts: str) -> int:
     """Recursively deletes every object under a lake prefix (used by the
     `reset` job to wipe Bronze/Silver/Gold). Returns the number of objects

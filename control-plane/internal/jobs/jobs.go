@@ -2,7 +2,7 @@
 // framework/IO dependency -- mirrors internal/health exactly. internal/db
 // and internal/redis translate into/out of these types; nothing outside
 // this package (or a mirroring frontend type) needs to know about
-// Postgres/Redis/sqlc.
+// Postgres/Redis.
 package jobs
 
 import (

@@ -46,7 +46,7 @@ func findWatchedService(id string) (docker.WatchedService, bool) {
 
 // HealthHandler serves GET /api/system-health, the real backing endpoint
 // for the frontend's system-health domain (see
-// frontend/src/domains/system-health/infrastructure/mockSystemHealthGateway.ts
+// frontend/src/domains/system-health/domain/entities.ts
 // for the shape this must match).
 type HealthHandler struct {
 	watcher *docker.Watcher

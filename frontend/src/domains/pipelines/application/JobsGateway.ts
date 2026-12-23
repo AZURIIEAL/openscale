@@ -7,7 +7,7 @@ export interface RunsPage {
 
 /**
  * Port: the read half of the pipelines domain -- the job catalog and job
- * run history. infrastructure/ provides mock and http implementations.
+ * run history. infrastructure/ provides the implementation.
  */
 export interface JobsGateway {
   /** Every job type the worker publishes (GET /api/jobs/catalog). The same

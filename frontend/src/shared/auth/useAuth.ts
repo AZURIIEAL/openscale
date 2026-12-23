@@ -1,8 +1,7 @@
 import { createContext, useContext } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authGateway } from './httpAuthGateway';
-import type { Action, AuthStatus, Org } from './entities';
-import { allowed } from './rules';
+import type { AuthStatus } from './entities';
 
 export const AUTH_STATUS_KEY = ['auth', 'status'] as const;
 
@@ -83,17 +82,6 @@ export function useLogout() {
 /** True on a shared demo install, where some actions are turned off. */
 export function useIsDemo(): boolean {
   return Boolean(useAuthStatus().data?.demo);
-}
-
-/** The org a screen acts in: the current project's, else the first. */
-export function useOrg(orgRef?: string): Org | undefined {
-  const { data } = useAuthStatus();
-  const orgs = data?.orgs ?? [];
-  return orgs.find((o) => o.id === orgRef || o.slug === orgRef) ?? (orgRef ? undefined : orgs[0]);
-}
-
-export function useCanInOrg(orgRef: string | undefined, action: Action): boolean {
-  return allowed(useOrg(orgRef)?.role, action);
 }
 
 /** The outside sign-in providers set up on this install (none by default). */

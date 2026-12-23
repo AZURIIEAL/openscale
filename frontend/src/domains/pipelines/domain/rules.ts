@@ -2,8 +2,7 @@ import type { Status } from '@/shared/types/status';
 import type { JobDefinition, JobState, ParamSpec, ParamValues, PipelineRun, PipelineStep } from './entities';
 
 /**
- * Frontend mirror of the Go control-plane's jobs.DisplayStatus -- maps a
- * run's 4-value state down to the shared good/warn/crit signal StatusPill
+ * Maps a run's 4-value state down to the shared good/warn/crit signal StatusPill
  * and Led already know how to render.
  */
 export function deriveRunStatus(state: JobState): Status {

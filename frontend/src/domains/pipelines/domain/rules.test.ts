@@ -31,7 +31,7 @@ describe('runTone', () => {
 });
 
 describe('deriveRunStatus', () => {
-  it('mirrors the Go DisplayStatus mapping', () => {
+  it('maps every state to a status colour', () => {
     expect(deriveRunStatus('succeeded')).toBe('good');
     expect(deriveRunStatus('failed')).toBe('crit');
     for (const s of ['queued', 'running', 'partial', 'cancelled'] as JobState[]) {

@@ -47,7 +47,6 @@
   --text-muted: #afbccf;
   --text-subtle: #a5b3c7;
   --text-link: var(--brand);
-  --text-link-hover: var(--brand-hover);
 
   /* ---- Lines ---- */
   --border-subtle: #32425a;
