@@ -89,3 +89,18 @@ def test_json_and_awkward_names(ingest):
 def test_an_unknown_type_never_reaches_sql(ingest):
     with pytest.raises(ValueError, match="type"):
         ingest({"a.csv": "a\n1\n"}, {"a": "INT); DROP TABLE x; --"})
+
+
+@pytest.mark.parametrize(
+    "to, good",
+    [("DOUBLE", "1.5"), ("BIGINT", "7"), ("BOOLEAN", "true"), ("DATE", "2025-01-31"), ("TIMESTAMP", "2025-01-31 10:00:00")],
+)
+@pytest.mark.parametrize("filename, sep", [("a.csv", ","), ("a.tsv", "\t")])
+def test_one_stray_value_never_fails_the_whole_file(ingest, filename, sep, to, good):
+    # DuckDB pushes a lone TRY_CAST down into its CSV reader, which then
+    # refuses the file instead of giving NULL.
+    lines = [sep.join(["id", "value"])] + [sep.join([str(i), "n/a" if i % 50 == 0 else good]) for i in range(1, 201)]
+    result, types, _ = ingest({filename: "\n".join(lines) + "\n"}, {"value": to})
+    assert types["value"] == to
+    assert result.row_count == 200
+    assert result.misfits == {"value": 4}

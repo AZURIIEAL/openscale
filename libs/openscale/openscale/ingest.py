@@ -49,7 +49,9 @@ def _as_type(column: str, to: str) -> str:
         return f"CASE WHEN TRY_CAST({text} AS DOUBLE) = TRY_CAST({text} AS BIGINT) THEN TRY_CAST({text} AS BIGINT) END"
     if to == "DATE":
         return f"TRY_CAST(TRY_CAST({text} AS TIMESTAMP) AS DATE)"
-    return f"TRY_CAST({text} AS {to})"
+    # Never a bare TRY_CAST: DuckDB moves one into its CSV reader as the
+    # column's type, and one stray value then fails the whole file.
+    return f"CASE WHEN {text} IS NOT NULL THEN TRY_CAST({text} AS {to}) END"
 
 
 @dataclass
