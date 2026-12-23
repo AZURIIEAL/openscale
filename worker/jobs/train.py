@@ -20,6 +20,10 @@ MEMORY_LIMIT = os.environ.get("DUCKDB_MEMORY_LIMIT", "2GB")
 SAMPLE_ROWS = 300_000
 TEST_SHARE = 0.2
 SEED = 42
+# What a model with text features holds besides plain scikit-learn types.
+# MLflow refuses to save them unless told they are expected; the model was
+# fitted right here, so they are.
+TRUSTED_TYPES = ["functools.partial", "sklearn.utils.validation.check_array"]
 
 @job(
     "train",
@@ -122,7 +126,7 @@ def train(ctx: JobContext) -> None:
             {"dataset": name, "target": target, "features": ",".join(features), "task": task, "rows": len(data)}
         )
         mlflow.log_metrics(metrics)
-        mlflow.sklearn.log_model(model, name="model", input_example=X_train.head(3))
+        mlflow.sklearn.log_model(model, name="model", input_example=X_train.head(3), skops_trusted_types=TRUSTED_TYPES)
         run_id = run.info.run_id
 
     ctx.log(" ".join(f"{k}={v:.4g}" for k, v in metrics.items()))

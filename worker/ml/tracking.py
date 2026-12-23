@@ -26,5 +26,11 @@ def use_experiment(name: str) -> None:
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
     client = mlflow.tracking.MlflowClient()
     if client.get_experiment_by_name(name) is None:
-        client.create_experiment(name, artifact_location=MLFLOW_ARTIFACT_ROOT)
+        try:
+            client.create_experiment(name, artifact_location=MLFLOW_ARTIFACT_ROOT)
+        except mlflow.exceptions.MlflowException:
+            # Another job training the project's first model at the same time
+            # got there first; anything else is a real failure.
+            if client.get_experiment_by_name(name) is None:
+                raise
     mlflow.set_experiment(name)
