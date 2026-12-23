@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Suggestion } from './entities';
-import { canDismiss, changePreview, kindLabel } from './rules';
+import { canDismiss, changePreview, kindLabel, replaces } from './rules';
 
 const base: Suggestion = {
   id: 's1',
@@ -55,5 +55,48 @@ describe('canDismiss', () => {
     expect(canDismiss(base, 'u1', false)).toBe(true);
     expect(canDismiss(base, 'u2', false)).toBe(false);
     expect(canDismiss({ ...base, status: 'applied' }, 'u1', true)).toBe(false);
+  });
+});
+
+describe('replaces', () => {
+  const now = {
+    datasets: [{ name: 'trips', rules: [{ id: 'a', tier: 'reject', when: 'fare < 0' }, { id: 'b', tier: 'flag', when: 'km > 99' }] }],
+    pipelines: [{ name: 'nightly', schedule: '0 6 * * *', steps: [] }],
+    queries: [{ name: 'top', sql: 'select 1', chart: { type: 'number', y: 'n' } }],
+  };
+  it('names the rules that would go, since applying writes the whole list', () => {
+    const r = replaces({ kind: 'dataset_rules', target: 'trips', change: { rules: [] } }, now);
+    expect(r?.summary).toBe('Applying this replaces the 2 rules “trips” has now.');
+    expect(r?.current).toContain('fare < 0');
+    expect(r?.current).toContain('km > 99');
+  });
+  it('shows the pipeline or saved query of the same name', () => {
+    expect(replaces({ kind: 'pipeline', target: 'nightly', change: {} }, now)?.current).toContain('0 6 * * *');
+    expect(replaces({ kind: 'saved_query', target: 'top', change: {} }, now)).toEqual({
+      summary: 'Applying this replaces the saved query “top”.',
+      current: 'select 1\n\n-- chart: number of n',
+    });
+  });
+  it('is nothing for something new', () => {
+    expect(replaces({ kind: 'saved_query', target: 'fresh', change: {} }, now)).toBeUndefined();
+    expect(replaces({ kind: 'dataset_rules', target: 'trips', change: {} }, { ...now, datasets: [{ name: 'trips', rules: [] }] })).toBeUndefined();
+  });
+});
+
+describe('changePreview of a pipeline', () => {
+  it('shows what each step waits for, and the parameters', () => {
+    const text = changePreview({
+      kind: 'pipeline',
+      change: {
+        parameters: [{ name: 'month', default: '2024-01' }],
+        steps: [
+          { id: 'fetch', jobType: 'fetch_url' },
+          { id: 'clean', jobType: 'validate', dependsOn: ['fetch'] },
+        ],
+      },
+    });
+    expect(text).toContain('parameter month = 2024-01');
+    expect(text).toContain('fetch: fetch_url');
+    expect(text).toContain('clean: validate, after fetch');
   });
 });

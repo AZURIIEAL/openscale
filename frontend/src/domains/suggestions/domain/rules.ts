@@ -19,6 +19,8 @@ interface RuleLike {
   note?: string;
 }
 interface StepLike {
+  id?: string;
+  dependsOn?: string[];
   jobType?: string;
   params?: Record<string, unknown>;
 }
@@ -43,13 +45,37 @@ export function changePreview(s: Pick<Suggestion, 'kind' | 'change'>): string {
       const lines: string[] = [];
       if (c.description) lines.push(String(c.description));
       if (c.schedule) lines.push(`schedule: ${c.schedule}`);
+      ((c.parameters as { name: string; default: string }[] | undefined) ?? []).forEach((p) => lines.push(`parameter ${p.name} = ${p.default}`));
       ((c.steps as StepLike[] | undefined) ?? []).forEach((step, i) => {
         const params = step.params && Object.keys(step.params).length > 0 ? ` ${JSON.stringify(step.params)}` : '';
-        lines.push(`${i + 1}. ${step.jobType}${params}`);
+        const after = step.dependsOn?.length ? `, after ${step.dependsOn.join(' and ')}` : '';
+        lines.push(`${i + 1}. ${step.id ? `${step.id}: ` : ''}${step.jobType}${after}${params}`);
       });
       return lines.join('\n');
     }
   }
+}
+
+type Named = { name: string };
+
+/** What the project has now, as far as a suggestion could replace it. */
+export interface ProjectNow {
+  datasets: (Named & { rules: unknown[] })[];
+  pipelines: Named[];
+  queries: Named[];
+}
+
+/** What applying a suggestion would overwrite, if anything: every kind
+ * replaces the whole thing of that name, it doesn't add to it. */
+export function replaces(s: Pick<Suggestion, 'kind' | 'target' | 'change'>, now: ProjectNow): { summary: string; current: string } | undefined {
+  const lists = { dataset_rules: now.datasets, pipeline: now.pipelines, saved_query: now.queries };
+  const existing = (lists[s.kind] as Named[]).find((x) => x.name === s.target);
+  if (!existing) return undefined;
+  const current = changePreview({ kind: s.kind, change: { ...existing } });
+  if (s.kind !== 'dataset_rules') return { summary: `Applying this replaces the ${s.kind === 'pipeline' ? 'pipeline' : 'saved query'} “${s.target}”.`, current };
+  const count = (existing as ProjectNow['datasets'][number]).rules.length;
+  if (count === 0) return undefined;
+  return { summary: `Applying this replaces the ${count === 1 ? 'rule' : `${count} rules`} “${s.target}” has now.`, current };
 }
 
 /** Editors and up may dismiss any pending suggestion; anyone their own. */

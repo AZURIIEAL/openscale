@@ -10,8 +10,11 @@ import { Button } from '@/shared/design-system/Button';
 import { useCurrentProject, useCanWrite } from '@/shared/project/useCurrentProject';
 import { useSession } from '@/shared/auth/useAuth';
 import { apiErrorMessage } from '@/shared/auth/rules';
+import { useDatasets } from '@/domains/datasets/application/useDatasets';
+import { usePipelines } from '@/domains/pipelines/application/usePipelines';
+import { useSavedQueries } from '@/domains/sql-editor/application/useSavedQueries';
 import { useDecideSuggestion, useSuggestions } from '../application/useSuggestions';
-import { canDismiss, changePreview, kindLabel } from '../domain/rules';
+import { canDismiss, changePreview, kindLabel, replaces } from '../domain/rules';
 import type { Suggestion } from '../domain/entities';
 
 /** Suggestions: changes proposed for this project (mostly by AI assistants
@@ -80,6 +83,7 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
   const act = (action: 'apply' | 'dismiss') =>
     decide.mutate({ id: s.id, action }, { onError: (e) => setError(apiErrorMessage(e)), onSuccess: () => setError('') });
   const shownError = error || s.lastError;
+  const old = replaces(s, { datasets: useDatasets().data ?? [], pipelines: usePipelines().data ?? [], queries: useSavedQueries().data ?? [] });
 
   return (
     <Panel className="flex flex-col gap-3 p-5">
@@ -93,6 +97,17 @@ function SuggestionCard({ suggestion: s }: { suggestion: Suggestion }) {
       <pre className="os-well os-font-mono m-0 max-h-96 overflow-auto whitespace-pre-wrap p-3 text-[13px] [overflow-wrap:anywhere]" tabIndex={0} aria-label="The proposed change">
         {changePreview(s)}
       </pre>
+      {old && (
+        <div className="flex flex-col gap-2">
+          <Notice tone="warning">{old.summary}</Notice>
+          <details>
+            <summary className="os-link inline-block cursor-pointer text-[13px]">Show what is there now</summary>
+            <pre className="os-well os-font-mono m-0 mt-2 max-h-96 overflow-auto whitespace-pre-wrap p-3 text-[13px] [overflow-wrap:anywhere]" tabIndex={0} aria-label="What is there now">
+              {old.current}
+            </pre>
+          </details>
+        </div>
+      )}
       {shownError && <Notice>Couldn’t apply: {shownError}</Notice>}
       <div className="flex flex-wrap items-center gap-2">
         {canWrite && (
